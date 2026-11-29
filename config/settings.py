@@ -1481,3 +1481,89 @@ PLAN_JSON_SCHEMA = {
 }
 PLAN_WAITING_LOCAL = "Writing the plan's goals and questions with the offline model (this can take a minute or two)..."
 PLAN_PAGE_TITLE = "Study plan"
+
+# ---------------------------------------------------------------- frontend design system (author's redesign brief, 2026-11-28)
+# DISPLAY ONLY: nothing here changes retrieval, prompts, routing or any model call. The author's palette (deep black / charcoal, warm
+# ivory, muted gold) reaches the page two ways: .streamlit/config.toml (Streamlit's own theme: widgets, alerts, fonts) and
+# src/app/theme.css (layout, motion and the custom components), with UI_TOKENS as the one source of the colours.
+# tests/test_styles.py checks that config.toml uses the same values and that every pair in UI_CONTRAST_PAIRS meets WCAG AA (4.5:1).
+# Gold is never used as text on ivory (1.6:1). Fonts are self-hosted (src/app/static/fonts, SIL Open Font License), so the offline
+# mode needs no internet and no font request goes to a third party.
+UI_TOKENS = {
+    "bg": "#0C0B09",            # page background: deep warm black
+    "sidebar": "#100F0C",
+    "surface": "#16140F",       # cards, inputs
+    "raised": "#1E1B15",        # hover and raised surfaces
+    "border": "#2C2821",
+    "border-strong": "#3D372D",
+    "text": "#F2EADB",          # ivory body text, 16.5:1 on bg
+    "muted": "#BDB3A1",         # secondary text
+    "subtle": "#9A907E",        # captions and meta lines, still >= 5.4:1 on every surface
+    "gold": "#D8B460",          # the accent as TEXT and thin lines: eyebrows, kickers, active navigation, links
+    "gold-hi": "#E9CB7E",       # hover text, focus ring
+    "gold-deep": "#9C7A30",
+    "gold-pale": "#F3DE9F",     # highlights in the emblem only (never text)
+    "fill": "#D8B460",          # the accent as a FILL: primary buttons, Send, typing dots, timeline points
+    "fill-hi": "#E9CB7E",
+    "on-gold": "#15120B",       # text on a gold fill
+    "bubble": "#EFE6D3",        # the student's own message bubble (ivory in dark mode)
+    "on-bubble": "#17140F",
+}
+# Light mode (the sidebar's "Dark mode" switch turned off, author's request 2026-11-28): warm ivory paper, ink text, an antique gold
+# that stays readable as text on ivory, and the student's bubble in charcoal. Same keys as UI_TOKENS; same contrast checks.
+UI_TOKENS_LIGHT = {
+    "bg": "#F6F1E7", "sidebar": "#EEE7D9", "surface": "#FFFCF6", "raised": "#EFE7D8", "border": "#DDD2BE", "border-strong": "#C8BAA0",
+    "text": "#1C1914", "muted": "#4A4337", "subtle": "#665D4D",
+    "gold": "#7E5C14", "gold-hi": "#664A0F", "gold-deep": "#5A420F", "gold-pale": "#E8CF8E",
+    "fill": "#D2AC55", "fill-hi": "#E4C67E", "on-gold": "#15120B",
+    "bubble": "#1E1B15", "on-bubble": "#F2EADB",
+}
+UI_CONTRAST_PAIRS = (("text", "bg"), ("text", "raised"), ("muted", "bg"), ("muted", "raised"), ("subtle", "sidebar"),
+                     ("subtle", "raised"), ("gold", "bg"), ("gold", "raised"), ("on-gold", "fill"), ("on-gold", "fill-hi"),
+                     ("on-bubble", "bubble"))
+# Shadows per mode (deep on black, soft and warm on ivory).
+UI_SHADOWS = {
+    "dark": {"shadow": "0 18px 40px -24px rgba(0, 0, 0, .85)", "shadow-soft": "0 10px 26px -16px rgba(0, 0, 0, .9)",
+             "shadow-deep": "0 16px 44px -18px rgba(0, 0, 0, .9)"},
+    "light": {"shadow": "0 18px 40px -26px rgba(74, 56, 24, .35)", "shadow-soft": "0 10px 24px -16px rgba(74, 56, 24, .35)",
+              "shadow-deep": "0 16px 40px -22px rgba(74, 56, 24, .4)"},
+}
+# Light-mode alert boxes and coloured text, (background, text) per Streamlit colour; every text >= 4.5:1 on its background and on the
+# page (tests/test_ui.py). Dark mode takes these from .streamlit/config.toml.
+UI_ALERTS_LIGHT = {"info": ("#E6EEF7", "#23466A"), "success": ("#E4F1E7", "#1E5631"), "warning": ("#FAEFD8", "#6A4710"),
+                   "error": ("#FAE5E1", "#8B2A1E"), "orange": ("#FBEBDD", "#8A4310")}
+UI_THEME_TOGGLE_LABEL = "Dark mode"
+UI_THEME_TOGGLE_HELP = "Switch between the dark and the light design. Kept while you move between pages."
+UI_BRAND_EYEBROW = "Data Engineering"
+UI_BRAND_NAME = "Course Assistant"
+UI_BRAND_BADGE = "Prototype"
+# The sidebar navigation (st.page_link, so the session and the picked model are kept): (page file from src/app, label, icon).
+UI_NAV = (("app.py", "Chat", ":material/forum:"), ("pages/1_Study_plan.py", "Study plan", ":material/event_note:"),
+          ("pages/2_Quiz.py", "Quiz", ":material/quiz:"), ("pages/3_Model_comparison.py", "Model comparison", ":material/leaderboard:"))
+UI_HERO_EYEBROW = "Data Engineering Course Assistant"
+UI_HERO_TITLE = ("Learn data engineering, ", "grounded", " in your course.")      # the middle word is set in gold italics
+UI_HERO_SUBTITLE = ("Ask about SQL, ETL/ELT, pipelines, data cleaning, processing, quality, warehousing or big data. Answers come "
+                    "only from the course knowledge base and cite the chunks they use.")
+UI_HERO_TOPICS = ("SQL", "ETL / ELT", "Data pipelines", "Data cleaning", "Data processing", "Data quality", "Data warehousing",
+                  "Big data")
+# Starter prompts on the empty chat (kicker, message sent as if typed, icon). Each was checked before use (2026-11-28, no model call):
+# the first two route to retrieval with top-1 similarity 0.831 and 0.860, the third to the quiz (0.786), the fourth to the planner.
+UI_STARTERS = (("Compare", "What is the difference between OLAP and OLTP?", ":material/compare_arrows:"),
+               ("Explain", "How does a data pipeline work?", ":material/account_tree:"),
+               ("Quiz me", "Quiz me on SQL joins", ":material/quiz:"),
+               ("Plan", "I have 2 hours to study data warehousing", ":material/event_note:"))
+UI_STARTERS_LABEL = "Try one of these"
+UI_CHAT_PLACEHOLDER = "Ask a course question..."
+UI_TYPING_LOCAL = "Writing the answer..."
+UI_SOURCES_SCROLL_AFTER = 6         # a longer Sources list (a study plan can cite 50+ chunks) scrolls inside a box this tall
+UI_SOURCES_SCROLL_HEIGHT = 380
+UI_OTHER_PAGE_MODEL_NOTE = "Answers here use **{model}**. Change the model on the Chat page."
+UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
+# Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
+# C uploads waits for the author's confirmation that the supervisor was told; D read aloud; E voice input (only if time allows).
+UI_COMING_SOON = True
+UI_LISTEN_LABEL = "Listen"
+UI_LISTEN_HELP = "Read aloud is coming soon."
+UI_UPLOAD_TITLE = "Your materials"
+UI_UPLOAD_TEXT = "Upload a PDF, TXT or MD file to use in this session only."
+UI_SOON_BADGE = "Soon"

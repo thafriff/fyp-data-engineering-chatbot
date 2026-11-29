@@ -1,0 +1,188 @@
+"""
+Shared interface components for every page (redesign, 2026-11-28): the theme, the sidebar brand and navigation, page headers, the
+empty-chat hero and starter prompts, the typing indicator, the status line and the placeholders for the features planned next.
+
+Display only: no retrieval, prompt, routing or model logic lives here. Texts and colours are in config/settings.py (UI_*); the CSS is
+src/app/theme.css. Every piece of HTML that shows a value escapes it first.
+"""
+
+from collections.abc import Callable, Iterable
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+from streamlit.errors import StreamlitAPIException
+
+from config import settings
+from src.app import styles
+
+# The browser-tab icon of every page: the Course Assistant emblem (src/app/static/favicon.png, the drawing in src/app/assets.py).
+PAGE_ICON = str(Path(__file__).with_name("static") / "favicon.png")
+
+
+def is_dark() -> bool:
+    """The student's choice of the sidebar "Dark mode" switch for this browser session (dark until switched off)."""
+    return st.session_state.get("ui_dark", True)
+
+
+def apply_theme() -> None:
+    """Inject the design system CSS for the chosen mode and, in dark mode, the bold rule. Call once per page, right after
+    st.set_page_config."""
+    mode = "dark" if is_dark() else "light"
+    st.html(styles.design_css(mode=mode))
+    bold = styles.dark_bold_css(mode)
+    if bold:
+        st.html(bold)
+
+
+def _remember_theme() -> None:
+    st.session_state.ui_dark = st.session_state.ui_dark_switch
+
+
+def theme_toggle() -> None:
+    """The "Dark mode" switch. Its choice lives in session state (ui_dark), so it stays the same on every page of the session; the
+    switch itself is re-set from that choice before it is drawn, because Streamlit forgets a widget that a page does not draw."""
+    st.session_state.setdefault("ui_dark", True)
+    st.session_state.ui_dark_switch = st.session_state.ui_dark
+    st.toggle(settings.UI_THEME_TOGGLE_LABEL, key="ui_dark_switch", on_change=_remember_theme, help=settings.UI_THEME_TOGGLE_HELP)
+
+
+def _slug(label: str) -> str:
+    return "".join(c if c.isalnum() else "_" for c in label.lower())
+
+
+def sidebar_nav(current: str) -> None:
+    """The sidebar brand, the page links (st.page_link keeps the session, so the picked model and the chat survive a page
+    change) and the Dark mode switch. current is the label of the page being shown; it is highlighted. When a page file runs on its
+    own (the unit tests run each page directly), the other pages cannot be resolved and the links are left out."""
+    with st.sidebar:
+        st.html(
+            '<div class="ui-brand">'
+            '<span class="ui-mark" aria-hidden="true"></span>'
+            '<span class="ui-brand-text">'
+            f'<span class="ui-brand-eyebrow">{escape(settings.UI_BRAND_EYEBROW)}</span>'
+            f'<span class="ui-brand-name">{escape(settings.UI_BRAND_NAME)}</span>'
+            f'<span class="ui-badge">{escape(settings.UI_BRAND_BADGE)}</span>'
+            "</span></div>")
+        section("Navigate")
+        for page, label, icon in settings.UI_NAV:
+            key = "ui_nav_current" if label == current else f"ui_nav_{_slug(label)}"
+            with st.container(key=key):
+                try:
+                    st.page_link(page, label=label, icon=icon)
+                except StreamlitAPIException:      # the page runs without the app's entry point (tests): no links
+                    break
+        with st.container(key="ui_theme_switch"):
+            theme_toggle()
+
+
+def section(label: str) -> None:
+    """A small uppercase section label (sidebar groups, the starter prompts)."""
+    st.html(f'<p class="ui-section">{escape(label)}</p>')
+
+
+def model_note(model: str) -> None:
+    """On the Quiz and Study plan pages: which answer model those pages use (it is picked on the Chat page)."""
+    st.markdown(settings.UI_OTHER_PAGE_MODEL_NOTE.format(model=model))
+
+
+def status_line(ok: bool, message: str) -> None:
+    """The backend status under the model picker: a quiet line with a green dot when it works, a red error box when it does not."""
+    if ok:
+        st.html(f'<div class="ui-status" role="status"><span class="ui-dot" aria-hidden="true"></span>'
+                f"<span>{escape(message)}</span></div>")
+    else:
+        st.error(message)
+
+
+def page_header(eyebrow: str, title: str, subtitle: str) -> None:
+    """Eyebrow, title (st.title, so the page keeps its one heading) and a caption."""
+    st.html(f'<p class="ui-eyebrow ui-rise">{escape(eyebrow)}</p>')
+    st.title(title)
+    st.caption(subtitle)
+
+
+def screen_reader_heading(text: str) -> None:
+    """A page heading that only screen readers see (the chat in conversation shows no title, the sidebar names the app)."""
+    st.html(f'<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">'
+            f"{escape(text)}</h1>")
+
+
+# ---------------------------------------------------------------- empty chat
+
+
+def hero() -> None:
+    """The empty chat: the animated emblem, the headline and the eight course topics."""
+    before, accent, after = settings.UI_HERO_TITLE
+    topics = "".join(f"<li>{escape(t)}</li>" for t in settings.UI_HERO_TOPICS)
+    st.html(
+        '<section class="ui-hero" aria-labelledby="ui-hero-title">'
+        '<div class="ui-hero-glow" aria-hidden="true"></div>'
+        '<div class="ui-hero-emblem" aria-hidden="true"><span class="ui-ring ui-ring-a"></span><span class="ui-ring ui-ring-b"></span>'
+        '<span class="ui-hero-mark"></span></div>'
+        f'<p class="ui-eyebrow">{escape(settings.UI_HERO_EYEBROW)}</p>'
+        f'<h1 id="ui-hero-title" class="ui-hero-title">{escape(before)}<em>{escape(accent)}</em>{escape(after)}</h1>'
+        f'<p class="ui-hero-sub">{escape(settings.UI_HERO_SUBTITLE)}</p>'
+        f'<ul class="ui-topics" aria-label="Course topics">{topics}</ul>'
+        "</section>")
+
+
+def starters(send: Callable[[str], None]) -> None:
+    """Four starter prompts as cards; a click sends the prompt to the chat exactly as if it had been typed (send = ask_in_chat)."""
+    with st.container(key="ui_starters"):
+        st.html(f'<p class="ui-section ui-starters-label">{escape(settings.UI_STARTERS_LABEL)}</p>')
+        cards = list(settings.UI_STARTERS)
+        for row in range(0, len(cards), 2):
+            for column, (kicker, prompt, icon) in zip(st.columns(2), cards[row:row + 2]):
+                column.button(f"**{kicker}** {prompt}", icon=icon, key=f"ui_starter_{row}_{_slug(kicker)}", width="stretch",
+                              on_click=send, args=(prompt,))
+
+
+# ---------------------------------------------------------------- waiting and placeholders
+
+
+def typing_html(text: str) -> str:
+    """Three gold dots and a status line, announced politely to screen readers."""
+    return (f'<div class="ui-typing" role="status" aria-live="polite"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i>'
+            f"</span><span>{escape(text)}</span></div>")
+
+
+def typing(slot) -> Callable[[str], None]:
+    """An on_status callback for the cloud calls: each status line replaces the previous one in slot as a typing indicator."""
+    return lambda text: slot.html(typing_html(text))
+
+
+def listen_placeholder(key: str) -> None:
+    """Where the Read aloud button (feature D) will go under an answer: shown disabled, with a tooltip saying it is coming."""
+    if settings.UI_COMING_SOON:
+        st.button(settings.UI_LISTEN_LABEL, icon=":material/volume_up:", disabled=True, help=settings.UI_LISTEN_HELP, key=key,
+                  type="tertiary")
+
+
+def upload_placeholder() -> None:
+    """Where the session-only upload area (feature C) will go in the chat sidebar: an inactive, dashed drop area."""
+    if settings.UI_COMING_SOON:
+        st.html('<div class="ui-upload" aria-disabled="true"><span class="ui-upload-icon" aria-hidden="true"></span><div>'
+                f'<p class="ui-upload-title">{escape(settings.UI_UPLOAD_TITLE)}<span class="ui-soon">{escape(settings.UI_SOON_BADGE)}'
+                f'</span></p><p class="ui-upload-text">{escape(settings.UI_UPLOAD_TEXT)}</p></div></div>')
+
+
+# ---------------------------------------------------------------- page pieces
+
+
+def steps(items: Iterable[tuple[str, str]]) -> None:
+    """A row of numbered cards that says what a page does (shown before the student has made anything)."""
+    cards = "".join(f'<div class="ui-step"><i>{n:02d}</i><b>{escape(title)}</b><span>{escape(text)}</span></div>'
+                    for n, (title, text) in enumerate(items, 1))
+    st.html(f'<div class="ui-steps">{cards}</div>')
+
+
+def kpis(tiles: Iterable[dict]) -> None:
+    """Headline numbers as tiles. Each tile: label, value, note, optional swatch colour (a model's identity colour) and win flag."""
+    html = []
+    for t in tiles:
+        swatch = (f'<span class="ui-kpi-swatch" style="background:{escape(t["swatch"])}" aria-hidden="true"></span>'
+                  if t.get("swatch") else "")
+        html.append(f'<div class="ui-kpi{" ui-kpi-win" if t.get("win") else ""}"><div class="ui-kpi-label">{escape(t["label"])}</div>'
+                    f'<div class="ui-kpi-value">{swatch}{escape(t["value"])}</div><div class="ui-kpi-note">{escape(t["note"])}</div></div>')
+    st.html(f'<div class="ui-kpis">{"".join(html)}</div>')

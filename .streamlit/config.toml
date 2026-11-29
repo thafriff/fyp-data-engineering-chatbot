@@ -1,9 +1,104 @@
-# Streamlit settings for the dev chat interface (src/app/app.py)
+# Streamlit settings for the chat interface (src/app/app.py and its pages)
 [server]
 # The file watcher tries to inspect PyTorch's internal modules (used by the embedding model) and fills the
 # terminal with harmless errors; turning it off avoids that. Restart the app after editing code.
 fileWatcherType = "none"
 headless = true
+# Serves src/app/static/ (the self-hosted fonts) at /app/static/.
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# The sidebar navigation is drawn by src/app/ui.py (st.page_link, named "Chat" instead of the file name "app"), so the
+# automatic one is hidden. The page files and their URLs are unchanged.
+showSidebarNavigation = false
+# No "Deploy" button: the toolbar keeps only the main menu.
+toolbarMode = "minimal"
+
+# Design system (author's redesign brief, 2026-11-28). The colours are config/settings.py UI_TOKENS; tests/test_styles.py checks
+# that the values here match them. Display only.
+[theme]
+base = "dark"
+primaryColor = "#D8B460"
+backgroundColor = "#0C0B09"
+secondaryBackgroundColor = "#16140F"
+textColor = "#F2EADB"
+linkColor = "#E9CB7E"
+linkUnderline = false
+borderColor = "#2C2821"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.75rem"
+buttonRadius = "0.75rem"
+baseFontSize = 16
+font = "Inter, 'Segoe UI', system-ui, sans-serif"
+headingFont = "'Instrument Serif', Georgia, 'Times New Roman', serif"
+headingFontWeights = 400
+headingFontSizes = ["3rem", "2.25rem", "1.75rem", "1.45rem", "1.2rem", "1rem"]
+codeFont = "'JetBrains Mono', Consolas, monospace"
+codeFontSize = "0.85rem"
+codeBackgroundColor = "#14120E"
+codeTextColor = "#E6DCC8"
+dataframeHeaderBackgroundColor = "#16140F"
+dataframeHeaderTextColor = "#BDB3A1"
+dataframeBorderColor = "#2C2821"
+# Alert and coloured-text palettes (st.info / success / warning / error, :orange[...] captions): muted tones on near-black tints,
+# all text >= 4.5:1 on its own background.
+blueColor = "#8FB4DC"
+blueBackgroundColor = "#1C1F22"
+blueTextColor = "#B7D0EC"
+greenColor = "#86C39A"
+greenBackgroundColor = "#1B211A"
+greenTextColor = "#A9DBB6"
+yellowColor = "#E2B25C"
+yellowBackgroundColor = "#261F13"
+yellowTextColor = "#F0CD8C"
+orangeColor = "#E39B5B"
+orangeBackgroundColor = "#271C13"
+orangeTextColor = "#EDB07A"
+redColor = "#E8857A"
+redBackgroundColor = "#261A17"
+redTextColor = "#F4AFA6"
+violetColor = "#B9A3E3"
+violetBackgroundColor = "#1F1C25"
+violetTextColor = "#CDBDF0"
+grayColor = "#8A8273"
+grayBackgroundColor = "#1A1813"
+grayTextColor = "#BDB3A1"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-Variable.woff2"
+weight = "400 700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-Italic-Variable.woff2"
+weight = "400 700"
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Instrument Serif"
+url = "app/static/fonts/InstrumentSerif-Regular.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Instrument Serif"
+url = "app/static/fonts/InstrumentSerif-Italic.woff2"
+weight = "400"
+style = "italic"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/JetBrainsMono-Variable.woff2"
+weight = "400 600"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#100F0C"
+secondaryBackgroundColor = "#16140F"
+borderColor = "#2C2821"

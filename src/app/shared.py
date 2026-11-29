@@ -55,9 +55,12 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
     by_id = {s["chunk_id"]: s for s in sources}
     if check["cited_ids"]:
         st.markdown("**Sources**")
+        # A long list (a study plan can cite 50+ chunks) scrolls inside a fixed-height box instead of stretching the page.
+        long_list = len(check["cited_ids"]) > settings.UI_SOURCES_SCROLL_AFTER
+        box = st.container(height=settings.UI_SOURCES_SCROLL_HEIGHT) if long_list else st.container()
         for number, chunk_id in enumerate(check["cited_ids"], 1):
             s = by_id[chunk_id]
-            with st.expander(f"[{number}] {s['source_name']} · {s['section']} · {where(s)}"):
+            with box.expander(f"[{number}] {s['source_name']} · {s['section']} · {where(s)}"):
                 st.caption(f"Chunk {chunk_id}")
                 if s.get("source_type") == "code":
                     st.code(s["text"], language=None, wrap_lines=True)

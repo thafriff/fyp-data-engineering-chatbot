@@ -14,7 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from config import settings  # noqa: E402
-from src.app import plan_view  # noqa: E402
+from src.app import plan_view, ui  # noqa: E402
 from src.app.shared import (answer_model, ask_in_chat, checkpoint_quiz_maker, load_pipeline, reply_caption,  # noqa: E402
                             sources_of)
 from src.core import llm  # noqa: E402
@@ -34,7 +34,9 @@ def request_from_form(topic: str, amount: float, unit: str, hours_per_day: float
 
 
 def main() -> None:
-    st.set_page_config(page_title=settings.PLAN_PAGE_TITLE, page_icon="🗓️")
+    st.set_page_config(page_title=settings.PLAN_PAGE_TITLE, page_icon=ui.PAGE_ICON)
+    ui.apply_theme()
+    ui.sidebar_nav(settings.PLAN_PAGE_TITLE)
     st.title(settings.PLAN_PAGE_TITLE)
     model = answer_model()
     st.caption(f"A time-boxed plan from the course materials: sessions of up to {settings.PLAN_SESSION_MINUTES} minutes, sub-topics "

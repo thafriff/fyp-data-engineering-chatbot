@@ -14,13 +14,15 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from config import settings  # noqa: E402
-from src.app import quiz_view  # noqa: E402
+from src.app import quiz_view, ui  # noqa: E402
 from src.app.shared import answer_model, load_pipeline, reply_caption, sources_of, usage_caption  # noqa: E402
 from src.core import llm, quiz  # noqa: E402
 
 
 def main() -> None:
-    st.set_page_config(page_title=settings.QUIZ_PAGE_TITLE, page_icon="📝")
+    st.set_page_config(page_title=settings.QUIZ_PAGE_TITLE, page_icon=ui.PAGE_ICON)
+    ui.apply_theme()
+    ui.sidebar_nav(settings.QUIZ_PAGE_TITLE)
     st.title(settings.QUIZ_PAGE_TITLE)
     model = answer_model()
     st.caption(f"Three questions from the course materials on any course topic, written by {model} and checked against the "

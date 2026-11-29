@@ -1,0 +1,50 @@
+/*
+ * Light mode (the sidebar's "Dark mode" switch turned off). DISPLAY ONLY. Loaded after theme.css, and only in light mode.
+ * .streamlit/config.toml themes Streamlit's own widgets dark (base = "dark") and Streamlit offers no per-session theme switch, so these
+ * rules re-colour those widgets with the light tokens. The alert colours are written by styles.py from settings.UI_ALERTS_LIGHT.
+ * Code blocks stay dark on purpose (their syntax colours are made for a dark background).
+ */
+
+/* Text */
+[data-testid="stApp"], [data-testid="stSidebar"], [data-testid="stBottom"] { color: var(--ui-text); }
+[data-testid="stApp"] :is(h1, h2, h3, h4, h5, h6), [data-testid="stMarkdownContainer"], [data-testid="stText"],
+[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, [data-testid="stRadio"] label, [data-testid="stCheckbox"] label,
+[data-testid="stExpander"] details { color: var(--ui-text); }
+[class*="st-key-ui_nav"] [data-testid="stMarkdownContainer"] { color: inherit; }
+[data-testid="stText"], [data-testid="stText"] * { color: var(--ui-text) !important; }
+:is([data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"]) a { color: var(--ui-gold) !important; }
+button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { color: var(--ui-subtle) !important; }
+[data-testid="stMarkdownContainer"] a:hover { color: var(--ui-gold-hi); }
+[data-testid="stMarkdownContainer"] :not(pre) > code { background: var(--ui-raised); color: var(--ui-text); }
+[data-testid="stMarkdownContainer"] :is(th, td) { border-color: var(--ui-border) !important; }
+[data-testid="stMarkdownContainer"] th { background: var(--ui-raised); }
+[data-testid="stMarkdownContainer"] hr { border-color: var(--ui-border); }
+[data-testid="stExpanderToggleIcon"], [data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"] button,
+:is([data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"]) [data-testid="stIconMaterial"] { color: var(--ui-muted) !important; }
+
+/* Inputs, selects and their menus */
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"],
+[data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] [role="group"], [data-testid="stTextInputRootElement"],
+[data-testid="stTextAreaRootElement"] {
+  background: var(--ui-surface) !important; border-color: var(--ui-border-strong) !important;
+}
+/* Switches (st.toggle): a visible track and a raised knob on the light paper; the "on" track stays gold */
+[data-testid="stCheckbox"] label > div:first-child { background: var(--ui-border-strong) !important; }
+[data-testid="stCheckbox"] label > div:first-child > div { background: var(--ui-surface) !important; box-shadow: 0 1px 3px rgba(74, 56, 24, .35); }
+[data-baseweb="select"] :is(div, span, svg), [data-testid="stApp"] :is(input, textarea), [data-testid="stBottom"] textarea {
+  color: var(--ui-text) !important; -webkit-text-fill-color: var(--ui-text);
+}
+[data-testid="stApp"] :is(input, textarea)::placeholder, [data-testid="stBottom"] textarea::placeholder {
+  color: var(--ui-subtle) !important; -webkit-text-fill-color: var(--ui-subtle);
+}
+[data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] { background: var(--ui-raised) !important; color: var(--ui-text) !important; }
+[data-baseweb="popover"] :is(ul, [role="listbox"]), [data-baseweb="popover"] > div { background: var(--ui-surface) !important; }
+[data-baseweb="popover"] [role="option"] { color: var(--ui-text) !important; }
+[data-baseweb="popover"] [role="option"]:hover, [data-baseweb="popover"] [role="option"][aria-selected="true"] { background: var(--ui-raised) !important; }
+
+/* Tables (st.dataframe draws on a canvas in the dark theme's colours): shown as their light negative. Hue turned back so the
+   warm tones stay warm. Only neutral colours are drawn in these tables, so no meaning changes. */
+[data-testid="stDataFrame"] { filter: invert(1) hue-rotate(180deg); }
+
+/* The light paper needs a lighter touch on the starter cards and the form */
+.st-key-ui_starters button:hover:not(:disabled) { background: var(--ui-surface); }

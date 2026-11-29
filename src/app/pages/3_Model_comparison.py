@@ -20,6 +20,7 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from config import settings  # noqa: E402
+from src.app import styles, ui  # noqa: E402
 
 CRITERION_NAMES = {"accuracy": "Accuracy", "alignment": "Course-Material Alignment", "faithfulness": "RAG Compatibility",
                    "relevance": "Relevance", "clarity": "Clarity", "response_time": "Response Time", "cost": "Cost",
@@ -40,13 +41,30 @@ def load_summary() -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def theme_colours() -> dict[str, str]:
-    """The model colours for the active theme: one fixed colour per model, never by rank."""
+def theme_mode() -> str:
+    """"dark" or "light": the sidebar's Dark mode switch during a real page run; "light" outside one (the chart tests build the
+    charts without a running page, as before the switch existed)."""
     try:
-        mode = "dark" if st.context.theme.type == "dark" else "light"
+        running = st.context.theme.type is not None
     except Exception:
-        mode = "light"
-    return settings.NB04_MODEL_COLOURS[mode]
+        running = False
+    return "dark" if running and ui.is_dark() else "light"
+
+
+def theme_colours() -> dict[str, str]:
+    """The model colours for the active mode: one fixed colour per model, never by rank (each set validated on its own background)."""
+    return settings.NB04_MODEL_COLOURS[theme_mode()]
+
+
+def styled(chart: alt.Chart) -> alt.Chart:
+    """The chart's whole look from the design tokens of the active mode, so it reads on black and on ivory alike. The page draws it
+    with theme=None: Streamlit's own chart theme follows config.toml (always dark) and would override these colours."""
+    t = styles.tokens(theme_mode())
+    return (chart.configure(background="transparent", font="Inter")
+            .configure_axis(labelColor=t["muted"], titleColor=t["muted"], gridColor=t["border"], domainColor=t["border-strong"],
+                            tickColor=t["border-strong"], labelFontSize=12, titleFontSize=12, titleFontWeight=500, labelPadding=6)
+            .configure_legend(labelColor=t["muted"], titleColor=t["muted"], labelFontSize=12, titleFontSize=12, titleFontWeight=500)
+            .configure_view(stroke=None))
 
 
 def ci_text(ci, digits=3) -> str:
@@ -77,7 +95,7 @@ def ranking_chart(summary: dict, models: list[str]) -> alt.Chart:
     point = alt.Chart(data).mark_point(filled=True, size=110, opacity=1).encode(
         y=y, x=alt.X("total:Q", scale=x_scale), color=alt.Color("model:N", scale=colour_scale(models), legend=None),
         tooltip=tooltip)
-    return (rule + point).properties(height=40 * len(rows) + 30)
+    return styled((rule + point).properties(height=40 * len(rows) + 30))
 
 
 def criteria_chart(summary: dict, models: list[str]) -> alt.Chart:
@@ -89,7 +107,7 @@ def criteria_chart(summary: dict, models: list[str]) -> alt.Chart:
                          "score": c["normalised"], "raw": c["raw"], "interval": ci_text(c["normalised_ci95"])})
     data = pd.DataFrame(rows)
     order = [f"{CRITERION_NAMES[k]} ({w:.2f})" for k, w in settings.NB04_WEIGHTS.items()]
-    return alt.Chart(data).mark_bar(size=12, cornerRadiusEnd=4).encode(
+    return styled(alt.Chart(data).mark_bar(size=12, cornerRadiusEnd=4).encode(
         x=alt.X("criterion:N", sort=order, title=None, axis=alt.Axis(labelAngle=-30, labelLimit=180)),
         xOffset=alt.XOffset("model:N", sort=models),
         y=alt.Y("score:Q", scale=alt.Scale(domain=[0, 1]), title="Normalised score (0 to 1)"),
@@ -97,11 +115,13 @@ def criteria_chart(summary: dict, models: list[str]) -> alt.Chart:
         tooltip=[alt.Tooltip("model:N", title="Model"), alt.Tooltip("criterion:N", title="Criterion (weight)"),
                  alt.Tooltip("score:Q", title="Normalised", format=".3f"), alt.Tooltip("raw:Q", title="Raw value", format=".3f"),
                  alt.Tooltip("interval:N", title="95% interval (normalised)")],
-    ).properties(height=340)
+    ).properties(height=340))
 
 
 def main() -> None:
-    st.set_page_config(page_title=settings.MODEL_COMPARISON_PAGE_TITLE, page_icon="📊", layout="wide")
+    st.set_page_config(page_title=settings.MODEL_COMPARISON_PAGE_TITLE, page_icon=ui.PAGE_ICON, layout="wide")
+    ui.apply_theme()
+    ui.sidebar_nav(settings.MODEL_COMPARISON_PAGE_TITLE)
     st.title(settings.MODEL_COMPARISON_PAGE_TITLE)
     st.caption("Notebook 04: the five candidates scored on the eight Table 3.9 criteria with the frozen weights and anchors. "
                "Read-only: this page never calls a model or a judge.")
@@ -127,7 +147,7 @@ def main() -> None:
     tie = " (decided by the tie rule)" if decision["tie_rule_applied"] else ""
     st.markdown(f"**Winner under the decision rule: {decision['winner']}**{tie}. Gap to second place: "
                 f"{decision['gap_between_top_two']:.4f}. Rule: {meta['decision_rule']}.")
-    st.altair_chart(ranking_chart(summary, models), width="stretch")
+    st.altair_chart(ranking_chart(summary, models), width="stretch", theme=None)
     table = []
     for r in decision["ranking"]:
         m = by_model[r["model"]]
@@ -145,7 +165,7 @@ def main() -> None:
                 "percentile intervals, paired, no multiplicity correction.")
 
     st.subheader("The eight criterion scores")
-    st.altair_chart(criteria_chart(summary, models), width="stretch")
+    st.altair_chart(criteria_chart(summary, models), width="stretch", theme=None)
 
     st.subheader("Accuracy: primary and secondary")
     st.dataframe(pd.DataFrame([{
