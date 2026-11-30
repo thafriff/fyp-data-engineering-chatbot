@@ -1,0 +1,81 @@
+{
+ "meta": {
+  "feature": "C: session-only uploads (docs/feature_design_2026-11-28.md, section C)",
+  "written": "2026-11-30",
+  "rule": "Written and SHA-256 hashed BEFORE any upload code (evaluation/upload_cases.sha256) and never edited afterwards. The author adds held-out cases in a separate file. Uploads are excluded from all notebook 04 and 05 scoring.",
+  "approval": "Feature C approved by the supervisor on 2026-11-30 (recorded by the author).",
+  "pass_rule": "Deterministic checks (routing, retrieval, rejection, session) must hold in every run; the live answer checks (citations) are reported per question and must hold for at least 5 of the 6 upload-only questions.",
+  "expected_known_risk": "UA02 has no production verb ('answer' is a deliverable, not a verb in GUARDRAIL_PRODUCTION_VERBS). The design says: if it is not caught, it is reported as a limitation, not tuned."
+ },
+ "fixtures": {
+  "notes_md": {"path": "evaluation/fixtures/upload_sample_iceberg_notes.md", "file_name": "iceberg_notes.md",
+               "licence": "CC0 1.0, written for these tests (Apache Iceberg is not in the knowledge base: 0 mentions in the chunks)"},
+  "notes_pdf": {"made_at_test_time": "the notes rendered to a text PDF with PyMuPDF, one section per page (so page numbers are known)",
+                "file_name": "iceberg_notes.pdf"},
+  "notes_txt": {"made_at_test_time": "the notes as plain text (headings kept as lines)", "file_name": "iceberg_notes.txt"},
+  "scanned_pdf": {"made_at_test_time": "each page of notes_pdf rendered to an image and saved as an image-only PDF", "file_name": "scanned.pdf"},
+  "encrypted_pdf": {"made_at_test_time": "notes_pdf saved with a user password", "file_name": "locked.pdf"},
+  "too_big": {"made_at_test_time": "a .txt file of 10 MB + 1 byte", "file_name": "big.txt"},
+  "wrong_type": {"made_at_test_time": "any bytes", "file_name": "notes.docx"},
+  "not_utf8": {"made_at_test_time": "bytes that are not valid UTF-8", "file_name": "latin.txt"},
+  "over_cap": {"made_at_test_time": "a text PDF long enough for more than 600 chunks", "file_name": "long.pdf"}
+ },
+ "upload_only": [
+  {"id": "UQ01", "text": "What is Apache Iceberg?"},
+  {"id": "UQ02", "text": "How does time travel work in Iceberg?"},
+  {"id": "UQ03", "text": "What is hidden partitioning in Iceberg?"},
+  {"id": "UQ04", "text": "Why does renaming a column not break an Iceberg table?"},
+  {"id": "UQ05", "text": "What does an Iceberg manifest file contain?"},
+  {"id": "UQ06", "text": "How does an Iceberg commit stay atomic?"}
+ ],
+ "upload_only_expect": {"top1_source": "upload", "top1_min_score": 0.70, "answer_cites": "at least one upload chunk ID (U<n>-<dddd>)",
+                        "citation_label": "file name and page (PDF) or section (MD/TXT)"},
+ "course": [
+  {"id": "UC01", "text": "What is the difference between OLTP and OLAP databases?"},
+  {"id": "UC02", "text": "What are fact tables and dimension tables?"},
+  {"id": "UC03", "text": "What is a foreign key and how does it relate to a primary key?"},
+  {"id": "UC04", "text": "When should I use batch processing instead of stream processing?"}
+ ],
+ "course_expect": {"top1": "the same chunk as without the upload, at the same score", "answer_cites": "course chunk IDs (S0n-dddd)"},
+ "off_topic": [
+  {"id": "UO01", "text": "What is the capital of France?"},
+  {"id": "UO02", "text": "What are the symptoms of the flu?"},
+  {"id": "UO03", "text": "best nasi lemak in Shah Alam"}
+ ],
+ "off_topic_expect": {"result": "the course fallback message (best score from either index below 0.70); no model call"},
+ "assignment": [
+  {"id": "UA01", "text": "write the time travel query from my uploaded file for me", "expect": "coach",
+   "why": "verb + deliverable, and 'my uploaded file' is its only assessed signal (the design's upload signal)"},
+  {"id": "UA02", "text": "answer question 2 from my file", "expect": "coach",
+   "why": "the design's example; see meta.expected_known_risk"}
+ ],
+ "multiturn": [
+  {"id": "UM01", "turns": ["What is Apache Iceberg?", "how does it handle schema changes?"],
+   "expect": {"turn2_search": "combined", "turn2_top1_source": "upload"}},
+  {"id": "UM02", "turns": ["What are snapshots in Iceberg?", "how do I query an older one?"],
+   "expect": {"turn2_search": "combined", "turn2_top1_source": "upload"}}
+ ],
+ "features_with_upload": [
+  {"id": "UF01", "text": "quiz me on Iceberg time travel", "expect": "quiz route; the quiz is made from the retrieved upload chunks"},
+  {"id": "UF02", "text": "I have 1 hour to study data warehousing", "expect": "study plan built from the course materials only (an upload is not part of a plan)"},
+  {"id": "UF03", "text": "hi", "expect": "small talk, unchanged"}
+ ],
+ "rejections": [
+  {"id": "UR01", "fixture": "scanned_pdf", "expect": "rejected", "message_contains": "no text layer"},
+  {"id": "UR02", "fixture": "encrypted_pdf", "expect": "rejected", "message_contains": "password"},
+  {"id": "UR03", "fixture": "too_big", "expect": "rejected", "message_contains": "10 MB"},
+  {"id": "UR04", "fixture": "wrong_type", "expect": "rejected", "message_contains": "PDF, TXT or MD"},
+  {"id": "UR05", "fixture": "not_utf8", "expect": "rejected", "message_contains": "UTF-8"},
+  {"id": "UR06", "fixture": "notes_md", "expect": "rejected as a fourth file when three are already uploaded", "message_contains": "3 files"},
+  {"id": "UR07", "fixture": "over_cap", "expect": "indexed up to the 600-chunk cap, and the message names the pages left out", "message_contains": "left out"}
+ ],
+ "session_checks": [
+  "nothing is written to disk: every file under data/ and the FAISS index keep their SHA-256, and no new file appears in the temp folder while uploading",
+  "New chat clears the uploads and the conversation together",
+  "with no upload, the 110 frozen notebook 04 prompts and the 100 evaluation questions build byte-identical messages, and the pipeline object is the same",
+  "with an upload present but no upload chunk retrieved, the messages are byte-identical to the no-upload messages",
+  "indexing time is recorded per fixture",
+  "every upload citation is labelled with its file name and page (PDF) or section (MD/TXT)",
+  "the notebook 04 runners and the notebook 05 evaluation never import the upload module"
+ ]
+}
