@@ -17,7 +17,8 @@ EVERYTHING STRUCTURAL:
 - quiz checkpoints after every PLAN_QUIZ_EVERY_SESSIONS sessions (hours mode) or at the end of each day (days mode).
 THE MODEL ONLY WRITES each session's one-sentence goal and its suggested questions (write_session_text). A suggested question is kept
 only if, searched like a student message, its top 5 holds one of its session's chunks at or above the threshold (the chatbot would
-answer it from the same material); otherwise "What is <sub-topic>?" is tried, else the question is dropped.
+answer it from the same material); otherwise "What is <sub-topic>?" is tried (or the sub-topic's own title when it already starts
+like a question: template_question), else the question is dropped.
 """
 
 import json
@@ -38,6 +39,7 @@ _PER_DAY = re.compile(settings.PLAN_PER_DAY_PATTERN, re.IGNORECASE)
 _EXPLICIT = [re.compile(p, re.IGNORECASE) for p in settings.PLAN_EXPLICIT_PATTERNS]
 _REQUEST_WORDS = re.compile(settings.PLAN_REQUEST_WORDS, re.IGNORECASE)
 _QUESTION_START = re.compile(settings.PLAN_QUESTION_START, re.IGNORECASE)
+_TITLE_QUESTION = re.compile(settings.PLAN_TITLE_QUESTION_START, re.IGNORECASE)
 _FILLERS = [re.compile(rf"\b{re.escape(w)}\b", re.IGNORECASE) for w in sorted(settings.PLAN_FILLER_WORDS, key=len, reverse=True)]
 _BROAD = [re.compile(p, re.IGNORECASE) for p in settings.PLAN_BROAD_PATTERNS]
 _ID_IN_BRACKETS = re.compile(r"\s*\[[^\]]*\]")
@@ -371,6 +373,15 @@ def _plain_title(title: str) -> str:
     return re.sub(r"^(?:chapter\s+)?\d+(?:\.\d+)*[\s.:\-]*", "", title, flags=re.IGNORECASE).strip() or title
 
 
+def template_question(title: str) -> str:
+    """The template question for a sub-topic: "What is <title>?", or the title itself when it already starts like a question, so a
+    question word is never doubled ("What is a data warehouse" -> "What is a data warehouse?", not "What is What is ...?")."""
+    plain = _plain_title(title).strip().rstrip("?.!:; ").strip() or title.strip()
+    if _TITLE_QUESTION.match(plain):
+        return plain[:1].upper() + plain[1:] + "?"
+    return f"What is {plain}?"
+
+
 def _grounded(question: str, own: set[str], search: Callable[[str], list[RetrievedChunk]]) -> bool:
     return any(h.chunk_id in own and h.score >= settings.SIMILARITY_THRESHOLD for h in search(question))
 
@@ -422,7 +433,7 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
         proposed = [str(q).strip() for q in row.get("questions") or [] if str(q).strip()][:settings.PLAN_QUESTIONS_PER_SESSION]
         if not proposed:
             stats["template_only_sessions"] += 1
-        kept, templates = [], [f"What is {_plain_title(t)}?" for t in dict.fromkeys(titles)]
+        kept, templates = [], [template_question(t) for t in dict.fromkeys(titles)]
         for q in proposed:
             stats["generated"] += 1
             if _grounded(q, own, search):

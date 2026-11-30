@@ -1435,6 +1435,10 @@ PLAN_EXPLICIT_PATTERNS = [r"\bstudy plan\b", r"\b(?:make|give|create|build|write
                           r"^plan\b"]
 PLAN_REQUEST_WORDS = r"\b(?:plan|planning|study|studying|revise|revising|revision|learn|learning|prepare|schedule)\b"
 PLAN_QUESTION_START = r"^(?:how|what|why|when|which|who|where|is|are|does|do|can|could|should|explain|describe|define|tell)\b"
+# A sub-topic title that already starts like a question ("What is a data warehouse", "Why Docker?", "When to use Spark") is used as
+# its own template question instead of getting "What is " in front. Bug seen 2026-11-29 in an offline-model plan: "What is What is a
+# data warehouse?". 58 of the 1,017 section titles in the chunks start with one of these words. Fixed 2026-11-30 (author).
+PLAN_TITLE_QUESTION_START = r"^(?:how|what|why|when|which|who|where|is|are|does|do|can|could|should)\b"
 PLAN_NUMBER_WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
                      "nine": 9, "ten": 10, "satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5}
 PLAN_UNITS = {"minute": 1, "minutes": 1, "min": 1, "mins": 1, "minit": 1, "hour": 60, "hours": 60, "hr": 60, "hrs": 60, "h": 60,

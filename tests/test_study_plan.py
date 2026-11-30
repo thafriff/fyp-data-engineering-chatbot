@@ -247,6 +247,31 @@ class Writing(unittest.TestCase):
             self.assertNotIn("study_plan", path.read_text(encoding="utf-8"), path.name)
 
 
+class TemplateQuestions(unittest.TestCase):
+    """Bug seen 2026-11-29 in an offline-model plan: the section title "What is a data warehouse" became the template question
+    "What is What is a data warehouse?". A title that already starts like a question is used as it is."""
+
+    def test_a_question_word_is_never_doubled(self):
+        for title, expected in [("What is a data warehouse", "What is a data warehouse?"), ("What is dbt?", "What is dbt?"),
+                                ("Why Docker?", "Why Docker?"), ("When to use Spark", "When to use Spark?"),
+                                ("how does job submission work in production?", "How does job submission work in production?"),
+                                ("what's a data lake", "What's a data lake?")]:
+            self.assertEqual(study_plan.template_question(title), expected)
+
+    def test_other_titles_keep_the_what_is_form(self):
+        self.assertEqual(study_plan.template_question("8.5 Data Warehousing"), "What is Data Warehousing?")
+        self.assertEqual(study_plan.template_question("Fact tables vs Dimension tables (Star Schema)"),
+                         "What is Fact tables vs Dimension tables (Star Schema)?")
+        self.assertEqual(study_plan.template_question("Whatever the source"), "What is Whatever the source?")   # a whole word only
+
+    def test_no_section_title_in_the_chunks_gets_a_doubled_question_word(self):
+        chunks = json.loads((ROOT / "data" / "chunks" / "chunks.json").read_text(encoding="utf-8"))
+        for title in {study_plan.section_title(c["section"])[0] for c in chunks}:
+            question = study_plan.template_question(title).lower()
+            self.assertFalse(question.startswith("what is what") or question.startswith("what is how")
+                             or question.startswith("what is why") or question.endswith("??"), (title, question))
+
+
 def fake_quiz(topic, chunks, model, search, on_status=None):
     ids = [c.chunk_id for c in chunks]
     item = {"type": "mcq", "question": "What is at the centre of a star schema?", "options": {"A": "Fact table", "B": "Queue",
