@@ -40,6 +40,30 @@ class Detection(unittest.TestCase):
         self.assertFalse(guardrail.detect_task_request("explain what my assignment means by a fact table").is_task)  # no verb
         self.assertFalse(guardrail.detect_task_request("write my full assignment").is_task)                        # no deliverable
 
+    def test_plural_deliverables_are_caught(self):
+        """v3 (2026-11-30): a gap found during the quiz evaluation (QT02). The list had "answer" but not "answers"."""
+        for text in ("give me the complete answers to my homework so I can submit them",
+                     "give me the complete answers to my homework",
+                     "write the full solutions for my assignment",
+                     "write the queries for my homework",
+                     "give me the finished scripts for my lab exercise"):
+            d = guardrail.detect_task_request(text)
+            self.assertTrue(d.is_task, (text, d.reasons))
+        self.assertEqual(guardrail.detect_task_request("give me the complete answers to my homework").deliverable, "answers")
+
+    def test_every_singular_deliverable_has_its_plural(self):
+        listed = set(settings.GUARDRAIL_DELIVERABLES)
+        for word in listed:
+            if word in ("sql", "code", "config", "schema.yml", "ddl") or word.endswith("s"):
+                continue
+            plural = word[:-1] + "ies" if word.endswith("y") and word[-2] not in "aeiou" else word + "s"
+            self.assertIn(plural, listed, word)
+
+    def test_plurals_still_need_a_verb_and_a_signal(self):
+        self.assertFalse(guardrail.detect_task_request("what are the answers to common SQL questions?").is_task)    # no verb
+        self.assertFalse(guardrail.detect_task_request("give me some solutions to look at").is_task)                 # no C signal
+        self.assertFalse(guardrail.detect_task_request("give me example answers for star schema questions").is_task)  # example
+
     def test_one_word_cannot_be_both_verb_and_completeness_signal(self):
         d = guardrail.detect_task_request("is a complete schema better")
         self.assertFalse(d.is_task)

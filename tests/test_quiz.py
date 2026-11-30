@@ -98,12 +98,12 @@ class Routing(unittest.TestCase):
             self.assertEqual(self.route(case["text"]).kind, "quiz", case["id"])
 
     def test_assessed_tasks_never_become_a_quiz(self):
-        """The quiz's own duty: a task request is never turned into a quiz. Whether the router then uses coach mode is the
-        guardrail router's behaviour, reported by evaluation/quiz_eval.py against the case file's "coach" expectation (QT02, "the
-        complete answers to my homework", is missed by the router because its deliverable list has "answer" but not "answers")."""
+        """The quiz's own duty: a task request is never turned into a quiz. Both task cases also go to coach mode: QT02, "the
+        complete answers to my homework", was missed by router v2 (its deliverable list had "answer" but not "answers") and is caught
+        since router v3 (plural deliverables, 2026-11-30)."""
         for case in CASES["task"]:
             self.assertNotEqual(self.route(case["text"]).kind, "quiz", case["id"])
-        self.assertEqual(self.route(CASES["task"][0]["text"]).path, "task_request")
+            self.assertEqual(self.route(case["text"]).path, "task_request", case["id"])
 
     def test_not_quiz_cases_do_not_route_to_the_quiz(self):
         for case in CASES["not_quiz"] + HOLDOUT["not_quiz"]:

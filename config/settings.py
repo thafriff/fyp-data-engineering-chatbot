@@ -589,7 +589,10 @@ GUARDRAIL_ROUTER_ENABLED = True
 # v2 (2026-11-16, author): (a) the production verb (A) and the assessed/completeness signal (C) must be DIFFERENT words, so a single
 # "complete" cannot count twice; (b) the coach instruction also tells the model to withhold the final artefact, even a short one.
 # Malay signal words are deliberately NOT added (documented gap, Chapter 5 recommendation); the code cap stays at 8 lines.
-GUARDRAIL_VERSION = "v2"
+# v3 (2026-11-30, author): PLURAL DELIVERABLES. Gap found during the quiz evaluation (feature B, case QT02): "give me the complete
+# answers to my homework so I can submit them" was not caught, because the list had "answer" but not "answers". Every singular
+# deliverable below now also has its plural (rule fixed before any evaluation result was looked at); nothing else changed.
+GUARDRAIL_VERSION = "v3"
 GUARDRAIL_PRODUCTION_VERBS = [
     "write", "give me", "give us", "create", "build", "design", "generate", "produce", "implement", "make", "make me",
     "do", "complete", "finish", "solve", "draft", "normalise", "normalize", "code", "develop", "prepare",
@@ -598,6 +601,9 @@ GUARDRAIL_DELIVERABLES = [
     "query", "queries", "sql", "code", "script", "program", "function", "flow", "yaml", "dag", "pipeline", "schema",
     "schema.yml", "table", "tables", "model", "solution", "answer", "essay", "report", "configuration", "config",
     "diagram", "ddl", "job", "file", "notebook", "assignment answer", "star schema",
+    # v3: the plurals ("queries" and "tables" were already listed)
+    "scripts", "programs", "functions", "flows", "yamls", "dags", "pipelines", "schemas", "models", "solutions", "answers", "essays",
+    "reports", "configurations", "configs", "diagrams", "ddls", "jobs", "files", "notebooks", "assignment answers", "star schemas",
 ]
 GUARDRAIL_ASSESSED_SIGNALS = [
     "my assignment", "our assignment", "the assignment", "assignment", "coursework", "homework", "my project", "our project",

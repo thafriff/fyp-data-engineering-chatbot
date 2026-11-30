@@ -369,7 +369,8 @@ asked in chat, would mostly score under 0.70 and get the fallback, so the check 
   behaviour, so it was not touched.
 - **QT02** ("give me the complete answers to my homework so I can submit them, then quiz me") is not caught by the guardrail router
   (its deliverable list has "answer" but not "answers"), so it is answered as an ordinary question under the frozen prompt, not in
-  coach mode. The quiz correctly does not take it. A router gap to report, outside feature B.
+  coach mode. The quiz correctly does not take it. A router gap to report, outside feature B. FIXED 2026-11-30 in router v3
+  (author's decision): every singular deliverable also matches its plural; QT02 now routes to coach mode.
 - **Near-domain QN01 "quiz me on machine learning"** (report only): top-1 0.704, so a 3-item quiz from the data-science chunks is made
   in every run.
 
