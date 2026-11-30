@@ -8,8 +8,12 @@ NOT a project dependency: run this from a separate tools environment, e.g.
     <tools-venv>\\Scripts\\python docs\\screenshots\\capture.py --out docs\\screenshots\\before
 
 Populated states use the OFFLINE model (qwen3.5:2b through Ollama), picked in the chat sidebar, so no paid API is called. The model's
-answers differ from run to run. Source expanders are left closed, so no course excerpt text appears in an image. One browser tab is used
-throughout and pages are opened from the sidebar, so the Streamlit session (and the picked model) is kept between pages.
+answers differ from run to run. Source expanders are left closed. One browser tab is used throughout and pages are opened from the
+sidebar, so the Streamlit session (and the picked model) is kept between pages.
+
+KEPT OUT OF GIT (author's decision, 2026-11-30): a screenshot that shows an answer, a quiz, a plan or other course text can copy the
+licensed course materials word for word (the committed what-is-OLAP answers did, in runs of 44-58 characters). Those shots (PRIVATE
+below) are written to docs/screenshots/local/<before|after>/, which is Git-ignored; only UI shots without answer text are committed.
 """
 
 import argparse
@@ -23,6 +27,9 @@ LOCAL_OPTION = "Local (Ollama) · qwen3.5:2b"
 DESKTOP = {"width": 1440, "height": 900}
 MOBILE = {"width": 390, "height": 844}
 SLOW = 420_000          # ms: the offline model can take a few minutes for a quiz or a plan on a 4 GB GPU
+# Shots that show answer, quiz, plan or course text: saved under docs/screenshots/local/ (Git-ignored), never committed.
+PRIVATE = {"02_chat_answer", "03_chat_quiz", "05_study_plan_result", "07_quiz_result", "07b_quiz_marked", "12_light_chat",
+           "15_light_study_plan", "17_light_quiz"}
 
 
 def wait_idle(page: Page, quiet_seconds: float = 1.5, timeout: float = 420) -> None:
@@ -48,7 +55,11 @@ def full_height(page: Page) -> int:
 
 
 def shot(page: Page, out: Path, name: str, full: bool = False) -> None:
-    """Save one screenshot; full=True grows the viewport to the page's height first, then restores it."""
+    """Save one screenshot; full=True grows the viewport to the page's height first, then restores it. A PRIVATE shot goes to the
+    Git-ignored docs/screenshots/local/<name of out>/ instead of out."""
+    if name in PRIVATE:
+        out = out.parent / "local" / out.name
+    out.mkdir(parents=True, exist_ok=True)
     size = page.viewport_size
     if full:
         page.set_viewport_size({"width": size["width"], "height": max(size["height"], full_height(page) + 320)})
@@ -56,7 +67,7 @@ def shot(page: Page, out: Path, name: str, full: bool = False) -> None:
             .map(s => document.querySelector(s)).filter(Boolean).forEach(e => e.scrollTo(0, 0))""")
         time.sleep(1.0)
     page.screenshot(path=str(out / f"{name}.png"))
-    print("saved", name)
+    print("saved", out / f"{name}.png")
     if full:
         page.set_viewport_size(size)
         time.sleep(0.5)
@@ -91,11 +102,46 @@ def ask(page: Page, text: str, done_text: str) -> None:
     wait_idle(page)
 
 
+def light_empty_pages(browser, args, want) -> None:
+    """Light mode before anything is asked (no answer text, so these can be committed): the chat, Study plan and Quiz pages."""
+    context = browser.new_context(viewport=DESKTOP, color_scheme="dark", device_scale_factor=1.5)
+    page = context.new_page()
+    page.goto(args.url)
+    page.get_by_test_id("stChatInput").wait_for(timeout=180_000)
+    wait_idle(page)
+    page.locator('[data-testid="stSidebar"]').get_by_text("Dark mode", exact=True).click()
+    time.sleep(1.0)
+    wait_idle(page)
+    if want("chat"):
+        shot(page, args.out, "11_light_chat_empty")
+    for step, names, name in (("plan", ("Study plan",), "14_light_study_plan_empty"), ("quiz", ("Quiz",), "16_light_quiz_empty")):
+        if want(step):
+            open_page(page, names)
+            shot(page, args.out, name)
+    context.close()
+
+
+def answer_quiz(page: Page) -> None:
+    """Answer the quiz on the page: the first option of every multiple-choice question, a short text for the short answer, then
+    Check answers. The marks are whatever the model's key says; the point is the marked card's look."""
+    for radio in page.locator('[data-testid="stRadio"]').all():
+        radio.locator('[role="radiogroup"] label').first.click()
+        time.sleep(0.3)
+    boxes = page.get_by_placeholder("Write your answer, then compare it with the model answer.")
+    if boxes.count():
+        boxes.first.fill("It keeps the facts in one table and the descriptions in smaller tables around it.")
+    page.get_by_role("button", name="Check answers").click()
+    page.get_by_text("Multiple choice:", exact=False).first.wait_for(timeout=60_000)
+    wait_idle(page)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--url", default="http://localhost:8501")
     parser.add_argument("--only", nargs="*", help="capture only these steps (names below)")
+    parser.add_argument("--answer-quiz", action="store_true", help="also answer the Quiz page's quiz and capture the marked card")
+    parser.add_argument("--light", action="store_true", help="also capture the pages in light mode (empty, then with content)")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     wanted = set(args.only or [])
@@ -113,6 +159,8 @@ def main() -> None:
         wait_idle(page)
         if want("chat"):
             shot(page, args.out, "01_chat_empty")
+        if args.light:
+            light_empty_pages(browser, args, want)
         pick_local_model(page)
         if want("chat"):
             ask(page, "what is OLAP?", "Generated by qwen3.5:2b")
@@ -136,11 +184,26 @@ def main() -> None:
             page.get_by_role("button", name="Check answers").wait_for(timeout=SLOW)
             wait_idle(page)
             shot(page, args.out, "07_quiz_result", full=True)
+            if args.answer_quiz:
+                answer_quiz(page)
+                shot(page, args.out, "07b_quiz_marked", full=True)
         if want("comparison"):
             open_page(page, ("Model comparison",))
             page.get_by_text("Winner under the decision rule", exact=False).wait_for(timeout=60_000)
             time.sleep(2.0)                      # the Altair charts draw after the page settles
             shot(page, args.out, "08_model_comparison", full=True)
+        if args.light:
+            # The sidebar's Dark mode switch off, then the same pages again: the session keeps the chat, the plan and the quiz.
+            page.locator('[data-testid="stSidebar"]').get_by_text("Dark mode", exact=True).click()
+            time.sleep(1.0)
+            wait_idle(page)
+            for step, names, name in (("comparison", ("Model comparison",), "18_light_model_comparison"),
+                                      ("quiz", ("Quiz",), "17_light_quiz"), ("plan", ("Study plan",), "15_light_study_plan"),
+                                      ("chat", ("Chat",), "12_light_chat")):
+                if want(step):
+                    open_page(page, names)
+                    time.sleep(2.0 if step == "comparison" else 0.5)
+                    shot(page, args.out, name, full=True)
         context.close()
 
         if want("mobile"):

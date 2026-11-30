@@ -46,3 +46,7 @@ evaluation/baselines/offline_model_check/*
 !evaluation/baselines/offline_model_check/*.py
 !evaluation/baselines/offline_model_check/run_all.sh
 evaluation/features/runs/
+
+# Screenshots that show answer, quiz, plan or course text (they can copy the licensed course materials word for word):
+# local only (author's decision, 2026-11-30); docs/screenshots/capture.py writes them here.
+docs/screenshots/local/
