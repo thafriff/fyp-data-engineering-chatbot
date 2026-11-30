@@ -114,13 +114,15 @@ def fixed_reply(message: str) -> Intent | None:
 
 
 def route(message: str, top_score: Callable[[str], float] | None = None,
-          clean: Callable[[str], str] | None = None, use_classifier: bool = True) -> Intent:
+          clean: Callable[[str], str] | None = None, use_classifier: bool = True, upload_present: bool = False) -> Intent:
     """Classify the message: small talk, unclear and emotional input get a fixed reply; anything else is a
     question that goes to retrieval. top_score(message) returns the top-1 course similarity; it is needed to
     accept an emotional label (without it, emotional labels fall back to a question).
     clean(message) is the pipeline's search text (RagPipeline.search_text: greetings removed, spelling corrected). The
     obvious-question check reads it, so "hey what is olpa" is seen as "what is olap" and goes straight to retrieval
-    without the classifier. Small talk and the unclear check still read the message as typed, so "hi" stays a greeting."""
+    without the classifier. Small talk and the unclear check still read the message as typed, so "hi" stays a greeting.
+    upload_present (feature C): the student has uploaded a file this session, so "my file" / "my uploaded file" count as the
+    guardrail's assessed signal (settings.GUARDRAIL_UPLOAD_SIGNALS)."""
     text = _normalise(message)
     fixed = fixed_reply(message)
     if fixed:
@@ -131,7 +133,7 @@ def route(message: str, top_score: Callable[[str], float] | None = None,
     # Task requests ("write the full code for my assignment") come before the obvious-question check, because "give"
     # and "show" are question-start words there. They are still questions: retrieval runs, then coach mode answers.
     if settings.GUARDRAIL_ROUTER_ENABLED:
-        decision = guardrail.detect_task_request(cleaned)
+        decision = guardrail.detect_task_request(cleaned, upload_present=upload_present)
         if decision.is_task:
             return Intent("question", path="task_request", task=decision)
     # Quiz requests (feature B, 2026-11-28): the whole cleaned message is "quiz me on X" or similar. After the task check, so an

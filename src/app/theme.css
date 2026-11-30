@@ -100,21 +100,21 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 @keyframes ui-pulse { 50% { box-shadow: 0 0 0 6px rgba(134, 195, 154, 0); } }
 .ui-model-note { font-size: .82rem; color: var(--ui-muted); }
 
-/* Coming-soon upload area (feature C): a dashed, clearly inactive drop area */
-.ui-upload {
-  display: flex; gap: .75rem; align-items: flex-start; padding: .85rem .9rem; border: 1px dashed var(--ui-border-strong);
-  border-radius: 12px; background: var(--ui-card); color: var(--ui-subtle); cursor: not-allowed;
+/* "Your materials" (feature C): the warning, a dashed drop area in the card colour, and one row per indexed file */
+.ui-upload-note {
+  margin: 0; padding: .6rem .75rem; border-left: 2px solid var(--ui-gold-line); border-radius: 0 10px 10px 0;
+  background: var(--ui-gold-soft); font-size: .78rem; line-height: 1.45; color: var(--ui-muted);
 }
-.ui-upload-icon {
-  flex: none; width: 22px; height: 22px; margin-top: .1rem; background: var(--ui-subtle);
-  -webkit-mask: var(--ui-upload) center / contain no-repeat; mask: var(--ui-upload) center / contain no-repeat;
+.st-key-ui_uploads [data-testid="stFileUploaderDropzone"] {
+  padding: .75rem .8rem; border: 1px dashed var(--ui-border-strong); border-radius: 12px; background: var(--ui-card);
+  transition: border-color .2s, background .2s;
 }
-.ui-upload-title { margin: 0; font-size: .88rem; font-weight: 600; color: var(--ui-muted); }
-.ui-upload-text { margin: .15rem 0 0; font-size: .8rem; line-height: 1.4; }
-.ui-soon {
-  margin-left: .35rem; padding: .02rem .45rem; border-radius: 999px; background: var(--ui-gold-soft); color: var(--ui-gold);
-  font-size: .64rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle;
-}
+.st-key-ui_uploads [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--ui-gold-line); background: var(--ui-raised); }
+.st-key-ui_uploads [data-testid="stFileUploaderDropzone"] svg { color: var(--ui-gold); }
+.st-key-ui_uploads [data-testid="stFileUploaderDropzoneInstructions"] :is(span, small) { color: var(--ui-subtle); font-size: .78rem; }
+.st-key-ui_uploads [data-testid="stMarkdownContainer"] p { font-size: .84rem; color: var(--ui-text); overflow-wrap: anywhere; }
+.st-key-ui_uploads [data-testid="stMarkdownContainer"] [data-testid="stIconMaterial"] { color: var(--ui-gold); }
+.st-key-ui_uploads [data-testid="stProgress"] p { font-size: .78rem; color: var(--ui-muted); }
 
 /* ------------------------------------------------------------------ buttons */
 button[data-testid^="stBaseButton-secondary"] {

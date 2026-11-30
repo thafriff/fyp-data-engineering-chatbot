@@ -32,7 +32,7 @@ def main() -> None:
         topic = st.text_input("Topic", placeholder="e.g. star schema, SQL joins, Kafka topics")
         asked = st.form_submit_button("Make a quiz", type="primary", icon=":material/quiz:")
     if asked and topic.strip():
-        pipeline = load_pipeline()
+        pipeline = load_pipeline().with_uploads(st.session_state.get("uploads"))     # the chat's uploads too (feature C)
         result = pipeline.quiz_for_topic(topic.strip(), model=model)
         slot = st.empty()
         if result.quiz_call is None:          # below the relevance threshold: the course fallback, no quiz

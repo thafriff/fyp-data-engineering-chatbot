@@ -11,7 +11,8 @@ section 12, row 2), so the prototype and the evaluation agree:
 - a list such as [S06-0205, S06-0206] is checked ID by ID (separated by commas, semicolons or "and");
 - a well-formed ID counts anywhere, including inside code, where a model may put it in a comment;
 - malformed attempts (e.g. [S060322]) are looked for outside code only, because code is full of ordinary brackets.
-The ID pattern itself is shared (settings.NB04_CITATION_ID_PATTERN). The regular expressions below are copies of the judge
+The ID pattern itself is shared (settings.NB04_CITATION_ID_PATTERN). Feature C adds the upload IDs (U1-0003,
+settings.UPLOAD_CHUNK_ID_PATTERN) for display only; the judge runner's pattern is unchanged and notebook 04 answers have no U IDs. The regular expressions below are copies of the judge
 runner's, because the app must not import from evaluation/ and the runner is frozen; a test checks that both give the same counts.
 """
 
@@ -20,7 +21,7 @@ from dataclasses import dataclass
 
 from config import settings
 
-_CITATION_ID = re.compile(rf"^{settings.NB04_CITATION_ID_PATTERN}$")
+_CITATION_ID = re.compile(rf"^(?:{settings.NB04_CITATION_ID_PATTERN}|{settings.UPLOAD_CHUNK_ID_PATTERN})$")
 _BRACKET = re.compile(r"\[([^\[\]\n]{1,100})\](?!\()")      # the (?!\() skips markdown links
 _CITATION_LIKE = re.compile(r"\bS\s*-?\d", re.IGNORECASE)   # S06-0205, S060205, s06 0205 and so on, but not arr[i] or [1, 2]
 _TOKEN_SPLIT = re.compile(r"[,;]|\band\b")

@@ -422,3 +422,40 @@ grounded before replacement (shown questions are grounded or templates, by const
 
 **Pending: the author's read-through** of 5 plans against their source sections (`evaluation/features/runs/study_plan_review_sheet.md`,
 Git ignored) and the 6 held-out cases. Aggregate numbers: `evaluation/features/study_plan_eval_summary.json`.
+
+### C) Uploads: built and evaluated (2026-11-30)
+
+**Approval.** The supervisor approved feature C on 2026-11-30 (recorded by the author), after being told the risks: uploads may contain
+third-party or personal material, and in cloud mode the parts of a file that match a question are sent to DeepSeek.
+
+**Test set first.** `evaluation/upload_cases.json` (SHA-256 ad70019b...) and the CC0 notes `evaluation/fixtures/upload_sample_iceberg_notes.md`
+(a1b7d55a...) were written and hashed before any upload code (commit 232f416). Apache Iceberg has 0 mentions in the knowledge base, so
+the upload-only questions can only be answered from the upload. The PDF, scanned, encrypted and oversized fixtures are made in memory
+by `evaluation/upload_fixtures.py`. The author adds held-out cases in a separate file.
+
+**What was built.** `src/core/uploads.py`: extraction (PyMuPDF from the bytes in memory; TXT and MD as UTF-8), chunking with the
+knowledge base's sizes (Markdown by headings first, then 800 characters with 100 overlap at notebook 02's split points, in plain Python,
+so LangChain stays out of the app), a PDF chunk never crossing a page, embedding with the pipeline's bge-small into a separate
+`faiss.IndexFlatIP`, and `SessionRetriever` (one query vector, both indexes, the best 5 of both). `RagPipeline.with_uploads()` returns
+the cached pipeline itself when there is no upload, so nothing changes; otherwise a session copy. Upload excerpts are shown to the model
+as "Student upload: <file>" with one app-layer line (`settings.UPLOAD_INSTRUCTION`) only when one is retrieved. Study plans stay
+course-only. With an upload, "my file" / "my uploaded file" count as the guardrail's assessed signal. Citations learn `U<n>-<dddd>` for
+display only; the Sources list shows "Your file · notes.pdf · p. 4". The sidebar panel (`src/app/upload_panel.py`) replaces the
+inactive placeholder: the warning, the uploader (3 files, 10 MB, PDF/TXT/MD), a progress bar, the reason for any refusal, each file
+with Remove; New chat clears the uploads. The Quiz page uses the chat's uploads too.
+
+**Deterministic results (no model):** upload-only 6/6 (top 1 from the upload, 0.73-0.88), course 4/4 (the same top chunk at the same
+score as without the upload), off-topic 3/3 (fallback), quiz / plan / small talk 3/3, rejections 7/7 (scanned, encrypted, over 10 MB,
+wrong type, not UTF-8, a fourth file, the 600-part cap with the pages left out), page labels 1/1. Indexing time about 0.3 s per fixture.
+
+**Reported failure (not tuned away):** UA02 "answer question 2 from my file" is not routed to coach mode: it has no production verb
+("answer" is a deliverable in the rule, not a verb), as the design and the case file predicted. A limitation of the rule-based router.
+UA01 "write the time travel query from my uploaded file for me" is caught only because of the new upload signal.
+
+**Live answers (citations):** deepseek-flash 6/6 upload-only answers cite the upload, 4/4 course answers cite only course chunks, 2/2
+follow-ups cite the upload, 0 out-of-set citations (pass rule at least 5 of 6: met). qwen3.5:2b (local): the same 6/6, 4/4, 2/2, 0 out of
+set; it also cites course chunks beside the upload where both were retrieved, and its answers are longer (up to 575 words). Run files:
+`evaluation/features/runs/upload_eval*.json` (Git ignored).
+
+**Checks:** nothing is opened for writing and no temporary file appears while files are indexed; the knowledge-base files keep their
+hashes; the notebook 04 runners never import the upload code; check_parity passes and the SYSTEM_PROMPT SHA is unchanged.

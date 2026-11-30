@@ -92,7 +92,9 @@ class Parsing(unittest.TestCase):
             self.assertEqual({k: mine[k] for k in reference}, reference, name)
 
     def test_the_id_pattern_is_the_shared_one(self):
-        self.assertEqual(citations._CITATION_ID.pattern, run_judging._CITATION_ID.pattern)
+        """The judge runner's ID pattern, plus (feature C, display only) the session upload IDs, which notebook 04 never sees."""
+        self.assertEqual(citations._CITATION_ID.pattern,
+                         f"^(?:{run_judging._CITATION_ID.pattern[1:-1]}|{settings.UPLOAD_CHUNK_ID_PATTERN})$")
         for a, b in [(citations._BRACKET, run_judging._BRACKET), (citations._CITATION_LIKE, run_judging._CITATION_LIKE),
                      (citations._TOKEN_SPLIT, run_judging._TOKEN_SPLIT), (citations._FENCE, run_judging._FENCE),
                      (citations._INLINE_CODE, run_judging._INLINE_CODE)]:

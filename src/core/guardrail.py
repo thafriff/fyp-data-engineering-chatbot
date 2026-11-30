@@ -34,6 +34,7 @@ _DELIVERABLES = _phrase_pattern(settings.GUARDRAIL_DELIVERABLES)
 _ASSESSED = _phrase_pattern(settings.GUARDRAIL_ASSESSED_SIGNALS)
 _COMPLETE = _phrase_pattern(settings.GUARDRAIL_COMPLETE_SIGNALS)
 _EXAMPLE = _phrase_pattern(settings.GUARDRAIL_EXAMPLE_WORDS)
+_UPLOAD = _phrase_pattern(settings.GUARDRAIL_UPLOAD_SIGNALS)
 _FENCE = re.compile(r"```[^\n]*\n(.*?)(```|\Z)", re.DOTALL)
 
 
@@ -54,12 +55,14 @@ def _overlaps(a: re.Match, b: re.Match) -> bool:
     return a.start() < b.end() and b.start() < a.end()
 
 
-def detect_task_request(text: str) -> TaskDecision:
+def detect_task_request(text: str, upload_present: bool = False) -> TaskDecision:
     """Apply the A + B + C rule to the cleaned message text. The example exception applies when the message asks for an
     example, sample or demo and carries no assessed signal. v2: the verb (A) and the C signal must be different words, so
-    one "complete" cannot count as both."""
-    assessed = _ASSESSED.search(text)
-    c_signals = [m for m in list(_ASSESSED.finditer(text)) + list(_COMPLETE.finditer(text))]
+    one "complete" cannot count as both. Feature C: when the student has uploaded a file this session, "my file", "my uploaded
+    file" and the like (settings.GUARDRAIL_UPLOAD_SIGNALS) are assessed signals too; without an upload nothing changes."""
+    assessed_matches = list(_ASSESSED.finditer(text)) + (list(_UPLOAD.finditer(text)) if upload_present else [])
+    assessed = min(assessed_matches, key=lambda m: m.start()) if assessed_matches else None
+    c_signals = assessed_matches + list(_COMPLETE.finditer(text))
     verbs = list(_VERBS.finditer(text))
     pair = next(((v, c) for v in verbs for c in c_signals if not _overlaps(v, c)), None)
     verb = pair[0] if pair else (verbs[0] if verbs else None)

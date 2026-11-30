@@ -8,6 +8,7 @@ the first message of a conversation is answered exactly the same way. Notebook 0
 This is the only entry point the user interface calls, so the UI never contains retrieval or prompt logic.
 """
 
+import copy
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
@@ -20,6 +21,7 @@ from src.core.intent import Intent
 from src.core.retriever import RetrievedChunk, Retriever
 from src.core.search_text import remove_leading, spelling_corrections
 from src.core.spelling import SpellCorrector
+from src.core.uploads import SessionRetriever, UploadIndex
 
 
 @dataclass
@@ -52,10 +54,35 @@ class RagResult:
 class RagPipeline:
     """Holds the retriever (loaded once) and answers questions."""
 
+    uploads: UploadIndex | None = None   # this session's uploads (feature C); a class default, so a pipeline made without __init__
+                                         # (as some tests do) has none
+
     def __init__(self, retriever: Retriever | None = None):
         """Create the pipeline; loading the retriever takes a few seconds (embedding model + index)."""
         self.retriever = retriever or Retriever()
+        self._course = self.retriever     # the course knowledge base alone: study plans use only this (feature C)
         self.speller = SpellCorrector() if settings.SPELL_CORRECTION_ENABLED else None
+
+    def with_uploads(self, uploads: UploadIndex | None) -> "RagPipeline":
+        """This pipeline for one browser session's uploads (feature C). With no upload it returns the pipeline itself, so nothing
+        changes and every prompt stays byte-identical. Otherwise a shallow copy whose retriever searches the course index and the
+        uploads together (uploads.SessionRetriever); the cached pipeline shared by all sessions is never changed."""
+        if not settings.UPLOADS_ENABLED or not uploads:
+            return self
+        session = copy.copy(self)
+        session._course = self.course
+        session.retriever = SessionRetriever(self.course, uploads)
+        session.uploads = uploads
+        return session
+
+    @property
+    def course(self):
+        """The course retriever alone (without this session's uploads)."""
+        return self.__dict__.get("_course") or self.retriever
+
+    @property
+    def has_uploads(self) -> bool:
+        return bool(self.uploads)
 
     def _top_score(self, message: str) -> float:
         """Top-1 course similarity of a message (embedding search only, no LLM); used by the intent router's emotional
@@ -84,6 +111,7 @@ class RagPipeline:
         conversation.record(result, answer). With None, or an empty conversation, the result is exactly the single-turn one."""
         multi = conversation is not None and settings.MULTITURN_ENABLED
         asked, routed = question, None
+        upload_flag = {"upload_present": True} if self.has_uploads else {}     # feature C; no upload: the same call as before
         if multi:
             pending, conversation.pending_offer = conversation.pending_offer, None    # an offer is valid for one message
             if pending and conversation_rules.is_affirmative(question):
@@ -98,8 +126,8 @@ class RagPipeline:
         if routed is None and multi:
             # A short, not clearly emotional follow-up inside a conversation skips the emotional classifier (path "followup").
             routed = intent.route(asked, top_score=self._top_score, clean=self.search_text,
-                                  use_classifier=not conversation_rules.is_short_follow_up(asked, conversation))
-        routed = routed or intent.route(asked, top_score=self._top_score, clean=self.search_text)
+                                  use_classifier=not conversation_rules.is_short_follow_up(asked, conversation), **upload_flag)
+        routed = routed or intent.route(asked, top_score=self._top_score, clean=self.search_text, **upload_flag)
         if routed.kind == "quiz":
             return self._quiz(routed.quiz_topic, model, conversation if multi else None, routed)
         if routed.kind == "study_plan":
@@ -137,15 +165,17 @@ class RagPipeline:
         coach = routed.path in ("task_request", "task_request_followup")
         # Comparison format for a question that compares things (read from this message only); coach mode wins.
         comparison = not coach and answer_format.detect_comparison(asked, own_search) is not None
+        # Feature C: one app-layer line when an excerpt comes from the student's upload (none without one: byte-identical prompts).
+        from_upload = any(getattr(c, "source_type", None) == "upload" for c in chunks)
         # Earlier exchanges that fit the token budget beside this prompt and all its instructions, ONLY for a follow-up (searched
         # combined). A message searched alone is a fresh question and gets exactly the single-turn prompt ([] when single-turn).
         history = []
         if multi and search_mode == "combined":
             base = llm.build_messages(asked, chunks, corrections=corrections)
-            without_history = answer_format.app_transform(coach=coach, comparison=comparison)
+            without_history = answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload)
             history = conversation_rules.select_history(conversation, without_history(base) if without_history else base)
         # Every generated answer also gets the opening rule (answer_format.app_transform), before any mode instruction.
-        transform = answer_format.app_transform(coach=coach, comparison=comparison, history=history)
+        transform = answer_format.app_transform(coach=coach, comparison=comparison, history=history, uploads=from_upload)
         extra = {"search_mode": search_mode, "history_exchanges": len(history), "resolved_question": resolved,
                  "asked": asked, "topic_text": topic_text}
         if llm.is_cloud_model(model):      # not streamed: the interface shows the waiting state, then the finished answer
@@ -162,12 +192,18 @@ class RagPipeline:
                                comparison_format=comparison, **extra)
         if history:
             self._guard_history_answer(result, asked, chunks, model, corrections, history,
-                                       answer_format.app_transform(coach=coach, comparison=comparison))
+                                       answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload))
         return result
 
     def quiz_search(self, question: str) -> list[RetrievedChunk]:
-        """The search a quiz question gets in its grounding check: exactly a student message's search (same text cleaning, top_k)."""
+        """The search a quiz question gets in its grounding check: exactly a student message's search (same text cleaning, top_k).
+        With uploads it searches them too, as a student message would."""
         return self.retriever.retrieve(self.search_text(question), top_k=settings.TOP_K)
+
+    def course_search(self, question: str) -> list[RetrievedChunk]:
+        """quiz_search on the course knowledge base alone: the grounding check of study plan questions and checkpoint quizzes,
+        which are built from the course only (an upload is not part of a plan)."""
+        return self.course.retrieve(self.search_text(question), top_k=settings.TOP_K)
 
     def quiz_for_topic(self, topic: str, model: str | None = None) -> RagResult:
         """A quiz on a named topic, without the chat router (the Quiz page and the study plan's checkpoints)."""
@@ -179,18 +215,19 @@ class RagPipeline:
         model = model or settings.DEV_LLM_MODEL
         routed = Intent("quiz", path="quiz", quiz_topic=topic)
         return RagResult(chunks=chunks, answer_stream=iter(()), used_fallback=False, model=model, intent="quiz", routing=routed,
-                         quiz_topic=topic, quiz_call=lambda on_status=None: quiz.make_quiz(topic, chunks, model, self.quiz_search,
+                         quiz_topic=topic, quiz_call=lambda on_status=None: quiz.make_quiz(topic, chunks, model, self.course_search,
                                                                                          on_status))
 
     def _chunk(self, chunk_id: str) -> RetrievedChunk:
-        c = self.retriever.chunks[chunk_id]
+        c = self.course.chunks[chunk_id]
         return RetrievedChunk(chunk_id=c["chunk_id"], score=1.0, text=c["text"], source_id=c["source_id"],
                               source_name=c["source_name"], source_type=c["source_type"], section=c["section"],
                               page=c.get("page"), file=c.get("file"), topic=c.get("topic"))
 
     def plan_search(self, query: str) -> list[RetrievedChunk]:
-        """A study plan's searches: the same cleaned text as a question, with more results (PLAN_RETRIEVE_TOP_K)."""
-        return self.retriever.retrieve(self.search_text(query), top_k=settings.PLAN_RETRIEVE_TOP_K)
+        """A study plan's searches: the same cleaned text as a question, with more results (PLAN_RETRIEVE_TOP_K). Course only:
+        a plan is built from the course materials, also when the student has uploaded files."""
+        return self.course.retrieve(self.search_text(query), top_k=settings.PLAN_RETRIEVE_TOP_K)
 
     def plan_for(self, request, model: str | None = None, routed: Intent | None = None) -> RagResult:
         """Feature A: a fixed reply for a missing topic or time, a budget outside the limits or the whole field; otherwise search,
@@ -205,14 +242,14 @@ class RagPipeline:
         if not study_plan.in_scope(chunks):
             message = settings.PLAN_DECLINE.format(topic=request.topic, topics=", ".join(settings.TOPIC_DESCRIPTIONS))
             return RagResult(chunks=[], answer_stream=iter([message]), used_fallback=True, intent="plan_declined", routing=routed)
-        plan = study_plan.build(request, chunks, lambda cid: self.retriever.chunks[cid]["difficulty"])
+        plan = study_plan.build(request, chunks, lambda cid: self.course.chunks[cid]["difficulty"])
         used = {i for s in plan["sessions"] for item in s["items"] for i in item["chunk_ids"]}
         shown = [c for c in chunks if c.chunk_id in used]
         model = model or settings.DEV_LLM_MODEL
         return RagResult(chunks=shown, answer_stream=iter(()), used_fallback=False, model=model, intent="study_plan",
                          routing=routed, search_query=request.topic,
                          plan_call=lambda on_status=None: study_plan.write_session_text(
-                             plan, model, self.quiz_search, lambda cid: self.retriever.chunks[cid]["text"], on_status))
+                             plan, model, self.course_search, lambda cid: self.course.chunks[cid]["text"], on_status))
 
     def _quiz(self, topic: str, model: str | None, conversation: Conversation | None, routed: Intent) -> RagResult:
         """Feature B: resolve the topic (the earlier one for "quiz me on that"), retrieve as for a question, apply the same threshold,

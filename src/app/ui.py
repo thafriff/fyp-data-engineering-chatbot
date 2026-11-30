@@ -159,14 +159,6 @@ def listen_placeholder(key: str) -> None:
                   type="tertiary")
 
 
-def upload_placeholder() -> None:
-    """Where the session-only upload area (feature C) will go in the chat sidebar: an inactive, dashed drop area."""
-    if settings.UI_COMING_SOON:
-        st.html('<div class="ui-upload" aria-disabled="true"><span class="ui-upload-icon" aria-hidden="true"></span><div>'
-                f'<p class="ui-upload-title">{escape(settings.UI_UPLOAD_TITLE)}<span class="ui-soon">{escape(settings.UI_SOON_BADGE)}'
-                f'</span></p><p class="ui-upload-text">{escape(settings.UI_UPLOAD_TEXT)}</p></div></div>')
-
-
 # ---------------------------------------------------------------- page pieces
 
 

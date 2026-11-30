@@ -1570,15 +1570,13 @@ UI_SOURCES_SCROLL_HEIGHT = 380
 UI_OTHER_PAGE_MODEL_NOTE = "Answers here use **{model}**. Change the model on the Chat page."
 UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
 # Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
-# C uploads waits for the author's confirmation that the supervisor was told; D read aloud; E voice input (only if time allows).
+# D read aloud (the disabled Listen button) and E voice input (the microphone slot, only if time allows). C uploads is BUILT
+# (2026-11-30): its real panel (src/app/upload_panel.py, settings UPLOAD_*) replaced the placeholder.
 # FREEZE RULE (author, 2026-11-29): at the freeze before the usability test, set this to False if any of these features is not
 # finished, so participants never see a button that does nothing. A finished feature replaces its own placeholder instead.
 UI_COMING_SOON = True
 UI_LISTEN_LABEL = "Listen"
 UI_LISTEN_HELP = "Read aloud is coming soon."
-UI_UPLOAD_TITLE = "Your materials"
-UI_UPLOAD_TEXT = "Upload a PDF, TXT or MD file to use in this session only."
-UI_SOON_BADGE = "Soon"
 
 # ---------------------------------------------------------------- redesign stage 2 (2026-11-29): Study plan, Quiz, Model comparison
 # DISPLAY ONLY, like the block above. Page subtitles, the numbered "what this page does" cards shown before anything is made, the quiz
@@ -1601,3 +1599,58 @@ UI_QUIZ_KINDS = {"mcq": "Multiple choice", "short": "Short answer"}
 UI_COMPARISON_SUBTITLE = ("Notebook 04: the five candidates scored on the eight Table 3.9 criteria with the frozen weights and anchors. "
                           "Read-only: this page never calls a model or a judge.")
 UI_COMPARISON_KPI_LABELS = ("Selected model", "Lead over second place", "Compared")
+
+# ---------------------------------------------------------------- C) session-only uploads (feature C)
+# APPROVED by the supervisor on 2026-11-30 (Report TODO 49). Design: docs/feature_design_2026-11-28.md section C; test set
+# evaluation/upload_cases.json, hashed before this code. A student's PDF, TXT or MD file is extracted, chunked and embedded with the
+# same tools and sizes as the knowledge base into a SEPARATE in-memory index for this browser session only (src/core/uploads.py):
+# never written to disk, never added to data/ or the frozen index, cleared by New chat, by removing the file, or by an app restart.
+# Retrieval searches the course index and the uploads together under the same SIMILARITY_THRESHOLD. With no upload, nothing changes
+# (the pipeline object itself is the same, so every prompt is byte-identical). Uploads are EXCLUDED from notebook 04 and 05 scoring.
+UPLOADS_ENABLED = True
+UPLOAD_TYPES = ("pdf", "txt", "md")
+UPLOAD_MAX_FILES = 3
+UPLOAD_MAX_MB = 10
+UPLOAD_MAX_BYTES = UPLOAD_MAX_MB * 1024 * 1024
+UPLOAD_MAX_CHUNKS = 600               # all files of a session together (about 30 s of embedding on this laptop)
+UPLOAD_MIN_TEXT_CHARS = 200           # a PDF with less extracted text than this in total has no usable text layer
+UPLOAD_MIN_PAGE_CHARS = 50            # ... nor one where more than half of the pages have less than this
+UPLOAD_MIN_CHUNK_CHARS = 20           # smaller pieces (a heading with no text under it) are dropped
+UPLOAD_EMBED_BATCH = 16               # chunks embedded per step of the progress bar
+UPLOAD_CHUNK_ID = "U{file}-{n:04d}"   # U1-0001: file 1 of the session, chunk 1
+UPLOAD_CHUNK_ID_PATTERN = r"U\d{1,2}-\d{4}"   # learned by src/core/citations.py for display only (the notebook 04 pattern is unchanged)
+UPLOAD_SOURCE_NAME = "Student upload: {file}"    # the source shown in the prompt's excerpt line
+UPLOAD_PAGE_SECTION = "p. {page}"     # a PDF chunk's section; MD chunks use their heading, TXT chunks the file's part number
+UPLOAD_TXT_SECTION = "part {n}"
+# One app-layer line, appended only when an upload excerpt is among the retrieved chunks (SYSTEM_PROMPT and build_messages unchanged).
+UPLOAD_INSTRUCTION = ("Excerpts whose source is \"Student upload\" come from the student's own file, not from the course materials. "
+                      "Cite them by their IDs like the other excerpts, and say when your answer relies on the student's file.")
+# The guardrail's assessed signal when an upload exists ("write the query from my uploaded file"): the design's planned response.
+GUARDRAIL_UPLOAD_SIGNALS = ["my file", "my files", "my upload", "my uploads", "my uploaded", "the uploaded", "uploaded file",
+                            "the file i uploaded"]
+# Interface texts (sidebar of the Chat page).
+UPLOAD_TITLE = "Your materials"
+UPLOAD_LABEL = "Your file"            # Sources list: "Your file · notes.pdf · p. 4"
+UPLOAD_WARNING = ("Only upload material you have the right to use, and nothing with personal information. Files are kept for this "
+                  "session only and are never saved.")
+UPLOAD_WARNING_CLOUD = " The parts of a file that match a question are sent to {host} to answer it."
+UPLOAD_WARNING_LOCAL = " In local mode, nothing leaves this computer."
+UPLOAD_WIDGET_LABEL = "Upload PDF, TXT or MD files"
+UPLOAD_WIDGET_HELP = "Text-based files only (no scanned PDFs), up to 3 files of 10 MB each."
+UPLOAD_PROGRESS = "Indexing {name}: {done} of {total} parts"
+UPLOAD_DONE = "{name}: {chunks} parts indexed in {seconds:.1f} s."
+UPLOAD_REMOVE_LABEL = "Remove"
+UPLOAD_FILE_ROW = "{name} · {chunks} parts"
+UPLOAD_MSG_SCANNED = ("{name}: this PDF has no text layer (it looks scanned). Please upload a text-based PDF; OCR is not "
+                      "supported.")
+UPLOAD_MSG_ENCRYPTED = "{name}: this PDF is protected by a password. Please upload a copy without a password."
+UPLOAD_MSG_UNREADABLE = "{name} could not be opened as a PDF."
+UPLOAD_MSG_TOO_BIG = "{name} is over the limit of 10 MB per file ({size:.1f} MB)."
+UPLOAD_MSG_TYPE = "{name}: only PDF, TXT or MD files can be uploaded."
+UPLOAD_MSG_NOT_UTF8 = "{name} is not UTF-8 text. Please save it as UTF-8 and upload it again."
+UPLOAD_MSG_TOO_MANY = "{name}: you can upload up to 3 files per session. Remove one to add another."
+UPLOAD_MSG_FULL = "{name}: the upload limit of 600 parts is reached. Remove a file to add another."
+UPLOAD_MSG_EMPTY = "{name} has no text to index."
+UPLOAD_MSG_DUPLICATE = "{name} is already uploaded."
+UPLOAD_MSG_CAPPED_PAGES = "{name} was indexed up to the limit of 600 parts; pages {pages} were left out."
+UPLOAD_MSG_CAPPED_TEXT = "{name} was indexed up to the limit of 600 parts; the rest of the file was left out."

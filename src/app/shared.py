@@ -32,6 +32,14 @@ def where(source: dict) -> str:
     return f"page {source['page']}" if source["page"] else (source["file"] or "")
 
 
+def source_label(source: dict) -> str:
+    """How a source is named in the lists: "OpenStax ... · 8.5 Data Warehousing · page 412" for the course, and for a student's
+    upload (feature C) "Your file · notes.pdf · p. 4" (or the Markdown heading, or "part 2" of a text file)."""
+    if source.get("source_type") == "upload":
+        return " · ".join(part for part in (settings.UPLOAD_LABEL, source["file"], source["section"]) if part)
+    return f"{source['source_name']} · {source['section']} · {where(source)}"
+
+
 def show_retrieved(sources: list[dict], used_fallback: bool) -> None:
     """All five retrieved chunks with their similarity scores, collapsed. Kept for transparency: it shows what the model
     was given, whether or not the answer cited it."""
@@ -39,8 +47,7 @@ def show_retrieved(sources: list[dict], used_fallback: bool) -> None:
              else "All retrieved material given to the model")
     with st.expander(f"{label} · {len(sources)} chunks"):
         for s in sources:
-            st.markdown(f"**[{s['chunk_id']}]** {s['source_name']} · {s['section']} · {where(s)} · "
-                        f"similarity {s['score']:.2f}")
+            st.markdown(f"**[{s['chunk_id']}]** {source_label(s)} · similarity {s['score']:.2f}")
             st.caption(s["text"][:300] + ("..." if len(s["text"]) > 300 else ""))
 
 
@@ -60,7 +67,7 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
         box = st.container(height=settings.UI_SOURCES_SCROLL_HEIGHT) if long_list else st.container()
         for number, chunk_id in enumerate(check["cited_ids"], 1):
             s = by_id[chunk_id]
-            with box.expander(f"[{number}] {s['source_name']} · {s['section']} · {where(s)}"):
+            with box.expander(f"[{number}] {source_label(s)}"):
                 st.caption(f"Chunk {chunk_id}")
                 if s.get("source_type") == "code":
                     st.code(s["text"], language=None, wrap_lines=True)

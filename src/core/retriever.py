@@ -53,8 +53,20 @@ class Retriever:
 
     def retrieve(self, question: str, top_k: int | None = None) -> list[RetrievedChunk]:
         """Return the top_k chunks most similar to the question, best first."""
-        top_k = top_k or settings.TOP_K
-        vector = self.model.encode([self.query_prefix + question], normalize_embeddings=True).astype("float32")
+        return self.search_vector(self.encode_query(question), top_k or settings.TOP_K)
+
+    def encode_query(self, question: str):
+        """The question's normalised embedding (1 x d, float32), exactly as the notebook 03 benchmark embedded questions. Split out
+        of retrieve() so a session's uploads (src/core/uploads.py) are searched with the same vector."""
+        return self.model.encode([self.query_prefix + question], normalize_embeddings=True).astype("float32")
+
+    def encode_passages(self, texts: list[str]):
+        """Normalised embeddings of passages, as notebook 03 embedded the chunks (used for a session's uploads)."""
+        return self.model.encode(texts, batch_size=settings.EMBEDDING_BATCH_SIZE, normalize_embeddings=True,
+                                 show_progress_bar=False, convert_to_numpy=True).astype("float32")
+
+    def search_vector(self, vector, top_k: int) -> list[RetrievedChunk]:
+        """The top_k course chunks for an already embedded question, best first."""
         scores, rows = self.index.search(vector, top_k)
         results = []
         for score, row in zip(scores[0], rows[0]):

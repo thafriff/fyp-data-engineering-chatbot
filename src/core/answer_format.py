@@ -49,13 +49,21 @@ def opening_messages(messages: list[dict]) -> list[dict]:
     return _append(messages, settings.ANSWER_OPENING_INSTRUCTION)
 
 
-def app_transform(coach: bool = False, comparison: bool = False,
-                  history: list | None = None) -> Callable[[list[dict]], list[dict]] | None:
+def upload_messages(messages: list[dict]) -> list[dict]:
+    """The messages with the upload line appended to the user message (feature C): only when an upload excerpt was retrieved."""
+    return _append(messages, settings.UPLOAD_INSTRUCTION)
+
+
+def app_transform(coach: bool = False, comparison: bool = False, history: list | None = None,
+                  uploads: bool = False) -> Callable[[list[dict]], list[dict]] | None:
     """The function the pipeline passes to the generator: the opening rule first (if switched on), then, in a multi-turn chat,
     the earlier exchanges chosen by conversation.select_history (inserted as chat turns, with the history instruction), then the
     coach instruction for a task request or the comparison instruction for a comparison (coach wins). None when nothing is to be
-    added. With no history the result is exactly the single-turn one."""
+    added. With no history the result is exactly the single-turn one. uploads (feature C): an excerpt from the student's upload is
+    among the retrieved chunks, so the upload line follows the opening rule; without one nothing changes."""
     steps = [opening_messages] if settings.ANSWER_OPENING_RULE_ENABLED else []
+    if uploads:
+        steps.append(upload_messages)
     if history:
         steps.append(lambda messages: conversation_rules.with_history(messages, history))
     if coach:
