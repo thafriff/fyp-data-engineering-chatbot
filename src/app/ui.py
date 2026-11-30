@@ -177,6 +177,14 @@ def steps(items: Iterable[tuple[str, str]]) -> None:
     st.html(f'<div class="ui-steps">{cards}</div>')
 
 
+def plan_header(topic: str, chips: Iterable[str]) -> None:
+    """The study plan card's header: a "Study plan" eyebrow, the topic as its title and the time budget as quiet chips."""
+    title = topic[:1].upper() + topic[1:]
+    items = "".join(f"<li>{escape(c)}</li>" for c in chips)
+    st.html(f'<div class="ui-plan-head"><p class="ui-eyebrow">{escape(settings.UI_PLAN_EYEBROW)}</p>'
+            f'<h3 class="ui-plan-title">{escape(title)}</h3><ul class="ui-chips" aria-label="Plan length">{items}</ul></div>')
+
+
 def kpis(tiles: Iterable[dict]) -> None:
     """Headline numbers as tiles. Each tile: label, value, note, optional swatch colour (a model's identity colour) and win flag."""
     html = []

@@ -23,15 +23,14 @@ def main() -> None:
     st.set_page_config(page_title=settings.QUIZ_PAGE_TITLE, page_icon=ui.PAGE_ICON)
     ui.apply_theme()
     ui.sidebar_nav(settings.QUIZ_PAGE_TITLE)
-    st.title(settings.QUIZ_PAGE_TITLE)
+    ui.page_header(settings.UI_PAGE_EYEBROWS["quiz"], settings.QUIZ_PAGE_TITLE, settings.UI_QUIZ_SUBTITLE)
     model = answer_model()
-    st.caption(f"Three questions from the course materials on any course topic, written by {model} and checked against the "
-               "material before they are shown.")
+    ui.model_note(model)
     if llm.is_cloud_model(model):
         st.caption(settings.DEV_CLOUD_PRIVACY_NOTE.format(host=llm.cloud_host(model)))
     with st.form("quiz_topic_form"):
         topic = st.text_input("Topic", placeholder="e.g. star schema, SQL joins, Kafka topics")
-        asked = st.form_submit_button("Make a quiz")
+        asked = st.form_submit_button("Make a quiz", type="primary", icon=":material/quiz:")
     if asked and topic.strip():
         pipeline = load_pipeline()
         result = pipeline.quiz_for_topic(topic.strip(), model=model)
@@ -41,10 +40,10 @@ def main() -> None:
         else:
             try:
                 if llm.is_cloud_model(model):
-                    made = result.quiz_call(slot.info)
+                    made = result.quiz_call(ui.typing(slot))
                 else:
-                    with st.spinner(settings.QUIZ_WAITING_LOCAL):
-                        made = result.quiz_call()
+                    slot.html(ui.typing_html(settings.QUIZ_WAITING_LOCAL))
+                    made = result.quiz_call()
             except (llm.CloudError, quiz.QuizError) as error:
                 st.session_state.quiz_page = {"error": str(error)}
             else:
@@ -55,6 +54,7 @@ def main() -> None:
         slot.empty()
     shown = st.session_state.get("quiz_page")
     if not shown:
+        ui.steps(settings.UI_QUIZ_STEPS)
         return
     if shown.get("message"):
         st.info(shown["message"])

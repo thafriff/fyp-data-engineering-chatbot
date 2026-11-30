@@ -1561,9 +1561,33 @@ UI_OTHER_PAGE_MODEL_NOTE = "Answers here use **{model}**. Change the model on th
 UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
 # Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
 # C uploads waits for the author's confirmation that the supervisor was told; D read aloud; E voice input (only if time allows).
+# FREEZE RULE (author, 2026-11-29): at the freeze before the usability test, set this to False if any of these features is not
+# finished, so participants never see a button that does nothing. A finished feature replaces its own placeholder instead.
 UI_COMING_SOON = True
 UI_LISTEN_LABEL = "Listen"
 UI_LISTEN_HELP = "Read aloud is coming soon."
 UI_UPLOAD_TITLE = "Your materials"
 UI_UPLOAD_TEXT = "Upload a PDF, TXT or MD file to use in this session only."
 UI_SOON_BADGE = "Soon"
+
+# ---------------------------------------------------------------- redesign stage 2 (2026-11-29): Study plan, Quiz, Model comparison
+# DISPLAY ONLY, like the block above. Page subtitles, the numbered "what this page does" cards shown before anything is made, the quiz
+# card's question labels, the study plan card's header and break line, and the three headline tiles of the Model comparison page.
+UI_PLAN_SUBTITLE = ("A time-boxed plan from the course materials: sessions of up to {minutes} minutes, sub-topics named after the real "
+                    "sections, questions to ask the chatbot and quiz checkpoints.")
+UI_PLAN_STEPS = (("Name a topic", "A course topic or a part of one, such as data warehousing or star schema."),
+                 ("Give your time", "Minutes, hours or days. For days, set the hours you have each day."),
+                 ("Work through the sessions", "Sections to read, questions to ask the chatbot and quiz checkpoints."))
+UI_PLAN_EYEBROW = "Study plan"
+UI_PLAN_BREAK = ":material/coffee: Break · {minutes} min"
+UI_PLAN_CHECKPOINT_WAITING = "Writing a checkpoint quiz from these sessions' material..."
+UI_QUIZ_SUBTITLE = ("Three questions from the course materials on any course topic, checked against the material before they are "
+                    "shown.")
+UI_QUIZ_STEPS = (("Pick a topic", "Any course topic, such as star schema, SQL joins or Kafka topics."),
+                 ("Answer three questions", "Two multiple choice and one short answer."),
+                 ("Check your answers", "Each answer is explained, with numbered sources from the course materials."))
+UI_QUIZ_KICKER = "Question {n} of {total} · {kind}"
+UI_QUIZ_KINDS = {"mcq": "Multiple choice", "short": "Short answer"}
+UI_COMPARISON_SUBTITLE = ("Notebook 04: the five candidates scored on the eight Table 3.9 criteria with the frozen weights and anchors. "
+                          "Read-only: this page never calls a model or a judge.")
+UI_COMPARISON_KPI_LABELS = ("Selected model", "Lead over second place", "Compared")

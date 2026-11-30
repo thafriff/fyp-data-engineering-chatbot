@@ -259,5 +259,123 @@ class ChatPage(unittest.TestCase):
         self.assertFalse([b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL])
 
 
+class StageTwoPages(unittest.TestCase):
+    """Redesign stage 2 (2026-11-29): the Quiz, Study plan and Model comparison pages and the quiz and plan cards. The real retrieval
+    runs; every model call is faked with the same fakes as tests/test_quiz.py and tests/test_study_plan.py."""
+
+    PAGES = ROOT / "src" / "app" / "pages"
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        import test_quiz
+        import test_study_plan
+        from src.core import quiz
+        for p in (mock.patch.object(quiz, "make_quiz", test_quiz.fake_make_quiz), mock.patch.object(llm, "_api_key", lambda p: "fake"),
+                  mock.patch.object(llm, "cloud_complete", test_study_plan.fake_writer(lambda n: ["What is a star schema?"])),
+                  mock.patch.object(llm, "_send_openai", side_effect=AssertionError("no model call")),
+                  mock.patch.object(llm, "_send_google", side_effect=AssertionError("no model call")),
+                  mock.patch.object(intent, "classify", lambda message: "REAL_QUESTION")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def page(self, name):
+        at = AppTest.from_file(str(self.PAGES / name), default_timeout=180).run()
+        self.assertFalse(at.exception, at.exception)
+        return at
+
+    def test_quiz_page_steps_until_a_quiz_then_labelled_questions_and_the_score_first(self):
+        with mock.patch.object(ui, "steps", wraps=ui.steps) as steps:
+            at = self.page("2_Quiz.py")
+            self.assertEqual(steps.call_args.args[0], settings.UI_QUIZ_STEPS)
+            self.assertEqual(next(b for b in at.button if b.label == "Make a quiz").proto.type, "primary")
+            self.assertTrue(any(settings.UI_OTHER_PAGE_MODEL_NOTE.split("**")[0] in m.value for m in at.markdown))
+            steps.reset_mock()
+            at.text_input[0].input("star schema")
+            next(b for b in at.button if b.label == "Make a quiz").click().run()
+            self.assertFalse(at.exception, at.exception)
+            steps.assert_not_called()
+        self.assertEqual(len(at.radio), 2)
+        self.assertEqual(next(b for b in at.button if b.label == settings.QUIZ_CHECK_LABEL).proto.type, "primary")
+        at.radio[0].set_value("A")
+        next(b for b in at.button if b.label == settings.QUIZ_CHECK_LABEL).click().run()
+        self.assertFalse(at.exception, at.exception)
+        texts = [m.value for m in at.markdown]
+        summary = next(i for i, t in enumerate(texts) if t.startswith("**Multiple choice:"))
+        first_question = next(i for i, t in enumerate(texts) if "centre of a star schema" in t)
+        self.assertLess(summary, first_question, "the score comes before the marked answers")
+        self.assertIn("mark it yourself below", texts[summary])
+
+    def test_quiz_question_labels(self):
+        self.assertEqual(settings.UI_QUIZ_KICKER.format(n=1, total=3, kind=settings.UI_QUIZ_KINDS["mcq"]),
+                         "Question 1 of 3 · Multiple choice")
+        self.assertEqual(set(settings.UI_QUIZ_KINDS), {"mcq", "short"})
+
+    def test_plan_page_header_and_break_line(self):
+        with mock.patch.object(ui, "plan_header", wraps=ui.plan_header) as header, \
+                mock.patch.object(ui, "steps", wraps=ui.steps) as steps:
+            at = self.page("1_Study_plan.py")
+            self.assertEqual(steps.call_args.args[0], settings.UI_PLAN_STEPS)
+            at.text_input[0].input("data warehousing")
+            next(b for b in at.button if b.label == "Make a plan").click().run()
+            self.assertFalse(at.exception, at.exception)
+        topic, chips = header.call_args.args
+        self.assertEqual(topic, "data warehousing")
+        self.assertEqual(list(chips), ["180 minutes", "3 sessions", f"up to {settings.PLAN_SESSION_MINUTES} min each"])
+        self.assertTrue(any(c.value.startswith(":material/coffee: Break") for c in at.caption))
+        self.assertEqual(len([m for m in at.markdown if m.value.startswith("#### Session")]), 3)
+
+    def test_plan_header_escapes_and_capitalises(self):
+        with mock.patch.object(st_module(), "html") as html:
+            ui.plan_header("<b>star</b> schema", ["60 minutes"])
+        body = html.call_args.args[0]
+        self.assertIn("&lt;b&gt;star&lt;/b&gt; schema", body)
+        with mock.patch.object(st_module(), "html") as html:
+            ui.plan_header("star schema", ["60 minutes"])
+        self.assertIn(">Star schema</h3>", html.call_args.args[0])
+
+    @unittest.skipUnless(settings.NB04_RESULTS_SUMMARY_FILE.exists(), "needs evaluation/notebook04/results_summary.json")
+    def test_comparison_headline_tiles(self):
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("comparison_page", self.PAGES / "3_Model_comparison.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        summary = json.loads(settings.NB04_RESULTS_SUMMARY_FILE.read_text(encoding="utf-8"))
+        tiles = module.headline_tiles(summary)
+        self.assertEqual([t["label"] for t in tiles], list(settings.UI_COMPARISON_KPI_LABELS))
+        self.assertEqual(tiles[0]["value"], summary["decision"]["winner"])
+        self.assertTrue(tiles[0]["win"])
+        self.assertEqual(tiles[1]["value"], f"+{summary['decision']['gap_between_top_two']:.4f}")
+        with mock.patch.object(ui, "kpis", wraps=ui.kpis) as kpis:
+            self.page("3_Model_comparison.py")
+        self.assertEqual(len(kpis.call_args.args[0]), 3)
+
+
+class Screenshots(unittest.TestCase):
+    """Author's decision (2026-11-30): screenshots that show answer, quiz, plan or course text stay out of Git, because model
+    answers can copy the licensed course materials word for word (the committed what-is-OLAP answers did)."""
+
+    def private_names(self):
+        import ast
+        tree = ast.parse((ROOT / "docs" / "screenshots" / "capture.py").read_text(encoding="utf-8"))
+        node = next(n for n in ast.walk(tree) if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PRIVATE")
+        return ast.literal_eval(node.value)
+
+    def test_the_local_folder_is_git_ignored(self):
+        self.assertIn("docs/screenshots/local/", (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines())
+
+    def test_no_answer_screenshot_in_a_committed_folder(self):
+        private = self.private_names()
+        self.assertIn("02_chat_answer", private)
+        for folder in ("before", "after"):
+            for png in (ROOT / "docs" / "screenshots" / folder).glob("*.png"):
+                self.assertNotIn(png.stem, private, png)
+
+
+def st_module():
+    import streamlit
+    return streamlit
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

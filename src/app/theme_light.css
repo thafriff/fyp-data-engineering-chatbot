@@ -28,9 +28,9 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
 [data-testid="stTextAreaRootElement"] {
   background: var(--ui-surface) !important; border-color: var(--ui-border-strong) !important;
 }
-/* Switches (st.toggle): a visible track and a raised knob on the light paper; the "on" track stays gold */
-[data-testid="stCheckbox"] label > div:first-child { background: var(--ui-border-strong) !important; }
-[data-testid="stCheckbox"] label > div:first-child > div { background: var(--ui-surface) !important; box-shadow: 0 1px 3px rgba(74, 56, 24, .35); }
+/* Switches (st.toggle): in light mode the switch is always off (on = dark mode): an ink track (>= 3:1 on the sidebar) and a raised knob */
+[data-testid="stCheckbox"] label > div:first-of-type { background: var(--ui-subtle) !important; }
+[data-testid="stCheckbox"] label > div:first-of-type > div { background: var(--ui-surface) !important; box-shadow: 0 1px 3px rgba(74, 56, 24, .35); }
 [data-baseweb="select"] :is(div, span, svg), [data-testid="stApp"] :is(input, textarea), [data-testid="stBottom"] textarea {
   color: var(--ui-text) !important; -webkit-text-fill-color: var(--ui-text);
 }
@@ -48,3 +48,6 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
 
 /* The light paper needs a lighter touch on the starter cards and the form */
 .st-key-ui_starters button:hover:not(:disabled) { background: var(--ui-surface); }
+
+/* The help icon (?) next to a widget label: the dark theme draws its outline in ivory, invisible on the light paper */
+[data-testid="stTooltipIcon"] svg { stroke: var(--ui-subtle) !important; }

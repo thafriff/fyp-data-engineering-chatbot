@@ -1,12 +1,15 @@
 """
 The quiz card (feature B), shown in the chat and on the Quiz page. Display only: the quiz is written and checked in src/core/quiz.py.
 
-Before the student answers: the questions in a form (a radio button per multiple-choice item, a text box for the short answer) and a
-"Check answers" button. After: each multiple-choice answer marked by code, the short answer's model answer and key points with two
+Before the student answers: each question in its own card with a "Question 1 of 3 · Multiple choice" label, the options as tiles (a
+radio button per multiple-choice item, a text box for the short answer) and a "Check answers" button. After: the score first, then each
+multiple-choice answer marked by code (a tick or a cross, never colour alone), the short answer's model answer and key points with two
 self-mark buttons, every explanation with its citations renumbered as in chat, and the Sources list. Sources stay hidden until the
 student has answered, because they would give the answers away. The card's state lives in st.session_state under its own key, so a
-rerun keeps the answers.
+rerun keeps the answers. The look is in src/app/theme.css (the st-key-ui_quiz*, ui_qitem* and ui_score* containers).
 """
+
+from html import escape
 
 import streamlit as st
 
@@ -28,75 +31,92 @@ def _state(key: str) -> dict:
     return st.session_state.setdefault(key, {"submitted": False, "answers": {}, "self_marks": {}})
 
 
+def _question(quiz: dict, n: int) -> None:
+    """The question's label ("Question 1 of 3 · Multiple choice") and its text."""
+    item = quiz["items"][n]
+    kicker = settings.UI_QUIZ_KICKER.format(n=n + 1, total=len(quiz["items"]), kind=settings.UI_QUIZ_KINDS[item["type"]])
+    st.html(f'<p class="ui-q-kicker">{escape(kicker)}</p>')
+    st.markdown(f"**{item['question']}**")
+
+
 def _ask(quiz: dict, key: str) -> None:
     """The unanswered card: one form, submitted once."""
     state = _state(key)
-    with st.form(f"{key}_form"):
+    with st.form(f"{key}_form", border=False):
         for n, item in enumerate(quiz["items"]):
-            st.markdown(f"**{n + 1}. {item['question']}**")
-            if item["type"] == "mcq":
-                st.radio("Choose one", list(quiz_rules.LETTERS), index=None, key=f"{key}_q{n}", label_visibility="collapsed",
-                         format_func=lambda letter, options=item["options"]: f"{letter}. {options[letter]}")
-            else:
-                st.text_area("Your answer", key=f"{key}_q{n}", label_visibility="collapsed",
-                             placeholder="Write your answer, then compare it with the model answer.")
-        if st.form_submit_button(settings.QUIZ_CHECK_LABEL):
+            with st.container(border=True, key=f"ui_qitem_{key}_{n}"):
+                _question(quiz, n)
+                if item["type"] == "mcq":
+                    st.radio("Choose one", list(quiz_rules.LETTERS), index=None, key=f"{key}_q{n}", label_visibility="collapsed",
+                             format_func=lambda letter, options=item["options"]: f"{letter}. {options[letter]}")
+                else:
+                    st.text_area("Your answer", key=f"{key}_q{n}", label_visibility="collapsed",
+                                 placeholder="Write your answer, then compare it with the model answer.")
+        if st.form_submit_button(settings.QUIZ_CHECK_LABEL, type="primary", icon=":material/task_alt:"):
             state["answers"] = {n: st.session_state.get(f"{key}_q{n}") for n in range(len(quiz["items"]))}
             state["submitted"] = True
             st.rerun()
 
 
-def _reveal(quiz: dict, sources: list[dict], key: str) -> None:
-    """The answered card: marks, model answers, explanations and sources."""
-    state = _state(key)
-    explanations, check = renumbered_explanations(quiz)
-    marks = quiz_rules.mark(quiz, state["answers"])
-    yes, no = settings.QUIZ_SELF_MARK_LABELS
-    for n, item in enumerate(quiz["items"]):
-        st.markdown(f"**{n + 1}. {item['question']}**")
-        given = state["answers"].get(n)
-        if item["type"] == "mcq":
-            right = f"{item['correct']}. {item['options'][item['correct']]}"
-            if given is None:
-                st.warning(f"No answer chosen. Correct answer: {right}")
-            elif marks[n]:
-                st.success(f"Correct: {right}")
-            else:
-                st.error(f"Your answer: {given}. {item['options'][given]} · Correct answer: {right}")
-        else:
-            st.caption("Your answer")
-            st.text(given or "(no answer)")
-            st.info(f"Model answer: {item['answer']}")
-            st.markdown("Key points: " + "; ".join(item["key_points"]))
-            mark = state["self_marks"].get(n)
-            if mark is None:
-                left, right_col = st.columns(2)
-                if left.button(yes, key=f"{key}_self{n}_yes"):
-                    state["self_marks"][n] = True
-                    st.rerun()
-                if right_col.button(no, key=f"{key}_self{n}_no"):
-                    state["self_marks"][n] = False
-                    st.rerun()
-            else:
-                st.caption(f"You marked this: {yes if mark else no}")
-        st.caption(explanations[n])
+def _summary(quiz: dict, marks: dict, state: dict) -> str:
+    """The score line shown above the marked answers."""
     summary = f"**Multiple choice: {sum(marks.values())} of {len(marks)} correct.**"
     shorts = [n for n, item in enumerate(quiz["items"]) if item["type"] == "short"]
     if shorts:
         marked = [state["self_marks"].get(n) for n in shorts]
-        summary += (" Short answer: mark it yourself above." if None in marked
+        summary += (" Short answer: mark it yourself below." if None in marked
                     else f" Short answer: {sum(marked)} of {len(marked)} self-marked as right.")
-    st.markdown(summary)
+    return summary
+
+
+def _reveal(quiz: dict, sources: list[dict], key: str) -> None:
+    """The answered card: the score, marks, model answers, explanations and sources."""
+    state = _state(key)
+    explanations, check = renumbered_explanations(quiz)
+    marks = quiz_rules.mark(quiz, state["answers"])
+    yes, no = settings.QUIZ_SELF_MARK_LABELS
+    with st.container(border=True, key=f"ui_score_{key}"):
+        st.markdown(_summary(quiz, marks, state))
+    for n, item in enumerate(quiz["items"]):
+        with st.container(border=True, key=f"ui_qitem_{key}_{n}"):
+            _question(quiz, n)
+            given = state["answers"].get(n)
+            if item["type"] == "mcq":
+                right = f"{item['correct']}. {item['options'][item['correct']]}"
+                if given is None:
+                    st.warning(f"No answer chosen. Correct answer: {right}", icon=":material/help:")
+                elif marks[n]:
+                    st.success(f"Correct: {right}", icon=":material/check_circle:")
+                else:
+                    st.error(f"Your answer: {given}. {item['options'][given]} · Correct answer: {right}", icon=":material/cancel:")
+            else:
+                st.caption("Your answer")
+                st.text(given or "(no answer)")
+                st.info(f"Model answer: {item['answer']}", icon=":material/lightbulb:")
+                st.markdown("Key points: " + "; ".join(item["key_points"]))
+                mark = state["self_marks"].get(n)
+                if mark is None:
+                    left, right_col = st.columns(2)
+                    if left.button(yes, key=f"{key}_self{n}_yes", icon=":material/thumb_up:", width="stretch"):
+                        state["self_marks"][n] = True
+                        st.rerun()
+                    if right_col.button(no, key=f"{key}_self{n}_no", icon=":material/replay:", width="stretch"):
+                        state["self_marks"][n] = False
+                        st.rerun()
+                else:
+                    st.caption(f"You marked this: {yes if mark else no}")
+            st.caption(explanations[n])
     show_cited_sources(sources, check.to_dict())
     show_retrieved(sources, False)
 
 
 def render(quiz: dict, sources: list[dict], key: str) -> None:
     """The whole card for one quiz; key keeps its state apart from every other quiz on the page."""
-    st.markdown(settings.QUIZ_INTRO.format(topic=quiz["topic"], n=len(quiz["items"])))
-    if len(quiz["items"]) < settings.QUIZ_MCQ_COUNT + settings.QUIZ_SHORT_COUNT:
-        st.caption(settings.QUIZ_FEWER_NOTE.format(n=len(quiz["items"])))
-    if _state(key)["submitted"]:
-        _reveal(quiz, sources, key)
-    else:
-        _ask(quiz, key)
+    with st.container(key=f"ui_quiz_{key}"):
+        st.markdown(settings.QUIZ_INTRO.format(topic=quiz["topic"], n=len(quiz["items"])))
+        if len(quiz["items"]) < settings.QUIZ_MCQ_COUNT + settings.QUIZ_SHORT_COUNT:
+            st.caption(settings.QUIZ_FEWER_NOTE.format(n=len(quiz["items"])))
+        if _state(key)["submitted"]:
+            _reveal(quiz, sources, key)
+        else:
+            _ask(quiz, key)

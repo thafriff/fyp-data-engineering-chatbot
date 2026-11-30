@@ -37,10 +37,10 @@ def main() -> None:
     st.set_page_config(page_title=settings.PLAN_PAGE_TITLE, page_icon=ui.PAGE_ICON)
     ui.apply_theme()
     ui.sidebar_nav(settings.PLAN_PAGE_TITLE)
-    st.title(settings.PLAN_PAGE_TITLE)
+    ui.page_header(settings.UI_PAGE_EYEBROWS["plan"], settings.PLAN_PAGE_TITLE,
+                   settings.UI_PLAN_SUBTITLE.format(minutes=settings.PLAN_SESSION_MINUTES))
     model = answer_model()
-    st.caption(f"A time-boxed plan from the course materials: sessions of up to {settings.PLAN_SESSION_MINUTES} minutes, sub-topics "
-               f"named after the real sections, questions to ask the chatbot and quiz checkpoints. Goals and questions by {model}.")
+    ui.model_note(model)
     if llm.is_cloud_model(model):
         st.caption(settings.DEV_CLOUD_PRIVACY_NOTE.format(host=llm.cloud_host(model)))
     with st.form("plan_form"):
@@ -50,7 +50,7 @@ def main() -> None:
         unit = middle.selectbox("Unit", list(UNITS), index=1)
         hours_per_day = right.number_input("Hours a day (days only)", min_value=0.5, max_value=12.0,
                                            value=float(settings.PLAN_HOURS_PER_DAY), step=0.5)
-        asked = st.form_submit_button("Make a plan")
+        asked = st.form_submit_button("Make a plan", type="primary", icon=":material/event_note:")
     if asked and topic.strip():
         result = load_pipeline().plan_for(request_from_form(topic.strip(), amount, unit, hours_per_day), model=model)
         slot = st.empty()
@@ -58,10 +58,10 @@ def main() -> None:
             st.session_state.plan_page = {"message": "".join(result.answer_stream)}
         else:
             if llm.is_cloud_model(model):
-                plan = result.plan_call(slot.info)
+                plan = result.plan_call(ui.typing(slot))
             else:
-                with st.spinner(settings.PLAN_WAITING_LOCAL):
-                    plan = result.plan_call()
+                slot.html(ui.typing_html(settings.PLAN_WAITING_LOCAL))
+                plan = result.plan_call()
             count = st.session_state.get("plan_page_count", 0) + 1
             st.session_state.plan_page_count = count
             st.session_state.plan_page = {"plan": plan, "sources": sources_of(result.chunks), "key": f"plan_page_{count}",
@@ -74,6 +74,8 @@ def main() -> None:
         else:
             plan_view.render(shown["plan"], shown["sources"], shown["key"], checkpoint_quiz_maker(shown["model"]), ask_in_chat)
             st.caption(reply_caption(shown["model"], False))
+    else:
+        ui.steps(settings.UI_PLAN_STEPS)
     if st.session_state.get("pending_question"):       # a suggested question was clicked: answer it in the chat
         st.switch_page("app.py")
 
