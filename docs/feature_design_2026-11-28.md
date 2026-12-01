@@ -459,3 +459,18 @@ set; it also cites course chunks beside the upload where both were retrieved, an
 
 **Checks:** nothing is opened for writing and no temporary file appears while files are indexed; the knowledge-base files keep their
 hashes; the notebook 04 runners never import the upload code; check_parity passes and the SYSTEM_PROMPT SHA is unchanged.
+
+**Interface moved into the chat box (author, 2026-12-01).** The sidebar panel is gone. Files are attached with the paperclip ("+")
+inside the chat box: `st.chat_input(accept_file="multiple", file_type=["pdf", "txt", "md"], max_upload_size=10)`, Streamlit's own file
+support (1.65), so a file waits in the box as Streamlit's chip (name, size, x) until the message is sent, with or without a question.
+The warning (the right to use the material, no personal information, this session only, and in cloud mode the provider) shows above
+the chat box while a file is being attached: the paperclip hovered or focused, or a file waiting unsent (CSS on Streamlit's own
+`stChatInputFileUploadButton` and `stFileChip` ids; a test fails if a Streamlit upgrade renames them). On send, the student's bubble
+shows the files as chips, a progress bar runs while they are indexed, and one line per file says it was indexed, cut at the cap or
+refused and why; then the question, if any, is answered with the file. The session's files stay as chips above the chat box (name,
+size, x to remove; the x's text "Remove <file>" is kept for screen readers). Only the interface changed: `src/core/uploads.py`, the
+limits (3 files, 10 MB, 600 parts), the refusal messages, the citations and the prompts are the same, and a message without files
+is stored exactly as before. Another file type or a file over 10 MB is refused by the chat box in the browser, as the sidebar
+uploader did; `uploads.add` still refuses both with its own message. The chat history keeps a file's name and size, never its
+content. Code: `src/app/attachments.py` (replaces `src/app/upload_panel.py`); tests: `tests/test_uploads.py` class Attach (10),
+which sends files through the real chat input. Screenshots 10, 13, 19 and 20 (UI only, committed); 21 (an answer) local only.

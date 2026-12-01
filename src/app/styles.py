@@ -44,7 +44,7 @@ def token_css(mode: str = "dark") -> str:
     lines += [f"--ui-{name}: {value};" for name, value in settings.UI_SHADOWS[mode].items()]
     lines.append(f"--ui-emblem: {assets.data_uri(assets.emblem_svg())};")
     lines.append(f"--ui-mic: {assets.data_uri(assets.MIC_SVG)};")
-    lines.append(f"--ui-upload: {assets.data_uri(assets.UPLOAD_SVG)};")
+    lines.append(f"--ui-file: {assets.data_uri(assets.FILE_SVG)};")
     return ":root { " + " ".join(lines) + " }"
 
 

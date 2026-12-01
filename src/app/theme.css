@@ -100,21 +100,51 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 @keyframes ui-pulse { 50% { box-shadow: 0 0 0 6px rgba(134, 195, 154, 0); } }
 .ui-model-note { font-size: .82rem; color: var(--ui-muted); }
 
-/* "Your materials" (feature C): the warning, a dashed drop area in the card colour, and one row per indexed file */
-.ui-upload-note {
-  margin: 0; padding: .6rem .75rem; border-left: 2px solid var(--ui-gold-line); border-radius: 0 10px 10px 0;
-  background: var(--ui-gold-soft); font-size: .78rem; line-height: 1.45; color: var(--ui-muted);
+/* Files attached in the chat box (feature C; redesigned 2026-12-01: was a sidebar panel). Above the chat box: the warning and the
+   session's files as chips (name, size, x). In the student's bubble: the files sent with that message. */
+.ui-attach-note {
+  display: none; margin: 0 0 .55rem; padding: .55rem .8rem; border: 1px solid var(--ui-gold-line); border-radius: 12px;
+  background: color-mix(in srgb, var(--ui-surface) 92%, var(--ui-gold) 8%); font-size: .8rem; line-height: 1.45; color: var(--ui-muted);
+  text-align: left; animation: ui-rise .3s var(--ui-ease) both;
 }
-.st-key-ui_uploads [data-testid="stFileUploaderDropzone"] {
-  padding: .75rem .8rem; border: 1px dashed var(--ui-border-strong); border-radius: 12px; background: var(--ui-card);
-  transition: border-color .2s, background .2s;
+/* Shown while a file is being attached: the paperclip hovered or focused, or a file in the chat box that is not sent yet
+   (Streamlit's own chips, data-testid stFileChip). tests/test_uploads.py checks that both ids exist in the installed Streamlit. */
+[data-testid="stBottom"]:has([data-testid="stChatInputFileUploadButton"]:is(:hover, :focus-within)) .ui-attach-note,
+[data-testid="stBottom"]:has([data-testid="stFileChip"]) .ui-attach-note { display: block; }
+.st-key-ui_attach { gap: 0; }
+.st-key-ui_attached { gap: .45rem; margin-bottom: .55rem; }
+[class*="st-key-ui_filechip_"] {
+  gap: .1rem; padding: .15rem .2rem .15rem .6rem; border: 1px solid var(--ui-border-strong); border-radius: 999px;
+  background: var(--ui-surface); box-shadow: var(--ui-shadow-soft); animation: ui-rise .3s var(--ui-ease) both;
 }
-.st-key-ui_uploads [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--ui-gold-line); background: var(--ui-raised); }
-.st-key-ui_uploads [data-testid="stFileUploaderDropzone"] svg { color: var(--ui-gold); }
-.st-key-ui_uploads [data-testid="stFileUploaderDropzoneInstructions"] :is(span, small) { color: var(--ui-subtle); font-size: .78rem; }
-.st-key-ui_uploads [data-testid="stMarkdownContainer"] p { font-size: .84rem; color: var(--ui-text); overflow-wrap: anywhere; }
-.st-key-ui_uploads [data-testid="stMarkdownContainer"] [data-testid="stIconMaterial"] { color: var(--ui-gold); }
-.st-key-ui_uploads [data-testid="stProgress"] p { font-size: .78rem; color: var(--ui-muted); }
+.ui-file-chip { display: inline-flex; align-items: center; gap: .45rem; max-width: 18rem; font-size: .8rem; line-height: 1.3; color: var(--ui-text); }
+.ui-file-glyph {
+  flex: none; width: 15px; height: 15px; background: var(--ui-gold);
+  -webkit-mask: var(--ui-file) center / contain no-repeat; mask: var(--ui-file) center / contain no-repeat;
+}
+.ui-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-file-size { flex: none; color: var(--ui-subtle); }
+/* The chip's x: a tertiary button whose text ("Remove notes.pdf") is kept for screen readers and replaced on screen by an x */
+[class*="st-key-ui_fileremove_"] button {
+  position: relative; width: 1.75rem; min-width: 1.75rem; height: 1.75rem; min-height: 1.75rem; padding: 0; border-radius: 50%;
+  color: var(--ui-muted); transition: background .2s, color .2s;
+}
+[class*="st-key-ui_fileremove_"] button:hover { background: var(--ui-raised); color: var(--ui-text); }
+[class*="st-key-ui_fileremove_"] button [data-testid="stMarkdownContainer"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+[class*="st-key-ui_fileremove_"] button::before {
+  content: "×"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.15rem; line-height: 1;
+}
+/* The files of a sent message, inside the student's bubble */
+ul.ui-sent-files { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 !important; padding: 0 !important; list-style: none; }
+ul.ui-sent-files > li { margin: 0 !important; padding: 0 !important; }
+.ui-sent-files .ui-file-chip {
+  padding: .3rem .65rem; border: 1px solid color-mix(in srgb, var(--ui-on-bubble) 22%, transparent); border-radius: 10px;
+  background: color-mix(in srgb, var(--ui-on-bubble) 6%, transparent); color: var(--ui-on-bubble);
+}
+.ui-sent-files .ui-file-glyph { background: var(--ui-on-bubble); }
+.ui-sent-files .ui-file-size { color: color-mix(in srgb, var(--ui-on-bubble) 72%, transparent); }
 
 /* ------------------------------------------------------------------ buttons */
 button[data-testid^="stBaseButton-secondary"] {
@@ -211,6 +241,10 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 }
 [data-testid="stChatInputSubmitButton"]:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 [data-testid="stChatInputSubmitButton"]:disabled { background: var(--ui-raised) !important; color: var(--ui-subtle) !important; }
+/* The paperclip (feature C) and the files waiting in the chat box (Streamlit's own chips: name, size, x) */
+[data-testid="stChatInputFileUploadButton"] button { color: var(--ui-gold); border-radius: 12px; }
+[data-testid="stChatInputFileUploadButton"] button:hover:not(:disabled) { color: var(--ui-gold-hi); background: var(--ui-raised); }
+[data-testid="stFileChip"] { border: 1px solid var(--ui-border-strong); border-radius: 12px; background: var(--ui-raised); color: var(--ui-text); }
 /* @coming-soon: where the microphone will go (feature E), a dimmed glyph beside Send. Not a control: it does nothing, takes no
    clicks and a screen reader does not announce it. styles.py drops this block when settings.UI_COMING_SOON is False. */
 [data-testid="stChatInputSubmitButton"] { position: relative; overflow: visible; margin-left: 2.1rem; }

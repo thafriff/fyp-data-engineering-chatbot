@@ -12,8 +12,8 @@ A student's PDF, TXT or MD file becomes a small search index for this browser se
 
 Nothing is written to disk and nothing is added to data/ or the frozen index: the UploadIndex lives in st.session_state and is gone
 after New chat, after the file is removed, or after an app restart. SessionRetriever searches the course index and the uploads with
-one query vector and keeps the best TOP_K of both (same model and cosine, so the scores are comparable). UI-free: the Streamlit
-panel is src/app/upload_panel.py. Uploads are excluded from notebook 04 and 05 scoring; the runners never import this module.
+one query vector and keeps the best TOP_K of both (same model and cosine, so the scores are comparable). UI-free: files are attached in
+the chat box (src/app/attachments.py). Uploads are excluded from notebook 04 and 05 scoring; the runners never import this module.
 """
 
 import re

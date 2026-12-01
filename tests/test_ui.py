@@ -367,6 +367,7 @@ class Screenshots(unittest.TestCase):
     def test_no_answer_screenshot_in_a_committed_folder(self):
         private = self.private_names()
         self.assertIn("02_chat_answer", private)
+        self.assertIn("21_chat_upload_answer", private)      # an answer about an attached file (feature C)
         for folder in ("before", "after"):
             for png in (ROOT / "docs" / "screenshots" / folder).glob("*.png"):
                 self.assertNotIn(png.stem, private, png)

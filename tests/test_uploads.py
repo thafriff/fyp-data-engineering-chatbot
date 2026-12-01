@@ -1,5 +1,5 @@
 """
-Offline tests of feature C, session-only uploads (src/core/uploads.py, RagPipeline.with_uploads, src/app/upload_panel.py), against
+Offline tests of feature C, session-only uploads (src/core/uploads.py, RagPipeline.with_uploads, src/app/attachments.py), against
 the test set written and hashed before the code: evaluation/upload_cases.json and the CC0 notes in evaluation/fixtures/. The other
 fixtures (PDF, scanned, encrypted, too big ...) are made in memory by evaluation/upload_fixtures.py.
 
@@ -28,6 +28,7 @@ for extra in (ROOT, ROOT / "evaluation"):
 sys.stdout.reconfigure(encoding="utf-8")
 os.environ["HF_HUB_OFFLINE"] = "1"
 
+import streamlit as st_static  # noqa: E402  (the installed frontend, checked for the ids theme.css uses)
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 import upload_fixtures as fx  # noqa: E402
@@ -304,13 +305,49 @@ class Routing(unittest.TestCase):
 
     def test_the_notebook_04_runners_never_import_the_upload_code(self):
         import re
-        pattern = re.compile(r"^\s*(?:from|import)\s+[\w.]*(?:uploads|upload_panel)\b|from src\.core import .*\buploads\b", re.M)
+        pattern = re.compile(r"^\s*(?:from|import)\s+[\w.]*(?:uploads|attachments)\b|from src\.core import .*\buploads\b", re.M)
         for path in (ROOT / "evaluation" / "notebook04").glob("*.py"):
             self.assertIsNone(pattern.search(path.read_text(encoding="utf-8")), path.name)
 
 
-class Panel(unittest.TestCase):
-    """The sidebar panel on the real chat page (AppTest), the answer model set to the local one and its stream faked."""
+def send(at, text, fixture_keys=()):
+    """Send a chat message with files attached in the chat box, the way the browser does: AppTest can type into st.chat_input but
+    cannot attach files, so the files are registered with the test runner (as AppTest does for st.file_uploader) and listed in the
+    chat input's widget state beside the text. The app then reads them through st.chat_input's own file support."""
+    from uuid import uuid4
+
+    from streamlit.proto.Common_pb2 import ChatInputValue as ChatInputValueProto
+    from streamlit.proto.WidgetStates_pb2 import WidgetState
+    from streamlit.runtime.uploaded_file_manager import UploadedFileRec
+    from streamlit.testing.v1 import app_test, element_tree
+
+    records = [UploadedFileRec(file_id=str(uuid4()), name=name, type="application/octet-stream", data=data)
+               for name, data in (fx.fixture(key) for key in fixture_keys)]
+    value = ChatInputValueProto(data=text)
+    for record in records:
+        info = value.file_uploader_state.uploaded_file_info.add()
+        info.file_id, info.name, info.size = record.file_id, record.name, len(record.data)
+        info.file_urls.file_id = record.file_id
+    widget_id = at.chat_input[0].id
+    state = WidgetState(id=widget_id)
+    state.chat_input_value.CopyFrom(value)
+    register = app_test.AppTest._register_uploaded_files
+
+    def register_too(self, runner):
+        register(self, runner)
+        for record in records:
+            runner.register_file(record)
+
+    original = element_tree.ChatInput._widget_state
+    with mock.patch.object(app_test.AppTest, "_register_uploaded_files", register_too), \
+            mock.patch.object(element_tree.ChatInput, "_widget_state",
+                              property(lambda self: state if self.id == widget_id else original.fget(self))):
+        at.run()
+    return at
+
+
+class Attach(unittest.TestCase):
+    """The paperclip in the chat box on the real chat page (AppTest), the answer model set to the local one and its stream faked."""
 
     def setUp(self):
         for p in (mock.patch.object(llm, "stream_generate", fake_stream), no_classifier(),
@@ -322,40 +359,116 @@ class Panel(unittest.TestCase):
         self.at = AppTest.from_file(APP, default_timeout=240).run()
         self.assertFalse(self.at.exception, self.at.exception)
 
-    def upload(self, key):
-        name, data = fx.fixture(key)
-        self.at.file_uploader[0].upload(name, data, "application/octet-stream").run()
+    def local(self):
+        self.at.selectbox[0].set_value(settings.DEV_LLM_MODEL).run()
+
+    def send(self, text, *keys):
+        send(self.at, text, keys)
         self.assertFalse(self.at.exception, self.at.exception)
 
-    def test_the_warning_names_the_cloud_provider(self):
-        notes = [h.proto.body for h in self.at.get("html") if h.proto.body.startswith('<p class="ui-upload-note">')]
+    def notes(self):
+        return [h.proto.body for h in self.at.get("html") if h.proto.body.startswith('<p class="ui-attach-note"')]
+
+    def chips(self):
+        return [h.proto.body for h in self.at.get("html") if 'class="ui-file-chip"' in h.proto.body]
+
+    def removes(self):
+        return [b for b in self.at.button if b.key and b.key.startswith("ui_fileremove_")]
+
+    def test_the_chat_box_takes_the_files_and_the_sidebar_panel_is_gone(self):
+        box = self.at.chat_input[0].proto
+        self.assertEqual(box.accept_file, box.AcceptFile.MULTIPLE)
+        self.assertEqual(sorted(t.lstrip(".") for t in box.file_type), sorted(settings.UPLOAD_TYPES))
+        self.assertEqual(box.max_upload_size_mb, settings.UPLOAD_MAX_MB)
+        self.assertEqual(len(self.at.get("file_uploader")), 0)
+        self.assertFalse([h for h in self.at.get("html") if "Your materials" in h.proto.body])
+
+    def test_the_warning_names_the_cloud_provider_or_says_nothing_leaves(self):
+        notes = self.notes()
         self.assertEqual(len(notes), 1)
+        self.assertIn("right to use", notes[0])
         self.assertIn("personal information", notes[0])
         self.assertIn("DeepSeek", notes[0])                     # the default answer model is deepseek-flash
+        self.local()
+        self.assertIn("nothing leaves this computer", self.notes()[0])
 
-    def test_upload_answer_with_a_labelled_source_then_new_chat_clears(self):
-        self.at.selectbox[0].set_value(settings.DEV_LLM_MODEL).run()
-        self.upload("notes_md")
-        uploads = self.at.session_state["uploads"]
-        self.assertEqual([f.name for f in uploads.files], ["iceberg_notes.md"])
-        self.assertTrue(any("iceberg_notes.md" in m.value for m in self.at.sidebar.markdown))
-        self.at.chat_input[0].set_value("What is Apache Iceberg?").run()
-        self.assertFalse(self.at.exception, self.at.exception)
+    def test_the_warning_shows_while_attaching_on_streamlits_own_ids(self):
+        """theme.css shows the warning while the paperclip is hovered or focused, or a file waits in the chat box: both on
+        data-testids of Streamlit's frontend, so a Streamlit upgrade that renames them must fail here, not hide the warning."""
+        css = (ROOT / "src" / "app" / "theme.css").read_text(encoding="utf-8")
+        bundle = "".join(p.read_text(encoding="utf-8", errors="ignore")
+                         for p in (Path(st_static.__file__).parent / "static" / "static" / "js").glob("*.js"))
+        for test_id in ("stChatInputFileUploadButton", "stFileChip"):
+            self.assertIn(f'[data-testid="{test_id}"]', css)
+            self.assertIn(f"`{test_id}`", bundle)
+        self.assertIn(".ui-attach-note { display: block; }", css)
+
+    def test_files_only_then_a_question_with_a_labelled_source_then_new_chat_clears(self):
+        self.local()
+        self.send("", "notes_md")
+        self.assertEqual([f.name for f in self.at.session_state["uploads"].files], ["iceberg_notes.md"])
+        user = self.at.session_state["messages"][-2]
+        self.assertEqual(user, {"role": "user", "content": "", "files": [{"name": "iceberg_notes.md",
+                                                                            "size": len(fx.notes_md())}]})
+        self.assertTrue(any("iceberg_notes.md" in c.value and "parts indexed" in c.value for c in self.at.chat_message[-1].caption))
+        self.assertIn(settings.UPLOAD_ASK_HINT, [c.value for c in self.at.chat_message[-1].caption])
+        self.assertEqual(len(self.chips()), 2)                  # one in the student's bubble, one above the chat box
+        self.assertEqual([b.label for b in self.removes()], ["Remove iceberg_notes.md"])
+        self.send("What is Apache Iceberg?")
         labels = [e.label for e in self.at.chat_message[-1].expander]
         self.assertIn("[1] Your file · iceberg_notes.md · What Apache Iceberg is", labels)
         next(b for b in self.at.button if b.label == settings.DEV_UI_NEW_CHAT_LABEL).click().run()
         self.assertFalse(self.at.session_state["uploads"])
         self.assertEqual(len(self.at.chat_message), 0)
+        self.assertEqual(self.removes(), [])
 
-    def test_a_scanned_pdf_is_refused_with_its_reason(self):
-        self.upload("scanned_pdf")
-        self.assertTrue(any("no text layer" in e.value for e in self.at.sidebar.error))
-        self.assertFalse(self.at.session_state["uploads"])
+    def test_a_file_and_a_question_in_one_message(self):
+        self.local()
+        self.send("What is Apache Iceberg?", "notes_md")
+        roles = [m["role"] for m in self.at.session_state["messages"]]
+        self.assertEqual(roles, ["user", "assistant", "assistant"])       # the message, the line about the file, the answer
+        self.assertNotIn(settings.UPLOAD_ASK_HINT, [c.value for c in self.at.chat_message[1].caption])
+        answer = self.at.session_state["messages"][-1]
+        self.assertTrue(any(c["chunk_id"].startswith("U1-") for c in answer["sources"]))
+        self.assertIn("[1] Your file · iceberg_notes.md · What Apache Iceberg is", [e.label for e in self.at.chat_message[-1].expander])
 
-    def test_remove_drops_the_file(self):
-        self.upload("notes_md")
-        next(b for b in self.at.button if b.label == settings.UPLOAD_REMOVE_LABEL).click().run()
+    def test_a_question_without_files_keeps_its_old_message(self):
+        self.local()
+        self.at.chat_input[0].set_value("What is a star schema?").run()
+        self.assertFalse(self.at.exception, self.at.exception)
+        self.assertEqual(self.at.session_state["messages"][0], {"role": "user", "content": "What is a star schema?"})
+        self.assertEqual([m["role"] for m in self.at.session_state["messages"]], ["user", "assistant"])
+        self.assertEqual(self.chips(), [])
+
+    def test_refusals_keep_their_messages(self):
+        # Another file type never reaches the app: the chat box refuses it in the browser (file_type above), as the sidebar
+        # uploader did; uploads.add still refuses it with UPLOAD_MSG_TYPE (class Rejections).
+        self.send("", "scanned_pdf", "not_utf8")
+        errors = [e.value for e in self.at.chat_message[-1].error]
+        self.assertTrue(any("no text layer" in e for e in errors), errors)
+        self.assertTrue(any("is not UTF-8 text" in e for e in errors), errors)
         self.assertFalse(self.at.session_state["uploads"])
+        self.assertNotIn(settings.UPLOAD_ASK_HINT, [c.value for c in self.at.chat_message[-1].caption])
+
+    def test_a_fourth_file_is_refused(self):
+        self.send("", "notes_md", "notes_pdf", "notes_txt")
+        self.send("", "encrypted_pdf")
+        self.assertEqual(len(self.at.session_state["uploads"].files), 3)
+        self.assertTrue(any("up to 3 files" in e.value for e in self.at.chat_message[-1].error))
+
+    def test_the_chip_x_removes_the_file(self):
+        self.send("", "notes_md")
+        self.removes()[0].click().run()
+        self.assertFalse(self.at.exception, self.at.exception)
+        self.assertFalse(self.at.session_state["uploads"])
+        self.assertEqual(self.removes(), [])
+        self.assertEqual(len(self.chips()), 1)                  # the sent message still records what was attached
+
+    def test_the_history_keeps_names_and_sizes_never_content(self):
+        self.send("", "notes_md")
+        text = repr(self.at.session_state["messages"]).lower()
+        self.assertNotIn("time travel", text)
+        self.assertNotIn("snapshot", text)
 
 
 if __name__ == "__main__":

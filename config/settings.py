@@ -1571,7 +1571,7 @@ UI_OTHER_PAGE_MODEL_NOTE = "Answers here use **{model}**. Change the model on th
 UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
 # Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
 # D read aloud (the disabled Listen button) and E voice input (the microphone slot, only if time allows). C uploads is BUILT
-# (2026-11-30): its real panel (src/app/upload_panel.py, settings UPLOAD_*) replaced the placeholder.
+# (2026-11-30): its real attach button replaced the placeholder (since 2026-12-01 a paperclip in the chat box, src/app/attachments.py).
 # FREEZE RULE (author, 2026-11-29): at the freeze before the usability test, set this to False if any of these features is not
 # finished, so participants never see a button that does nothing. A finished feature replaces its own placeholder instead.
 UI_COMING_SOON = True
@@ -1628,19 +1628,21 @@ UPLOAD_INSTRUCTION = ("Excerpts whose source is \"Student upload\" come from the
 # The guardrail's assessed signal when an upload exists ("write the query from my uploaded file"): the design's planned response.
 GUARDRAIL_UPLOAD_SIGNALS = ["my file", "my files", "my upload", "my uploads", "my uploaded", "the uploaded", "uploaded file",
                             "the file i uploaded"]
-# Interface texts (sidebar of the Chat page).
-UPLOAD_TITLE = "Your materials"
+# Interface texts. REDESIGNED 2026-12-01 (author): files are attached with a paperclip in the chat box (st.chat_input's own file
+# support, src/app/attachments.py) instead of a "Your materials" panel in the sidebar. The warning shows above the chat box while a
+# file is being attached; the session's files show as chips above the chat box (name, size, x to remove). Limits, refusal messages,
+# citations and prompts are unchanged.
 UPLOAD_LABEL = "Your file"            # Sources list: "Your file · notes.pdf · p. 4"
 UPLOAD_WARNING = ("Only upload material you have the right to use, and nothing with personal information. Files are kept for this "
                   "session only and are never saved.")
 UPLOAD_WARNING_CLOUD = " The parts of a file that match a question are sent to {host} to answer it."
 UPLOAD_WARNING_LOCAL = " In local mode, nothing leaves this computer."
-UPLOAD_WIDGET_LABEL = "Upload PDF, TXT or MD files"
-UPLOAD_WIDGET_HELP = "Text-based files only (no scanned PDFs), up to 3 files of 10 MB each."
 UPLOAD_PROGRESS = "Indexing {name}: {done} of {total} parts"
 UPLOAD_DONE = "{name}: {chunks} parts indexed in {seconds:.1f} s."
-UPLOAD_REMOVE_LABEL = "Remove"
-UPLOAD_FILE_ROW = "{name} · {chunks} parts"
+UPLOAD_ASK_HINT = "Ask a question about your file, or about anything in the course."    # after a message with files and no question
+UPLOAD_SENT_LABEL = "Attached files"  # screen readers: the chips in the student's message
+UPLOAD_CHIP_TITLE = "{name}: {chunks} parts, kept for this chat only"     # a chip's tooltip above the chat box
+UPLOAD_REMOVE_LABEL = "Remove {name}"   # a chip's x button: the name is read by screen readers, the x is drawn by theme.css
 UPLOAD_MSG_SCANNED = ("{name}: this PDF has no text layer (it looks scanned). Please upload a text-based PDF; OCR is not "
                       "supported.")
 UPLOAD_MSG_ENCRYPTED = "{name}: this PDF is protected by a password. Please upload a copy without a password."
