@@ -414,6 +414,53 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 /* ------------------------------------------------------------------ stage 2: model comparison sections */
 [class*="st-key-ui_section"] [data-testid="stHeading"] h3 { font-family: var(--ui-display); font-weight: 400; font-size: 1.6rem; }
 
+/* ------------------------------------------------------------------ "Topics & sources" page (2026-12-01): cards, facts, difficulty bar */
+:is([class*="st-key-ui_tcard_"], [class*="st-key-ui_scard_"], [class*="st-key-ui_chunk_"], [class*="st-key-ui_hit_"]) {
+  border-color: var(--ui-border) !important; border-radius: 16px !important; background: var(--ui-card);
+  animation: ui-rise .45s var(--ui-ease) both;
+}
+:is([class*="st-key-ui_tcard_"], [class*="st-key-ui_scard_"]) { height: 100%; }
+.ui-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.ui-card-title {
+  margin: 0; padding: 0 !important; font-family: var(--ui-display); font-weight: 400; font-size: 1.5rem; line-height: 1.15; color: var(--ui-text);
+}
+.ui-card-count { flex: none; font-family: var(--ui-mono); font-size: .74rem; letter-spacing: .04em; color: var(--ui-gold); }
+.ui-card-text { margin: .35rem 0 0; font-size: .9rem; line-height: 1.55; color: var(--ui-muted); }
+.ui-card-small { font-size: .82rem; }
+.ui-card-label {
+  margin: .85rem 0 0; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ui-subtle);
+}
+.ui-card-link { margin: .8rem 0 0; font-size: .86rem; }
+.ui-card-link a { color: var(--ui-gold); font-weight: 600; }
+/* Streamlit's html element indents lists; these lists sit flush with the card's text */
+:is([class*="st-key-ui_tcard_"], [class*="st-key-ui_scard_"], [class*="st-key-ui_hit_"]) :is(ul, dl) {
+  padding-left: 0 !important; margin-left: 0 !important; margin-right: 0 !important;
+}
+.ui-chips-small { margin-top: .4rem; }
+.ui-chips-small li { padding: .12rem .55rem; font-size: .74rem; }
+.ui-facts { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; margin: .8rem 0 0; font-size: .84rem; line-height: 1.45; }
+.ui-facts dt { color: var(--ui-subtle); }
+.ui-facts dd { margin: 0; color: var(--ui-text); }
+.ui-diff { display: flex; height: 8px; margin-top: .5rem; overflow: hidden; border-radius: 999px; background: var(--ui-raised); }
+.ui-diff span { display: block; height: 100%; }
+.ui-diff span + span { border-left: 2px solid var(--ui-surface); }
+.ui-diff-beginner { background: var(--ui-gold-pale); }
+.ui-diff-intermediate { background: var(--ui-gold); }
+.ui-diff-advanced { background: var(--ui-gold-deep); }
+.ui-diff-legend { display: flex; flex-wrap: wrap; gap: .2rem .9rem; margin: .4rem 0 0; padding: 0; list-style: none; font-size: .76rem; color: var(--ui-muted); }
+.ui-diff-legend li { display: inline-flex; align-items: center; gap: .35rem; margin: 0; padding: 0; }
+.ui-diff-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+[class*="st-key-ui_tcard_"] [data-testid="stButton"] button {
+  justify-content: flex-start; border-radius: 999px; padding: .3rem .9rem; min-height: 2.25rem; text-align: left;
+}
+[class*="st-key-ui_tcard_"] [data-testid="stButton"] button p { font-size: .86rem; }
+.ui-hit-title { margin: 0; font-weight: 600; font-size: .95rem; color: var(--ui-text); overflow-wrap: anywhere; }
+.st-key-ui_topics_views { margin: .6rem 0 .3rem; }
+.st-key-ui_not_covered {
+  margin-top: 1.2rem; padding: .9rem 1.1rem; border: 1px solid var(--ui-gold-line); border-radius: 14px; background: var(--ui-gold-soft);
+}
+.ui-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ------------------------------------------------------------------ short and small screens */
 @media (max-height: 960px) {           /* a 768-960 px laptop screen: the empty chat must fit above the input */
   [data-testid="stMainBlockContainer"] { padding-top: 2.4rem; }

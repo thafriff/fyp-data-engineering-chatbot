@@ -248,7 +248,7 @@ class ChatPage(unittest.TestCase):
         self.assertTrue(self.at.session_state["ui_dark"])
 
     def test_the_switch_is_on_every_page(self):
-        for page in ("1_Study_plan.py", "2_Quiz.py", "3_Model_comparison.py"):
+        for page in ("1_Study_plan.py", "2_Quiz.py", "3_Model_comparison.py", "4_Topics_and_sources.py"):
             at = AppTest.from_file(str(ROOT / "src" / "app" / "pages" / page), default_timeout=180).run()
             self.assertFalse(at.exception, (page, at.exception))
             self.assertEqual([t.label for t in at.toggle], [settings.UI_THEME_TOGGLE_LABEL], page)

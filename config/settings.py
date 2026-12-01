@@ -1549,7 +1549,8 @@ UI_BRAND_NAME = "Course Assistant"
 UI_BRAND_BADGE = "Prototype"
 # The sidebar navigation (st.page_link, so the session and the picked model are kept): (page file from src/app, label, icon).
 UI_NAV = (("app.py", "Chat", ":material/forum:"), ("pages/1_Study_plan.py", "Study plan", ":material/event_note:"),
-          ("pages/2_Quiz.py", "Quiz", ":material/quiz:"), ("pages/3_Model_comparison.py", "Model comparison", ":material/leaderboard:"))
+          ("pages/2_Quiz.py", "Quiz", ":material/quiz:"), ("pages/4_Topics_and_sources.py", "Topics & sources", ":material/menu_book:"),
+          ("pages/3_Model_comparison.py", "Model comparison", ":material/leaderboard:"))
 UI_HERO_EYEBROW = "Data Engineering Course Assistant"
 UI_HERO_TITLE = ("Learn data engineering, ", "grounded", " in your course.")      # the middle word is set in gold italics
 UI_HERO_SUBTITLE = ("Ask about SQL, ETL/ELT, pipelines, data cleaning, processing, quality, warehousing or big data. Answers come "
@@ -1656,3 +1657,83 @@ UPLOAD_MSG_EMPTY = "{name} has no text to index."
 UPLOAD_MSG_DUPLICATE = "{name} is already uploaded."
 UPLOAD_MSG_CAPPED_PAGES = "{name} was indexed up to the limit of 600 parts; pages {pages} were left out."
 UPLOAD_MSG_CAPPED_TEXT = "{name} was indexed up to the limit of 600 parts; the rest of the file was left out."
+
+# ---------------------------------------------------------------- "Topics & sources" page (author, 2026-12-01)
+# A READ-ONLY guide to what the chatbot knows (src/app/pages/4_Topics_and_sources.py, data from src/core/catalog.py). It only reads
+# data/chunks/chunks.json and these settings: no embedding model, no index, no model or API call of any kind. Display only: the chunk
+# metadata, the knowledge base and the prompts are unchanged. Chunk text is shown only inside the app (never in a committed screenshot).
+TOPICS_PAGE_TITLE = "Topics & sources"
+TOPICS_PAGE_EYEBROW = "What I know"
+TOPICS_PAGE_SUBTITLE = ("Everything the chatbot answers from: the course topics, the seven open sources behind them, and the text "
+                        "itself. Nothing on this page calls an AI model.")
+TOPICS_PAGE_VIEWS = ("Topics", "Sources", "Browse", "Search")
+TOPICS_PAGE_ICON = ":material/menu_book:"
+TOPICS_KEYWORDS_SHOWN = 6             # keyword chips per topic card (the most frequent chunk keywords of that topic)
+TOPICS_EXAMPLE_MIN_SCORE = 0.75       # every example question must reach retrieval at or above this (SIMILARITY_THRESHOLD 0.70 + a margin)
+TOPICS_SEARCH_MAX_RESULTS = 40
+# One plain line per topic, for students (TOPIC_DESCRIPTIONS above are the longer texts notebook 02 used to label the chunks).
+TOPIC_PLAIN = {
+    "SQL": "Asking databases questions with SQL, and designing tables, keys and the links between them.",
+    "ETL/ELT": "Moving data from where it is made to where it is analysed: extract, transform and load.",
+    "Data Pipelines": "Automating the steps data goes through, and running them on a schedule with tools like Kestra and Docker.",
+    "Data Cleaning": "Fixing messy data: missing values, duplicates, outliers and inconsistent formats.",
+    "Data Processing": "Working through large amounts of data in batches or as a stream, with tools like Spark and Kafka.",
+    "Data Quality": "Checking that data is accurate, complete, consistent and up to date.",
+    "Data Warehousing": "Storing data for analysis: warehouses, data lakes, star schemas, BigQuery and dbt.",
+    "Big Data": "Data too big for one machine: the Vs of big data, distributed storage, the cloud and NoSQL.",
+    "Other": "Material that does not fit one topic well, such as Python and pandas basics, book introductions and general notes.",
+}
+# Three example questions per topic. Each one routes to retrieval and scores at least TOPICS_EXAMPLE_MIN_SCORE (checked on 2026-12-01,
+# bge-small top-1: 0.768-0.925; tests/test_topics_page.py checks them again). A click sends it to Chat like a starter card.
+TOPIC_EXAMPLES = {
+    "SQL": ("What is normalization?", "How does a LEFT JOIN work?", "What is a foreign key?"),
+    "ETL/ELT": ("What is data ingestion?", "What is the difference between ETL and ELT?", "What happens in the transform step of ETL?"),
+    "Data Pipelines": ("What is workflow orchestration?", "What is a DAG in a data pipeline?", "What is Kestra used for?"),
+    "Data Cleaning": ("What is data cleaning?", "What is an outlier?", "How do you handle missing values?"),
+    "Data Processing": ("What is the difference between batch and stream processing?", "What is Apache Spark used for?",
+                        "What is Apache Kafka used for?"),
+    "Data Quality": ("What is data validation?", "Why does data quality matter?", "What are the dimensions of data quality?"),
+    "Data Warehousing": ("What is a star schema?", "What is dbt used for?", "What is a fact table?"),
+    "Big Data": ("What are the three Vs of big data?", "What is a NoSQL database?", "What is HDFS?"),
+    "Other": ("What is pandas used for?", "What is a pandas DataFrame?", "What is a Jupyter notebook?"),
+}
+TOPICS_DIFFICULTY_LABELS = {"beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"}
+TOPICS_SOURCE_TYPE_LABELS = {"textbook": "Textbook", "course_notes": "Course notes", "wiki": "Wiki", "lecture_slides": "Lecture slides",
+                             "code": "Code"}
+# How each source is shown on the page. Links, licences and attribution are taken from the source files and the licence proof
+# screenshots in data/raw/<source>/license proof/ (checked 2026-12-01). DISPLAY ONLY: SOURCES[...]["licence"], which became chunk
+# metadata, is unchanged. S03's proof shows CC BY-NC-SA 4.0; S06 has no licence file (its README says the materials are free and
+# open-source) and is used with the supervisor's approval.
+TOPICS_SOURCE_INFO = {
+    "S01": {"short": "Database Design (BCcampus)", "licence": "CC BY 4.0", "part": "Pages 8-150: every chapter and Appendix C (SQL lab)",
+            "url": "https://opentextbc.ca/dbdesign01/",
+            "attribution": "Database Design - 2nd Edition by Adrienne Watt and Nelson Eng (BCcampus, 2014), CC BY 4.0."},
+    "S02": {"short": "Principles of Data Science (OpenStax)", "licence": "CC BY-NC-SA 4.0", "part": "Chapters 1-2 (PDF pages 19-112): data, collecting and cleaning data, databases",
+            "url": "https://openstax.org/details/books/principles-data-science",
+            "attribution": "Principles of Data Science, OpenStax (Rice University, 2025), CC BY-NC-SA 4.0. Access for free at "
+                           "openstax.org."},
+    "S03": {"short": "Big Data Platforms (Helsinki)", "licence": "CC BY-NC-SA 4.0", "part": "The lecture slides, filtered to the course topics (138 pages)",
+            "url": "https://big-data-platforms-26.mooc.fi/",
+            "attribution": "Big Data Platforms, Autumn 2026, by Keijo Heljanko (University of Helsinki, MOOC.fi), CC BY-NC-SA 4.0."},
+    "S04": {"short": "Intro to Computer Science (OpenStax)", "licence": "CC BY-NC-SA 4.0", "part": "Chapter 8, Data Management (PDF pages 369-438)",
+            "url": "https://openstax.org/details/books/introduction-computer-science",
+            "attribution": "Introduction to Computer Science, OpenStax (Rice University, 2026), CC BY-NC-SA 4.0. Access for free at "
+                           "openstax.org."},
+    "S05": {"short": "Data Engineering Wiki", "licence": "CC0 (public domain)", "part": "The wiki's pages (Markdown files)", "url": "https://dataengineering.wiki/",
+            "attribution": "Data Engineering Wiki by the data engineering community (github.com/data-engineering-community), CC0."},
+    "S06": {"short": "DE Zoomcamp (DataTalks.Club)", "licence": "Free course materials, used with the supervisor's approval",
+            "part": "Course modules 01-07: notes (Markdown) and code (SQL, Python)",
+            "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+            "attribution": "Data Engineering Zoomcamp by DataTalks.Club, free and open course materials."},
+    "S07": {"short": "Data Analytics for Public Policy", "licence": "CC BY-NC-SA 4.0", "part": "Section 1.4, Data Quality and Data Types (9 pages)",
+            "url": "https://pressbooks.pub/decisions/chapter/1-4-data-quality/",
+            "attribution": "Data Analytics for Public Policy and Management by Luis F. Luna-Reyes, Erika G. Martin and Mikhail Ivonchyk "
+                           "(Pressbooks, 2022), CC BY-NC-SA 4.0."},
+}
+TOPICS_NOT_COVERED_TITLE = "What this chatbot does not cover"
+TOPICS_NOT_COVERED = ("Questions outside these topics get a polite \"not in the course materials\" reply instead of a guess, because "
+                      "every answer must come from the text on this page. To ask about your own notes, attach them in the chat box with "
+                      "the + button: they are used for this chat only and never saved.")
+TOPICS_BROWSE_HELP = "Pick a source, then one of its sections, to read the text the chatbot answers from."
+TOPICS_SEARCH_HELP = "Type a word to find sections by their title or keywords."
+TOPICS_SEARCH_PLACEHOLDER = "e.g. star schema, Kafka, missing values"

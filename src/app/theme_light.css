@@ -51,3 +51,12 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
 
 /* The help icon (?) next to a widget label: the dark theme draws its outline in ivory, invisible on the light paper */
 [data-testid="stTooltipIcon"] svg { stroke: var(--ui-subtle) !important; }
+
+/* Segmented controls (the Topics & sources view switch): the dark theme paints the unselected buttons black */
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] {
+  background: var(--ui-surface) !important; color: var(--ui-text) !important; border-color: var(--ui-border-strong) !important;
+}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] {
+  background: var(--ui-gold-soft) !important; color: var(--ui-gold) !important; border-color: var(--ui-gold) !important;
+}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] p { color: inherit !important; }

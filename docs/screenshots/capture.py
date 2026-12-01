@@ -29,7 +29,7 @@ MOBILE = {"width": 390, "height": 844}
 SLOW = 420_000          # ms: the offline model can take a few minutes for a quiz or a plan on a 4 GB GPU
 # Shots that show answer, quiz, plan or course text: saved under docs/screenshots/local/ (Git-ignored), never committed.
 PRIVATE = {"02_chat_answer", "03_chat_quiz", "05_study_plan_result", "07_quiz_result", "07b_quiz_marked", "12_light_chat",
-           "15_light_study_plan", "17_light_quiz", "21_chat_upload_answer"}
+           "15_light_study_plan", "17_light_quiz", "21_chat_upload_answer", "25_topics_browse"}
 # The file attached in the chat box for the upload shots (feature C): the CC0 notes of the upload test set, attached as iceberg_notes.md.
 NOTES = Path(__file__).resolve().parents[2] / "evaluation" / "fixtures" / "upload_sample_iceberg_notes.md"
 
@@ -128,6 +128,33 @@ def new_chat(page: Page) -> None:
     wait_idle(page)
 
 
+def topics_view(page: Page, name: str) -> None:
+    """Switch the Topics & sources page to one of its views (the segmented control at the top)."""
+    page.locator(".st-key-ui_topics_views").get_by_role("radio", name=name, exact=True).click()     # st.segmented_control
+    time.sleep(0.8)
+    wait_idle(page)
+
+
+def topics_page(page: Page, out: Path) -> None:
+    """The Topics & sources page: Topics, Sources and a search (UI only: titles, keywords, licences), then a section opened from the
+    search in Browse, which shows course text and is therefore PRIVATE (local only)."""
+    open_page(page, ("Topics & sources",))
+    shot(page, out, "22_topics", full=True)
+    topics_view(page, "Sources")
+    shot(page, out, "23_topics_sources", full=True)
+    topics_view(page, "Search")
+    page.get_by_label("Search sections and keywords", exact=True).fill("star schema")
+    page.keyboard.press("Enter")
+    time.sleep(0.8)
+    wait_idle(page)
+    shot(page, out, "24_topics_search", full=True)
+    page.get_by_role("button", name="Open").first.click()
+    time.sleep(0.8)
+    wait_idle(page)
+    shot(page, out, "25_topics_browse", full=True)
+    topics_view(page, "Topics")
+
+
 def light_empty_pages(browser, args, want) -> None:
     """Light mode before anything is asked (no answer text, so these can be committed): the chat, Study plan and Quiz pages."""
     context = browser.new_context(viewport=DESKTOP, color_scheme="dark", device_scale_factor=1.5)
@@ -144,6 +171,9 @@ def light_empty_pages(browser, args, want) -> None:
         attach(page)
         send_attached(page)
         shot(page, args.out, "13_light_chat_attached")
+    if want("topics"):
+        open_page(page, ("Topics & sources",))
+        shot(page, args.out, "26_light_topics", full=True)
     for step, names, name in (("plan", ("Study plan",), "14_light_study_plan_empty"), ("quiz", ("Quiz",), "16_light_quiz_empty")):
         if want(step):
             open_page(page, names)
@@ -231,6 +261,8 @@ def main() -> None:
             page.get_by_text("Winner under the decision rule", exact=False).wait_for(timeout=60_000)
             time.sleep(2.0)                      # the Altair charts draw after the page settles
             shot(page, args.out, "08_model_comparison", full=True)
+        if want("topics"):                 # the read-only Topics & sources page (2026-12-01)
+            topics_page(page, args.out)
         if args.light:
             # The sidebar's Dark mode switch off, then the same pages again: the session keeps the chat, the plan and the quiz.
             page.locator('[data-testid="stSidebar"]').get_by_text("Dark mode", exact=True).click()
@@ -255,6 +287,11 @@ def main() -> None:
             if want("attach"):
                 attach(page)
                 shot(page, args.out, "10_chat_mobile_attach")
+            if want("topics"):
+                page.goto(args.url.rstrip("/") + "/Topics_and_sources")
+                page.locator(".st-key-ui_topics_views").wait_for(timeout=180_000)
+                wait_idle(page)
+                shot(page, args.out, "27_topics_mobile")
             mobile.close()
         browser.close()
 
