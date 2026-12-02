@@ -102,9 +102,10 @@ class SingleTurnUnchanged(unittest.TestCase):
 class FollowUpSearch(unittest.TestCase):
     def test_refer_back_and_topic_words(self):
         for text in ("explain that simpler", "give an example", "why?", "tell me more", "what are its advantages",
-                     "can you explain it again in simple terms", "show me the code"):
+                     "can you explain it again in simple terms", "show me the code",
+                     "bagi example sikit", "tak faham, terangkan lagi"):    # Malay refer-back words added 2026-12-02 (H01 gap)
             self.assertTrue(conv.refers_back(text), text)
-        for text in ("what about snowflake schema?", "and ELT?", "what about the weather today?", "bagi example sikit",
+        for text in ("what about snowflake schema?", "and ELT?", "what about the weather today?",
                      "which one better for big data", "how is it different from a data lake?"):
             self.assertFalse(conv.refers_back(text), text)
 

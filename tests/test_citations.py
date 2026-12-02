@@ -149,8 +149,9 @@ class Interface(unittest.TestCase):
 
     def test_problems_are_noted_and_counted_in_the_sidebar(self):
         self.ask("What is OLAP?", "Flink [S06-0951]. Odd [S060322]. Fine [{0}].")
-        _, captions, labels = self.texts(self.at.chat_message[-1])
-        self.assertTrue(any("Not from the material given to the model: `S06-0951`" in c for c in captions), captions)
+        markdown, captions, labels = self.texts(self.at.chat_message[-1])
+        self.assertTrue(any(settings.DEV_CITATION_MSG_OUTSIDE in c for c in captions), captions)     # plain note (2026-12-01)
+        self.assertFalse(any("S06-0951" in m for m in markdown), markdown)       # the reference is removed from the answer
         self.assertTrue(any("Malformed citation, not a chunk ID: `S060322`" in c for c in captions), captions)
         self.assertEqual(sum(label.startswith("[") for label in labels), 1)      # S06-0951 is not a source
         self.ask("What is a star schema?", "No citation here.")

@@ -155,6 +155,12 @@ class RagPipeline:
             search_query = topic_text = f"{conversation.last().topic_text} {own_search}"
             chunks = self.retriever.retrieve(search_query)
         if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD:
+            # Friendly nudge (2026-12-02): a short casual message ("bestnya") gets a friendly line instead of the fallback; real
+            # questions and off-topic requests still get the fallback (intent.nudge_reply). No model call either way.
+            nudge = intent.nudge_reply(asked) if asked == question else None
+            if nudge:
+                nudged = Intent("nudge", nudge, path="nudge")
+                return RagResult(chunks=[], answer_stream=iter([nudge]), used_fallback=False, intent="nudge", routing=nudged)
             return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True,
                              routing=routed, search_query=search_query, search_mode=search_mode,
                              resolved_question=resolved, asked=asked, topic_text=topic_text)
@@ -164,7 +170,9 @@ class RagPipeline:
         # instruction is appended.
         coach = routed.path in ("task_request", "task_request_followup")
         # Comparison format for a question that compares things (read from this message only); coach mode wins.
-        comparison = not coach and answer_format.detect_comparison(asked, own_search) is not None
+        # A request for a simpler answer ("explain it simpler", "just a simple sentence"): short and plain; coach mode wins.
+        simplify = not coach and answer_format.detect_simplify(asked)
+        comparison = not coach and not simplify and answer_format.detect_comparison(asked, own_search) is not None
         # Feature C: one app-layer line when an excerpt comes from the student's upload (none without one: byte-identical prompts).
         from_upload = any(getattr(c, "source_type", None) == "upload" for c in chunks)
         # Earlier exchanges that fit the token budget beside this prompt and all its instructions, ONLY for a follow-up (searched
@@ -172,10 +180,10 @@ class RagPipeline:
         history = []
         if multi and search_mode == "combined":
             base = llm.build_messages(asked, chunks, corrections=corrections)
-            without_history = answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload)
+            without_history = answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload, simplify=simplify)
             history = conversation_rules.select_history(conversation, without_history(base) if without_history else base)
         # Every generated answer also gets the opening rule (answer_format.app_transform), before any mode instruction.
-        transform = answer_format.app_transform(coach=coach, comparison=comparison, history=history, uploads=from_upload)
+        transform = answer_format.app_transform(coach=coach, comparison=comparison, history=history, uploads=from_upload, simplify=simplify)
         extra = {"search_mode": search_mode, "history_exchanges": len(history), "resolved_question": resolved,
                  "asked": asked, "topic_text": topic_text}
         if llm.is_cloud_model(model):      # not streamed: the interface shows the waiting state, then the finished answer
@@ -192,7 +200,7 @@ class RagPipeline:
                                comparison_format=comparison, **extra)
         if history:
             self._guard_history_answer(result, asked, chunks, model, corrections, history,
-                                       answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload))
+                                       answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload, simplify=simplify))
         return result
 
     def quiz_search(self, question: str) -> list[RetrievedChunk]:

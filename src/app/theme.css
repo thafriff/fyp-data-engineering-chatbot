@@ -8,7 +8,7 @@
 
 :root {
   --ui-ease: cubic-bezier(.22, 1, .36, 1);
-  --ui-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --ui-display: Inter, 'Segoe UI', system-ui, sans-serif;     /* headings and big numbers (was Instrument Serif: too condensed to read) */
   --ui-mono: 'JetBrains Mono', Consolas, monospace;
   --ui-gold-soft: rgba(216, 180, 96, .12);
   --ui-gold-line: rgba(216, 180, 96, .45);
@@ -29,7 +29,7 @@
 a { text-underline-offset: 3px; }
 
 h1, h2, h3, h4 { letter-spacing: -0.01em; }
-[data-testid="stHeading"] h1 { font-size: clamp(2.3rem, 4vw, 3rem); line-height: 1.05; }
+[data-testid="stHeading"] h1 { font-size: clamp(2rem, 3.4vw, 2.5rem); line-height: 1.1; letter-spacing: -0.025em; }
 [data-testid="stCaptionContainer"] { color: var(--ui-subtle); }
 [data-testid="stMarkdownContainer"] code { font-family: var(--ui-mono); }
 
@@ -65,7 +65,7 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 }
 .ui-brand-text { display: flex; flex-direction: column; min-width: 0; }
 .ui-brand-eyebrow { font-size: .66rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--ui-gold); }
-.ui-brand-name { font-family: var(--ui-display); font-size: 1.55rem; line-height: 1.05; color: var(--ui-text); }
+.ui-brand-name { font-family: var(--ui-display); font-weight: 700; letter-spacing: -0.02em; font-size: 1.3rem; line-height: 1.05; color: var(--ui-text); }
 .ui-badge {
   display: inline-block; margin-top: .3rem; width: fit-content; padding: .05rem .5rem; border: 1px solid var(--ui-border-strong);
   border-radius: 999px; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ui-subtle);
@@ -288,8 +288,8 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 @keyframes ui-breathe { 50% { box-shadow: 0 14px 44px -8px rgba(216, 180, 96, .6); transform: translateY(-2px); } }
 .ui-hero .ui-eyebrow { animation: ui-rise .7s .08s var(--ui-ease) both; }
 .ui-hero-title {
-  margin: .15rem auto .6rem; max-width: 19ch; font-family: var(--ui-display); font-weight: 400; color: var(--ui-text);
-  font-size: clamp(2.3rem, 4.6vw, 3.25rem); line-height: 1.04; letter-spacing: -0.015em; animation: ui-rise .7s .14s var(--ui-ease) both;
+  margin: .15rem auto .6rem; max-width: 19ch; font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; color: var(--ui-text);
+  font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -0.025em; animation: ui-rise .7s .14s var(--ui-ease) both;
 }
 .ui-hero-title em { font-style: italic; color: var(--ui-gold); }
 .ui-hero-sub {
@@ -335,7 +335,7 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 /* Feature strip under a form (what the page does), shown before anything is made */
 .ui-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: .4rem; }
 .ui-step { padding: .95rem 1rem; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-card); }
-.ui-step b { display: block; margin-bottom: .25rem; font-family: var(--ui-display); font-weight: 400; font-size: 1.15rem; color: var(--ui-text); }
+.ui-step b { display: block; margin-bottom: .25rem; font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-size: 1.15rem; color: var(--ui-text); }
 .ui-step span { font-size: .84rem; line-height: 1.45; color: var(--ui-muted); }
 .ui-step i { font-style: normal; color: var(--ui-gold); font-family: var(--ui-mono); font-size: .75rem; letter-spacing: .08em; }
 @media (max-width: 640px) { .ui-steps { grid-template-columns: 1fr; } }
@@ -371,7 +371,7 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 .ui-kpi:nth-child(2) { animation-delay: .06s; }
 .ui-kpi:nth-child(3) { animation-delay: .12s; }
 .ui-kpi-label { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ui-subtle); }
-.ui-kpi-value { margin-top: .3rem; font-family: var(--ui-display); font-size: 2.1rem; line-height: 1.05; color: var(--ui-text); }
+.ui-kpi-value { margin-top: .3rem; font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; font-size: 1.9rem; line-height: 1.05; color: var(--ui-text); }
 .ui-kpi-note { margin-top: .2rem; font-size: .82rem; color: var(--ui-muted); }
 .ui-kpi-swatch { display: inline-block; width: 10px; height: 10px; margin-right: .45rem; border-radius: 3px; vertical-align: middle; }
 .ui-kpi-win { border-color: rgba(216, 180, 96, .35); }
@@ -401,7 +401,7 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 .ui-plan-head { padding: .2rem 0 .3rem; animation: ui-rise .5s var(--ui-ease) both; }
 .ui-plan-head .ui-eyebrow { margin-bottom: .15rem; }
 .ui-plan-title {
-  margin: 0; padding: 0; font-family: var(--ui-display); font-weight: 400; font-size: 1.9rem; line-height: 1.1; color: var(--ui-text);
+  margin: 0; padding: 0; font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-size: 1.9rem; line-height: 1.1; color: var(--ui-text);
 }
 .ui-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; padding: 0; list-style: none; }
 .ui-chips li {
@@ -409,10 +409,10 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 }
 .ui-chips li:first-child { border-color: var(--ui-gold-line); color: var(--ui-gold); }
 [class*="st-key-ui_plan_sessions"] { animation: ui-fade .6s var(--ui-ease) both; }
-[class*="st-key-ui_plan_sessions"] h4 { font-family: var(--ui-display); font-weight: 400; font-size: 1.35rem; }
+[class*="st-key-ui_plan_sessions"] h4 { font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-size: 1.35rem; }
 
 /* ------------------------------------------------------------------ stage 2: model comparison sections */
-[class*="st-key-ui_section"] [data-testid="stHeading"] h3 { font-family: var(--ui-display); font-weight: 400; font-size: 1.6rem; }
+[class*="st-key-ui_section"] [data-testid="stHeading"] h3 { font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-size: 1.6rem; }
 
 /* ------------------------------------------------------------------ "Topics & sources" page (2026-12-01): cards, facts, difficulty bar */
 :is([class*="st-key-ui_tcard_"], [class*="st-key-ui_scard_"], [class*="st-key-ui_chunk_"], [class*="st-key-ui_hit_"]) {
@@ -422,7 +422,7 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 :is([class*="st-key-ui_tcard_"], [class*="st-key-ui_scard_"]) { height: 100%; }
 .ui-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
 .ui-card-title {
-  margin: 0; padding: 0 !important; font-family: var(--ui-display); font-weight: 400; font-size: 1.5rem; line-height: 1.15; color: var(--ui-text);
+  margin: 0; padding: 0 !important; font-family: var(--ui-display); font-weight: 650; letter-spacing: -0.02em; font-size: 1.5rem; line-height: 1.15; color: var(--ui-text);
 }
 .ui-card-count { flex: none; font-family: var(--ui-mono); font-size: .74rem; letter-spacing: .04em; color: var(--ui-gold); }
 .ui-card-text { margin: .35rem 0 0; font-size: .9rem; line-height: 1.55; color: var(--ui-muted); }

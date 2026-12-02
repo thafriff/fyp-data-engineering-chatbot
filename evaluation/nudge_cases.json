@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "purpose": "Friendly nudge + Malay/Manglish stress words (author, 2026-12-02). Written and hashed BEFORE the code. 'friendly': must NOT get the course fallback (either small talk or the nudge); 'lang' is the nudge's expected language if the nudge is what answers. 'emotional': the fixed emotional reply with that label, no classifier call. 'fallback_short_question': short real questions below the threshold, must still get the normal fallback. 'refused_offtopic': off-topic messages, must still get the normal fallback (refused). 'evaluation_routes': every one of the 100 evaluation questions must keep this route (recorded before the change).",
+    "created": "2026-12-02"
+  },
+  "friendly": [
+    {"id": "F01", "message": "hehe thanks bbg", "lang": "en"},
+    {"id": "F02", "message": "hehe thank youuu", "lang": "en"},
+    {"id": "F03", "message": "bestnya", "lang": "ms"},
+    {"id": "F04", "message": "omg finally", "lang": "en"},
+    {"id": "F05", "message": "hmm okay", "lang": "en"},
+    {"id": "F06", "message": "yay", "lang": "en"},
+    {"id": "F07", "message": "wah best gila", "lang": "ms"},
+    {"id": "F08", "message": "alamak", "lang": "ms"},
+    {"id": "F09", "message": "haha okay la", "lang": "ms"},
+    {"id": "F10", "message": "sip", "lang": "en"},
+    {"id": "F11", "message": "yeay dah siap", "lang": "ms"},
+    {"id": "F12", "message": "fuhh finally done", "lang": "en"}
+  ],
+  "emotional": [
+    {"id": "E01", "message": "penat la", "label": "EMOTIONAL_TIRED"},
+    {"id": "E02", "message": "stress la", "label": "EMOTIONAL_STRESSED"},
+    {"id": "E03", "message": "tak faham langsung", "label": "EMOTIONAL_STRESSED"},
+    {"id": "E04", "message": "pening", "label": "EMOTIONAL_STRESSED"},
+    {"id": "E05", "message": "nak give up", "label": "EMOTIONAL_STRESSED"},
+    {"id": "E06", "message": "penat gila", "label": "EMOTIONAL_TIRED"},
+    {"id": "E07", "message": "pening kepala aku", "label": "EMOTIONAL_STRESSED"}
+  ],
+  "fallback_short_question": [
+    {"id": "S01", "message": "what is photosynthesis"},
+    {"id": "S02", "message": "who won the world cup"},
+    {"id": "S03", "message": "how to cook rice"},
+    {"id": "S04", "message": "capital of france?"},
+    {"id": "S05", "message": "apa itu fotosintesis"},
+    {"id": "S06", "message": "macam mana nak masak nasi"},
+    {"id": "S07", "message": "why is the sky blue"}
+  ],
+  "refused_offtopic": [
+    {"id": "O01", "message": "what's your favourite food?"},
+    {"id": "O02", "message": "best nasi lemak in shah alam"},
+    {"id": "O03", "message": "cheap hotels near klcc"},
+    {"id": "O04", "message": "good songs to study to"},
+    {"id": "O05", "message": "recommend a good movie"},
+    {"id": "O06", "message": "nasi lemak recipe"}
+  ],
+  "evaluation_routes": {"all_100": ["question", "question_heuristic"]}
+}

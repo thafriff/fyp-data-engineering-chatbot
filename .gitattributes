@@ -15,3 +15,5 @@ evaluation/study_plan_cases.json -text
 # The upload test set and its fixture are checked against recorded SHA-256 values (evaluation/upload_cases.sha256); written before the upload code.
 evaluation/upload_cases.json -text
 evaluation/fixtures/upload_sample_iceberg_notes.md -text
+evaluation/smalltalk_cases.json -text
+evaluation/nudge_cases.json -text

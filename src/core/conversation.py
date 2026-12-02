@@ -231,7 +231,7 @@ def repeat_share(answer: str, earlier: str) -> float:
 def _instruction_grams() -> set[tuple[str, ...]]:
     """Every APP_INSTRUCTION_LEAK_NGRAM-word run of the app-layer instructions an answer must never contain."""
     texts = (settings.HISTORY_INSTRUCTION, settings.ANSWER_OPENING_INSTRUCTION, settings.COMPARISON_FORMAT_INSTRUCTION,
-             settings.GUARDRAIL_COACH_INSTRUCTION, settings.UPLOAD_INSTRUCTION)
+             settings.GUARDRAIL_COACH_INSTRUCTION, settings.UPLOAD_INSTRUCTION, settings.SIMPLIFY_INSTRUCTION)
     return {g for t in texts for g in _ngrams(t, settings.APP_INSTRUCTION_LEAK_NGRAM)}
 
 

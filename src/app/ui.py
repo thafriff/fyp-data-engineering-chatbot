@@ -62,8 +62,8 @@ def sidebar_nav(current: str) -> None:
             '<span class="ui-brand-text">'
             f'<span class="ui-brand-eyebrow">{escape(settings.UI_BRAND_EYEBROW)}</span>'
             f'<span class="ui-brand-name">{escape(settings.UI_BRAND_NAME)}</span>'
-            f'<span class="ui-badge">{escape(settings.UI_BRAND_BADGE)}</span>'
-            "</span></div>")
+            + (f'<span class="ui-badge">{escape(settings.UI_BRAND_BADGE)}</span>' if settings.UI_BRAND_BADGE else "")
+            +             "</span></div>")
         section("Navigate")
         for page, label, icon in settings.UI_NAV:
             key = "ui_nav_current" if label == current else f"ui_nav_{_slug(label)}"

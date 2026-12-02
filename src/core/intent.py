@@ -16,16 +16,23 @@ Every "question" goes through retrieval and the similarity-threshold fallback, s
 from its own knowledge. All patterns, prompts and replies live in config/settings.py.
 """
 
+import itertools
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from config import settings
-from src.core import guardrail, llm, quiz, study_plan
+from src.core import course_terms, guardrail, llm, quiz, study_plan
 from src.core.search_text import remove_leading
 
 # Compiled once: each small-talk pattern must match the WHOLE normalised message.
 _SMALL_TALK = {name: re.compile(rf"^(?:{pattern})$") for name, pattern in settings.SMALL_TALK_PATTERNS.items()}
+_LAUGHTER = re.compile(rf"^(?:{settings.SMALL_TALK_LAUGHTER})$")
+_FILLER = set(settings.SMALL_TALK_FILLER_WORDS)
+_REPLY_TURN = {name: itertools.count() for name in settings.SMALL_TALK_RESPONSES}   # gives each kind's replies in turn
+_EMOTIONAL_RULES = [(re.compile(pattern), label) for pattern, label in settings.EMOTIONAL_RULE_CUES]
+_NUDGE_MALAY = set(settings.NUDGE_MALAY_WORDS)
+_NUDGE_TURN = {lang: itertools.count() for lang in settings.NUDGE_RESPONSES}
 # Course topics an emotional message may name, matched as whole words (settings.EMOTIONAL_TOPIC_OFFERS).
 _TOPICS = [(re.compile(rf"\b(?:{pattern})\b", re.IGNORECASE), topic, question)
            for pattern, topic, question in settings.EMOTIONAL_TOPIC_OFFERS]
@@ -99,13 +106,79 @@ def classify(message: str) -> str:
     return output if output in settings.INTENT_LABELS else settings.INTENT_FALLBACK_LABEL
 
 
+def small_talk_kind(message: str) -> str | None:
+    """The small-talk kind of a message ("thanks", "laughter", ...) or None. Letters repeated 3+ times are collapsed ("youuu" ->
+    "you"); laughter and friendly address words are ignored ("hehe thanks bbg" -> "thanks"); the pattern must match the WHOLE rest,
+    tried with and without the address words (so "are you a bot" keeps its "bot"). Only laughter or emoji -> "laughter"."""
+    text = re.sub(r"([a-z])\1{2,}", r"\1", _normalise(message))
+    if not text:                                           # nothing but punctuation or emoji
+        return "laughter" if any(ord(ch) >= 0x2190 and not ch.isspace() for ch in message) else None
+    words = [w for w in text.split() if not _LAUGHTER.match(w)]
+    laughed = len(words) < len(text.split())
+    if not words:
+        return "laughter"
+    plain = " ".join(words)
+    stripped = " ".join(w for w in words if w not in _FILLER)
+    for name, pattern in _SMALL_TALK.items():
+        if pattern.match(plain) or (stripped and pattern.match(stripped)):
+            return name
+    return "laughter" if laughed and not stripped else None
+
+
+def emotional_rule_label(message: str) -> str | None:
+    """The emotional label of a Malay/Manglish stress message by rule ("penat la" -> EMOTIONAL_TIRED), or None
+    (settings.EMOTIONAL_RULE_CUES). No model call."""
+    text = _normalise(message)
+    for pattern, label in _EMOTIONAL_RULES:
+        if pattern.search(text):
+            return label
+    return None
+
+
+def nudge_reply(message: str) -> str | None:
+    """A friendly nudge for a short casual message that retrieval could not match ("bestnya", "omg finally"), or None, in which case
+    the normal fallback applies. Only when the message is short, is not a question, has no course term and has a casual marker
+    (settings.NUDGE_*). Malay lines when the message has a Malay word. Called only after retrieval fell below the threshold."""
+    if not settings.NUDGE_ENABLED or "?" in message:
+        return None
+    text = re.sub(r"([a-z])\1{2,}", r"\1", _normalise(message))
+    words = text.split()
+    has_emoji = any(ord(ch) >= 0x2190 and not ch.isspace() for ch in message)
+    if not words:
+        return _next_nudge("en") if has_emoji else None
+    if len(words) > settings.NUDGE_MAX_WORDS or words[0] in settings.QUESTION_START_WORDS:
+        return None
+    padded = f" {text} "
+    if any(f" {w} " in padded for w in settings.NUDGE_QUESTION_WORDS):
+        return None
+    if any(course_terms.is_course_term(w) for w in words):
+        return None
+    casual = set(settings.NUDGE_CASUAL_WORDS)
+    marked = has_emoji or any(w in casual or _LAUGHTER.match(w) or (w.endswith("nya") and len(w) > 4) for w in words)
+    if not marked:
+        return None
+    malay = any(w in _NUDGE_MALAY or (w.endswith("nya") and len(w) > 4) for w in words)
+    return _next_nudge("ms" if malay else "en")
+
+
+def _next_nudge(lang: str) -> str:
+    replies = settings.NUDGE_RESPONSES[lang]
+    return replies[next(_NUDGE_TURN[lang]) % len(replies)]
+
+
+def small_talk_reply(kind: str) -> str:
+    """The next reply of that kind, in turn (settings.SMALL_TALK_RESPONSES)."""
+    replies = settings.SMALL_TALK_RESPONSES[kind]
+    return replies[next(_REPLY_TURN[kind]) % len(replies)]
+
+
 def fixed_reply(message: str) -> Intent | None:
     """The small-talk or unclear decision for a message, or None if it is neither (the first two steps of route()).
     Small talk comes first, so one-letter phrases such as "k" are not caught by the unclear check."""
     text = _normalise(message)
-    for name, pattern in _SMALL_TALK.items():
-        if pattern.match(text):
-            return Intent("small_talk", settings.SMALL_TALK_RESPONSES[name])
+    kind = small_talk_kind(message)
+    if kind:
+        return Intent("small_talk", small_talk_reply(kind), path=f"small_talk_{kind}")
     if sum(ch.isalnum() for ch in text) < settings.UNCLEAR_MIN_ALNUM_CHARS:
         return Intent("unclear", settings.UNCLEAR_RESPONSE)
     if " " not in text and _is_keyboard_mash(text):
@@ -151,13 +224,16 @@ def route(message: str, top_score: Callable[[str], float] | None = None,
             return Intent("study_plan", path="study_plan", plan_request=request)
     if not settings.INTENT_CLASSIFIER_ENABLED or _is_obvious_question(cleaned, cleaned_text):
         return Intent("question", path="question_heuristic")
+    # Malay/Manglish stress words (2026-12-02): an emotional label by rule, no classifier call; the override below still applies.
+    rule_label = emotional_rule_label(message)
     # Multi-turn (conversation.is_short_follow_up): a short, not clearly emotional follow-up inside a conversation is a question.
-    if not use_classifier:
+    if not use_classifier and not rule_label:
         return Intent("question", path="followup")
 
-    label = classify(message)
+    label = rule_label or classify(message)
+    path = "emotional_rule" if rule_label else "classifier"
     if label not in settings.EMOTIONAL_RESPONSES:
-        return Intent("question", path="classifier", label=label)
+        return Intent("question", path=path, label=label)
 
     # Emotional label: accept it only if the message is NOT close to course content (fail safe -> question).
     try:
@@ -170,5 +246,5 @@ def route(message: str, top_score: Callable[[str], float] | None = None,
     offer = topic_offer_match(message, cleaned)
     if offer:
         reply = f"{reply}\n\n{offer[0]}"
-    return Intent("emotional", reply, path="classifier", label=label, top_score=score,
+    return Intent("emotional", reply, path=path, label=label, top_score=score,
                   offer_question=offer[1] if offer else None)

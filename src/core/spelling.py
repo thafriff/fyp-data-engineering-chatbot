@@ -22,6 +22,10 @@ _WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
 WORD = _WORD      # shared with search_text.py, so the typed and corrected words line up one to one
 
 
+# Common Malay words are left as typed, never "corrected" into English ("apa itu" -> "api it"; settings.SPELL_SKIP_WORDS).
+_SKIP = set(settings.SPELL_SKIP_WORDS)
+
+
 class SpellCorrector:
     """Built once (a few seconds: reads the course vocabulary), then corrects queries in about a millisecond."""
 
@@ -40,7 +44,8 @@ class SpellCorrector:
         def fix(match: re.Match) -> str:
             word = match.group(0)
             lower = word.lower()
-            if len(lower) < settings.SPELL_MIN_WORD_LENGTH or word.isupper() or lower in self.checker:
+            if (len(lower) < settings.SPELL_MIN_WORD_LENGTH or word.isupper() or lower in self.checker
+                    or lower in _SKIP):
                 return word
             best = self.checker.correction(lower)
             return best if best else word

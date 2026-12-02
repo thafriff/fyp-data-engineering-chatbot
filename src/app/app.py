@@ -219,6 +219,8 @@ if question:
             # Only a model's answer has citations to check; fixed replies, the fallback and a failed call have none.
             check = citations.check(answer, [s["chunk_id"] for s in sources]) if result.model and not failed else None
             shown = check.text if check else answer
+            if check:                         # a reference to a chunk the model was not given points nowhere: not shown
+                shown = citations.drop_outside(shown, check.outside_set)
             if failed:
                 answer_slot.error(answer)
             else:

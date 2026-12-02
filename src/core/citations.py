@@ -99,3 +99,21 @@ def session_counts(checks: list[dict]) -> dict:
             "outside_set": sum(bool(c["outside_set"]) for c in checks),
             "malformed": sum(bool(c["malformed"]) for c in checks),
             "no_citation": sum(not c["cited_ids"] for c in checks)}
+
+
+def drop_outside(text: str, outside_ids: list[str]) -> str:
+    """The answer as the student sees it, without references to chunks the model was not given (outside_set): a bracket that
+    holds only such IDs is removed with the space before it; in a mixed bracket only those IDs go. Display only: the citation
+    check itself (and its counts) keeps them."""
+    if not outside_ids:
+        return text
+    outside = set(outside_ids)
+
+    def clean(match: re.Match) -> str:
+        tokens = [t.strip() for t in _TOKEN_SPLIT.split(match.group(1))]
+        if not any(t in outside for t in tokens):
+            return match.group(0)
+        kept = [t for t in tokens if t and t not in outside]
+        return f" [{', '.join(kept)}]" if kept else ""
+
+    return re.sub(r" ?" + _BRACKET.pattern, clean, text)

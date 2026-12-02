@@ -50,7 +50,8 @@ class Offer(unittest.TestCase):
             self.assertEqual(r.reply.count("Want me to start"), 1)
 
     def test_no_topic_no_extra_line(self):
-        for message in ("ugh today has been rough", "im sick", "lol", "i want to give up"):
+        # "lol" left the list on 2026-12-02: it is now laughter small talk (tests/test_smalltalk_casual.py), not a classifier input.
+        for message in ("ugh today has been rough", "im sick", "i want to give up"):
             r = route(message)
             self.assertEqual(r.reply, settings.EMOTIONAL_RESPONSES["EMOTIONAL_STRESSED"], message)
 

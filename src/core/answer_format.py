@@ -54,8 +54,20 @@ def upload_messages(messages: list[dict]) -> list[dict]:
     return _append(messages, settings.UPLOAD_INSTRUCTION)
 
 
+def detect_simplify(*texts: str) -> bool:
+    """True when the message asks for a simpler, shorter or plainer answer (settings.SIMPLIFY_PATTERN)."""
+    if not settings.SIMPLIFY_ENABLED:
+        return False
+    return any(re.search(settings.SIMPLIFY_PATTERN, t or "", re.I) for t in texts)
+
+
+def simplify_messages(messages: list[dict]) -> list[dict]:
+    """The messages with the simplify line appended to the user message."""
+    return _append(messages, settings.SIMPLIFY_INSTRUCTION)
+
+
 def app_transform(coach: bool = False, comparison: bool = False, history: list | None = None,
-                  uploads: bool = False) -> Callable[[list[dict]], list[dict]] | None:
+                  uploads: bool = False, simplify: bool = False) -> Callable[[list[dict]], list[dict]] | None:
     """The function the pipeline passes to the generator: the opening rule first (if switched on), then, in a multi-turn chat,
     the earlier exchanges chosen by conversation.select_history (inserted as chat turns, with the history instruction), then the
     coach instruction for a task request or the comparison instruction for a comparison (coach wins). None when nothing is to be
@@ -68,6 +80,8 @@ def app_transform(coach: bool = False, comparison: bool = False, history: list |
         steps.append(lambda messages: conversation_rules.with_history(messages, history))
     if coach:
         steps.append(guardrail.coach_messages)
+    elif simplify:                    # a request for a simpler answer: short and plain, no table
+        steps.append(simplify_messages)
     elif comparison:
         steps.append(comparison_messages)
     if not steps:

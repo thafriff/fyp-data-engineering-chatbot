@@ -427,21 +427,67 @@ FALLBACK_MESSAGE = (
 # ---------------------------------------------------------------------------
 # Patterns are matched against the WHOLE normalised message (lower case, punctuation removed, single spaces),
 # so "hi, what is OLAP?" is NOT small talk and still goes to retrieval.
+# CASUAL SMALL TALK (author, 2026-12-02): "hehe thank youuu" and "hehe thanks bbg" after an answer got the course fallback, because only
+# a few formal phrases matched and a short message inside a conversation is otherwise routed as a follow-up question. Now, before
+# matching (src/core/intent.py, small talk only): letters repeated 3+ times are collapsed ("youuu" -> "you"), and laughter
+# (SMALL_TALK_LAUGHTER) and friendly address words (SMALL_TALK_FILLER_WORDS) are ignored. A message that is ONLY laughter or emoji gets
+# the "laughter" reply. Each pattern must still match the WHOLE remaining message, so "thanks, what is OLAP?" and "haha why is sql so
+# hard" stay questions: the knowledge boundary is unchanged (no model writes these replies). Order matters: the first match wins.
+# Test set written and hashed before this code: evaluation/smalltalk_cases.json (sha256 in evaluation/smalltalk_cases.sha256).
 SMALL_TALK_PATTERNS = {
-    "greeting": r"(hi+|hello+|hey+|hiya|helo|yo|greetings|salam|assalamualaikum|good (morning|afternoon|evening|day)"
-                r"|how are you( doing)?( today)?|how r u|whats up|sup)( there| chatbot| bot| assistant)?",
-    "thanks": r"(thanks?|thank you|thank you so much|thanks a lot|thx|ty|cheers|ok thanks|okay thanks)"
-              r"( chatbot| bot| assistant)?",
-    "goodbye": r"(bye+|goodbye|see you|see ya|good night)( chatbot| bot| assistant)?",
-    "acknowledgement": r"(ok|okay|k|cool)",
+    "greeting": r"(hi+|hello+|helo|hey+|hiya|yo|greetings|salam|assalamualaikum|good (morning|afternoon|evening|day)|morning"
+                r"|whats up|wassup|sup)( there| everyone| all)?",
+    "how_are_you": r"(how are you( doing)?( today)?|how r u|how are u|hru|hows it going|how is it going|how you doing|apa khabar"
+                   r"|apa kabar|sihat( tak)?|you ok|are you ok|how was your day)",
+    "thanks": r"((ok|okay|oh+|alright) )?(thanks?|thank you|thankyou|thank u|thanku|thnx|thx|ty|tysm|tq|tqvm|tqsm|tenkiu|cheers"
+              r"|many thanks)( (so|very) much| a lot| alot| again| for (that|this|the help|helping|the explanation))?",
+    "thanks_malay": r"(terima ?kasih|trima ?kasih|makasih|mekasih)( banyak| banyak2| byk| bnyk)?",
+    "praise": r"(nice( one| explanation)?|great|awesome|amazing|perfect|superb|wow|goo?d (job|one|answer|explanation)|well done"
+              r"|(you are|youre|ur|you r) (the best|great|awesome|amazing|smart|so helpful|a lifesaver)|best|mantap|power|terbaik"
+              r"|gempak|(that|this|it) (helps|helped|helps a lot|helped a lot|was helpful|is helpful)|(very|so|really) helpful"
+              r"|helpful|love (it|this|you))",
+    "acknowledgement": r"(ok|okay|okie|okey|oki|kk|k|cool|alright|noted|(ok|okay) (noted|got it|faham)|got it|gotcha|i see"
+                       r"|oh+( i see| ok| okay)?|ah+ i see|i understand|understood|faham|dah faham|baik|(that )?makes sense"
+                       r"|fair enough)",
+    "identity": r"(who are you|who r u|what are you|what can you do|what can u do|what do you do|how can you help( me)?"
+                r"|are you (a bot|a robot|an ai|ai|human|real)|siapa (kau|awak|ni|anda))",
+    "goodbye": r"(bye( bye)?|goodbye|good ?bye|see you( later| soon| tomorrow)?|see ya|cya|goo?d ?night|gn|gtg|got to go|gotta go"
+               r"|ttyl|take care|jumpa lagi|selamat malam|chow|ciao|bye for now)",
 }
+# Laughter tokens, ignored anywhere in a small-talk message ("hehe thanks"); a message of only laughter gets the "laughter" reply.
+# Plain "hi" and "he" are NOT laughter (greeting / a word): repeated forms only.
+SMALL_TALK_LAUGHTER = r"(ha)+h?|(he){2,}h?|(hi){2,}h?|(hu){2,}h?|(wk)+|lo+l|lmf?ao+|rofl|xd+|hah|heh"
+# Friendly address words and particles, ignored in a small-talk message ("thanks bbg", "terbaik la", "good job bot"). A message
+# that is only these words is NOT small talk (it falls through to the normal route).
+SMALL_TALK_FILLER_WORDS = ["bro", "bruh", "bbg", "bang", "abang", "abg", "kak", "akak", "sis", "dude", "man", "sir", "buddy", "mate",
+                           "chatbot", "bot", "assistant", "la", "lah", "je", "jer", "ya", "weh", "wei", "guys"]
+# Replies: a few per kind, given in turn so the same line is not repeated every time. Light emoji, plain English; a Malay thanks
+# gets "Sama-sama!" (author's default accepted 2026-12-02). Every reply points back to the course; none answers anything else.
 SMALL_TALK_RESPONSES = {
-    "greeting": ("Hello! I'm the course assistant for Data Engineering. What would you like help with today? "
-                 "You can ask me about SQL, ETL/ELT, data pipelines, data cleaning, data processing, "
-                 "data quality, data warehousing or big data."),
-    "thanks": "You're welcome! Is there anything else from the course material you'd like me to explain?",
-    "goodbye": "Goodbye, and good luck with your studies! Come back any time you have a question about the course.",
-    "acknowledgement": "Great! Let me know if there's anything else from the course material you'd like me to explain.",
+    "greeting": ["Hi! 👋 I'm your Data Engineering study buddy. Ask me anything from the course: SQL, ETL/ELT, data pipelines, "
+                 "data cleaning, data processing, data quality, data warehousing or big data.",
+                 "Hey! 👋 What are we studying today? I can explain a topic, quiz you or make you a study plan."],
+    "how_are_you": ["I'm good, ready to study with you! 💪 What do you want to go through today?",
+                    "All good here! 😄 Which topic shall we look at: SQL, ETL, pipelines, or something else from the course?"],
+    "thanks": ["You're welcome! 😄 Anything else you want to go through?",
+               "No problem! Want a quick quiz on it? Just say \"quiz me on\" and the topic.",
+               "Anytime! 👍 Shall we look at another topic?"],
+    "thanks_malay": ["Sama-sama! 😄 Anything else you want to go through?",
+                     "Sama-sama! Want a quick quiz on it? Just say \"quiz me on\" and the topic."],
+    "laughter": ["Haha 😄 Got another question? I'm ready.",
+                 "😄 Glad you're enjoying it! What's next?"],
+    "praise": ["Glad that helped! 😄 Want a quick quiz to check you've got it? Just say \"quiz me on\" and the topic.",
+               "Thank you! 🙌 What shall we look at next?"],
+    "acknowledgement": ["Nice! 👍 Shall we move on to another topic?",
+                        "Great! Let me know if anything from the course needs more explaining."],
+    "identity": ["I'm a study assistant for the Data Engineering course. I can:\n"
+                 "- answer course questions and show the sources I used\n"
+                 "- quiz you (\"quiz me on SQL\")\n"
+                 "- make a study plan (\"make me a 2-hour study plan for ETL\")\n"
+                 "- read your own notes if you attach them with the + button\n\n"
+                 "I only answer from the course materials, so I can't help with other subjects."],
+    "goodbye": ["Bye! 👋 Good luck with your studies.",
+                "See you! 👋 Come back anytime you have a course question."],
 }
 UNCLEAR_RESPONSE = ("Sorry, I'm not sure what you meant. Could you rephrase your question or add a bit more detail? "
                     "For example: \"What is the difference between ETL and ELT?\"")
@@ -564,6 +610,14 @@ SPELL_MIN_WORD_LENGTH = 3            # shorter tokens ("is", "a", "of") are left
 SPELL_MAX_EDIT_DISTANCE = 2          # pyspellchecker distance: 1 = one typo; 2 also fixes two-typo words
 SPELL_COURSE_WORD_WEIGHT = 1000      # course-vocabulary counts are multiplied by this so course terms win ties
 # Extra terms treated as correct even if they are not in the chunks (students may type them).
+# Common Malay words, never corrected (author, 2026-12-02): the English corrector turned "apa itu fotosintesis" into "api it fotosintesis",
+# and "it" then made it a follow-up searched with the earlier topic; "bagi example sikit" became "bag example skit". Skipped only:
+# they are not added to the dictionary, so no other correction changes, and they are not course terms.
+SPELL_SKIP_WORDS = ["apa", "itu", "ini", "nak", "tak", "tidak", "macam", "mana", "kenapa", "mengapa", "bila", "siapa", "bagaimana",
+                    "boleh", "saya", "aku", "kau", "awak", "dengan", "untuk", "dalam", "dan", "atau", "yang", "ada", "tiada", "takde",
+                    "dah", "sudah", "belum", "lagi", "jer", "pun", "kan", "kot", "lah", "sikit", "bagi", "tolong", "terangkan",
+                    "contoh", "beza", "perbezaan", "maksud", "faham", "penat", "pening", "serabut", "bestnya", "gila", "siap",
+                    "jom", "alamak", "aduh", "betul", "salah", "sangat", "sama", "kasih", "terima", "camne", "camana", "ajar"]
 SPELL_PROTECTED_TERMS = ["dbt", "elt", "etl", "olap", "oltp", "bigquery", "gcp", "aws", "kafka", "spark", "pyspark",
                          "hdfs", "parquet", "airflow", "kestra", "terraform", "docker", "postgres", "sql", "nosql",
                          "json", "csv", "api", "cdc", "mcar", "mnar", "duckdb", "snowflake"]
@@ -661,6 +715,18 @@ COMPARISON_PATTERNS = [
 # 2026-11-28 (author): step 1 is now described in WORDS, like the opening rule (2026-11-27). Its layout template had angle-bracket
 # placeholders ("- **<first item>** is for <what it is used for ...>"), the same kind qwen3.5:2b copied literally from the opening
 # rule ("<fact>...</fact> [<S05-0097>]"). Steps 2 and 3 are unchanged. App layer only: SYSTEM_PROMPT and notebook 04 untouched.
+# SIMPLIFY (author, 2026-12-01): a message that asks for a simpler, shorter or plainer answer ("explain it simpler", "just a simple
+# sentence", "in simple terms", "eli5") gets this app-layer line instead of a long answer. App layer only: SYSTEM_PROMPT and
+# notebook 04 are unchanged. Coach mode wins over it; it replaces the comparison format.
+SIMPLIFY_ENABLED = True
+SIMPLIFY_PATTERN = (r"\b(?:simpl(?:er|est|ify|ified|y put)|in simple (?:terms|words|english)|simple (?:sentence|words|terms|"
+                    r"explanation|way|version)|easier (?:way|to understand|words)?|eli5|explain (?:it )?like (?:i'?m|i am)|"
+                    r"layman|in (?:one|a|1|single) (?:sentence|line)|one[- ]liner|shorter|briefly|in short|tl;?dr|"
+                    r"summari[sz]e|dumb (?:it )?down|plain (?:english|words))\b")
+SIMPLIFY_INSTRUCTION = ("The student asked for a simpler answer. Answer in at most 3 short sentences in plain everyday words, "
+                        "as if to a beginner: no list, no table and no extra points. Keep the chunk ID in square brackets "
+                        "after each fact.")
+
 COMPARISON_FORMAT_INSTRUCTION = (
     "Format for this comparison question, in this order:\n"
     "1. Start with the line \"In simple terms:\" on its own, then one bullet per item being compared, each bullet on its own "
@@ -727,6 +793,12 @@ FOLLOWUP_REFERBACK_WORDS = [
     "mean", "meaning", "means", "detail", "details", "detailed", "further", "clarify", "rephrase", "summarise", "summarize",
     "summary", "short", "shorter", "brief", "briefly", "tell", "again", "else", "words", "layman", "terms", "understand",
     "confused", "confusing", "dont", "lost", "pls", "please", "okay", "ok",
+    # added 2026-12-01 (author's test: "like just a simple sentence" fell back): ways of asking for a shorter or plainer version
+    "like", "just", "sentence", "sentences", "line", "lines", "simplify", "simplified", "simplest", "plain", "basic", "basically",
+    "make", "eli5", "im", "kid", "five", "5", "quick", "quickly", "word", "point", "points",
+    # added 2026-12-02 (Malay follow-ups, "bagi example sikit" fell back; the H01 gap): ways of asking for more or a plainer version
+    "bagi", "sikit", "contoh", "lagi", "terangkan", "tolong", "boleh", "faham", "senang", "mudah", "ringkas", "pendek", "ajar",
+    "tak", "nak", "dia", "tu", "ni", "itu", "ini",
 ]
 FOLLOWUP_GENERIC_WORDS = [
     "advantages", "disadvantages", "advantage", "disadvantage", "pros", "cons", "benefits", "benefit", "drawbacks", "drawback",
@@ -768,6 +840,7 @@ EMOTIONAL_CUE_PATTERNS = [
     r"\bheadache\b", r"\bsad\b", r"\bdepress(ed|ing)\b", r"\bupset\b", r"\bcry(ing)?\b", r"\bhate\b", r"\bfrustrat(ed|ing)\b",
     r"\bannoyed\b", r"\bangry\b", r"\bscared\b", r"\bafraid\b", r"\bworried\b", r"\blonely\b", r"\bugh+\b", r"\brough day\b",
     r"\bbad day\b", r"\bfed up\b", r"\bcant do this\b", r"\bhopeless\b", r"\bpenat\b", r"\bsedih\b", r"\bstres\b",
+    r"\bpening\b", r"\bserabut\b", r"\bletih\b", r"\btak faham langsung\b",
 ]
 # History only for follow-ups (author, 2026-11-27): earlier exchanges are sent ONLY when the message is searched COMBINED (a refer-back,
 # a pronoun follow-up, a rescued short follow-up or a coach follow-up). A message searched alone is a fresh question and gets exactly
@@ -788,6 +861,42 @@ DEV_UI_NEW_CHAT_LABEL = "New chat"
 DEV_UI_HISTORY_CAPTION = ("Follow-up questions are understood from the last {n} answered exchanges; each answer still comes "
                           "only from the course materials. New chat clears the conversation.")
 DEV_UI_FOLLOWUP_NOTE = "Follow-up: searched together with your earlier question."
+
+# MALAY / MANGLISH STRESS WORDS (author, 2026-12-02): these get the emotional reply by RULE, with no classifier call (the local classifier
+# is unreliable on Malay). Checked after the obvious-question check and before the classifier; the course-similarity override and the
+# topic offer still apply exactly as for a classifier label. First match wins. Cases: evaluation/nudge_cases.json (hashed first).
+EMOTIONAL_RULE_CUES = [
+    (r"\bpenat\b|\bletih\b|\bn?gantuk\b|\bmengantuk\b", "EMOTIONAL_TIRED"),
+    (r"\bstres+\b|\bstress+ (la|lah|gila|giler|sangat)\b|\bpening\b|\btak faham langsung\b|\bnak give up\b|\bserabut\b",
+     "EMOTIONAL_STRESSED"),
+]
+
+# FRIENDLY NUDGE (author, 2026-12-02): a short casual message that is not small talk ("bestnya", "omg finally") used to get the course
+# fallback. Now, when retrieval is below SIMILARITY_THRESHOLD and the message is (1) at most NUDGE_MAX_WORDS words, (2) not a question
+# (no "?", no NUDGE_QUESTION_WORDS anywhere, no QUESTION_START_WORDS first word), (3) has no course term, and (4) has at least one CASUAL
+# MARKER (laughter, emoji, a NUDGE_CASUAL_WORDS word, or a Malay word ending in -nya), it gets a rotating friendly line instead of the
+# fallback; in Malay when it has a NUDGE_MALAY_WORDS word. Condition (4) is stricter than the author's spec on purpose: off-topic
+# requests with no casual marker ("best nasi lemak in shah alam", "good songs to study to") still get the normal fallback (refused).
+# No model call; the knowledge boundary is unchanged (the nudge answers nothing). Cases: evaluation/nudge_cases.json (hashed first).
+NUDGE_ENABLED = True
+NUDGE_MAX_WORDS = 6
+NUDGE_QUESTION_WORDS = ["what", "whats", "how", "why", "when", "where", "which", "who", "whose", "explain", "define", "describe",
+                        "compare", "difference", "recommend", "suggest", "apa", "macam mana", "camne", "camana", "kenapa", "mengapa",
+                        "bila", "mana", "siapa", "bagaimana", "boleh ke", "ke tak"]
+NUDGE_CASUAL_WORDS = ["omg", "hmm", "hm", "hmmm", "yay", "yeay", "yey", "wah", "wow", "woah", "alamak", "aduh", "adoi", "aiyo",
+                      "aiya", "finally", "sip", "fuh", "phew", "nice", "cool", "ok", "okay", "okey", "okie", "yes", "yeah", "yup",
+                      "yep", "oh", "ohh", "ah", "ahh", "eh", "ehh", "uh", "um", "umm", "gg", "ez", "bestnya", "seronok",
+                      "sedap", "gila", "giler", "siap", "dah", "done", "mantap", "power", "terbaik", "thanks", "tq", "aww", "damn",
+                      "dang", "gosh", "geez", "jom", "la", "lah"]
+NUDGE_MALAY_WORDS = ["la", "lah", "dah", "siap", "gila", "giler", "alamak", "aduh", "adoi", "jom", "seronok", "sedap", "tak", "nak",
+                     "je", "jer", "ni", "tu", "sangat", "betul", "wah", "best", "bestnya", "kan", "kot", "weh", "wei", "pun"]
+NUDGE_RESPONSES = {
+    "en": ["Haha 😄 Anything else you want to go through? I can explain a topic, quiz you, or make a study plan.",
+           "😄 Shall we carry on? Ask me about any topic from the course, or say \"quiz me on\" and a topic.",
+           "Okay! 👍 What shall we study next? I can explain a course topic, quiz you, or make a study plan."],
+    "ms": ["Haha 😄 Ada apa-apa lagi nak belajar? Saya boleh terangkan topik, buat kuiz, atau buat study plan.",
+           "😄 Jom sambung? Tanya apa-apa topik dari kursus, atau taip \"quiz me on\" dan topiknya."],
+}
 
 EMOTIONAL_RESPONSES = {
     "EMOTIONAL_SICK": "Sorry to hear you're not feeling well. Get well soon! Come back whenever you're ready.",
@@ -1120,7 +1229,10 @@ DEV_CLOUD_MSG_OTHER = "{model} could not answer ({detail}). Please try again, or
 # Readable citations in the chat prototype (src/core/citations.py; display only, the prompt is unchanged). Each answer's
 # [S05-0138]-style citations are shown as [1], [2] ..., with a Sources list of the chunks it cited, and problems noted below.
 DEV_CITATION_MSG_NONE = "This answer does not cite the course material."
-DEV_CITATION_MSG_OUTSIDE = "Not from the material given to the model: {ids}. Not shown as a source."
+# Shown under an answer that pointed to a chunk the model was not given (the reference is removed from the answer text). Plain
+# wording for students (author, 2026-12-01); the chunk IDs stay in the stored citation check, not in the note.
+DEV_CITATION_MSG_OUTSIDE = ("One reference in this answer pointed to course material the chatbot was not given, so it was "
+                            "removed. The sources listed above are the ones it actually used.")
 DEV_CITATION_MSG_MALFORMED = "Malformed citation, not a chunk ID: {tokens}."
 
 # ---------------------------------------------------------------------------
@@ -1546,7 +1658,7 @@ UI_THEME_TOGGLE_LABEL = "Dark mode"
 UI_THEME_TOGGLE_HELP = "Switch between the dark and the light design. Kept while you move between pages."
 UI_BRAND_EYEBROW = "Data Engineering"
 UI_BRAND_NAME = "Course Assistant"
-UI_BRAND_BADGE = "Prototype"
+UI_BRAND_BADGE = ""                 # no badge (author, 2026-12-01: "Prototype" removed); a text here shows one again
 # The sidebar navigation (st.page_link, so the session and the picked model are kept): (page file from src/app, label, icon).
 UI_NAV = (("app.py", "Chat", ":material/forum:"), ("pages/1_Study_plan.py", "Study plan", ":material/event_note:"),
           ("pages/2_Quiz.py", "Quiz", ":material/quiz:"), ("pages/4_Topics_and_sources.py", "Topics & sources", ":material/menu_book:"),
@@ -1575,7 +1687,8 @@ UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Prac
 # (2026-11-30): its real attach button replaced the placeholder (since 2026-12-01 a paperclip in the chat box, src/app/attachments.py).
 # FREEZE RULE (author, 2026-11-29): at the freeze before the usability test, set this to False if any of these features is not
 # finished, so participants never see a button that does nothing. A finished feature replaces its own placeholder instead.
-UI_COMING_SOON = True
+# FROZEN False (author, 2026-12-02): D and E were NOT built; both are Chapter 5 future work, so no placeholder shows.
+UI_COMING_SOON = False
 UI_LISTEN_LABEL = "Listen"
 UI_LISTEN_HELP = "Read aloud is coming soon."
 

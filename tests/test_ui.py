@@ -214,16 +214,26 @@ class ChatPage(unittest.TestCase):
         self.assertEqual(self.starter_buttons(), [], "the starters leave once the chat has a message")
 
     def test_listen_placeholder_is_disabled_and_survives_a_rerun(self):
-        self.at.chat_input[0].set_value("What is OLAP?").run()
-        listen = [b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL]
-        self.assertEqual(len(listen), 1)
-        self.assertTrue(listen[0].disabled)
-        self.at.run()
-        self.assertEqual(len([b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL]), 1)
+        """The switch-on path still works (frozen with UI_COMING_SOON = False since 2026-12-02: D and E are future work)."""
+        with mock.patch.object(settings, "UI_COMING_SOON", True):
+            self.at.chat_input[0].set_value("What is OLAP?").run()
+            listen = [b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL]
+            self.assertEqual(len(listen), 1)
+            self.assertTrue(listen[0].disabled)
+            self.at.run()
+            self.assertEqual(len([b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL]), 1)
 
     def test_fixed_reply_has_no_listen_placeholder(self):
-        self.at.chat_input[0].set_value("hi").run()
+        with mock.patch.object(settings, "UI_COMING_SOON", True):
+            self.at.chat_input[0].set_value("hi").run()
         self.assertFalse([b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL])
+
+    def test_frozen_app_shows_no_placeholder(self):
+        """Freeze (author, 2026-12-02): read aloud (D) and voice input (E) were not built; no button that does nothing is shown."""
+        self.assertFalse(settings.UI_COMING_SOON)
+        self.at.chat_input[0].set_value("What is OLAP?").run()
+        self.assertFalse([b for b in self.at.button if b.label == settings.UI_LISTEN_LABEL])
+        self.assertNotIn("stChatInputSubmitButton\"]::before", styles.design_css(settings.UI_COMING_SOON))
 
     def test_a_starter_is_sent_as_if_typed(self):
         compare = next(b for b in self.starter_buttons() if "OLAP and OLTP" in b.label)
