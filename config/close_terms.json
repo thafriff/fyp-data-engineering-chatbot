@@ -1,0 +1,864 @@
+{
+ "meta": {
+  "status": "REVIEWED AND APPROVED by the author, 2026-12-06",
+  "generated_by": "evaluation/close_terms/generate_draft.py (draft) + the author's review of close_terms_review.md",
+  "decisions": [
+   "all recommendations accepted except:",
+   "cash -> cast dropped (cash -> cache kept, suggest)",
+   "single-word loud -> cloud and loud -> load dropped (phrase rows kept)",
+   "single-word lack -> lake dropped (data lack kept, suggest)",
+   "staying -> staging dropped",
+   "auto rows whose score goes down dropped: spark session, with column, data set, date time",
+   "same rule applied to hand-added rows: py spark, data lake house dropped",
+   "skema -> schema changed to auto (Malay spelling)",
+   "data leak stays suggest",
+   "all protected pairs in the review file accepted: 53 rows = 52 unique pairs (OLAP/OLTP was listed twice; the '55' in the design message was a counting error)"
+  ],
+  "actions": {
+   "auto": "search text fixed + 'Assuming you mean' hint, kept only if the top score rises",
+   "suggest": "'Did you mean ...?' button after a fallback only, never when a guard word is in the message"
+  }
+ },
+ "rows": [
+  {
+   "typed": "air flow",
+   "term": "airflow",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "bach processing",
+   "term": "batch processing",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "bath processing",
+   "term": "batch processing",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "big query",
+   "term": "bigquery",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "loud services",
+   "term": "cloud services",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "loud storage",
+   "term": "cloud storage",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data ware house",
+   "term": "data warehouse",
+   "kind": "hand-added",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data where house",
+   "term": "data warehouse",
+   "kind": "hand-added",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data base",
+   "term": "database",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data bases",
+   "term": "databases",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "data frame",
+   "term": "dataframe",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data sets",
+   "term": "datasets",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "dbt loud",
+   "term": "dbt cloud",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "duck db",
+   "term": "duckdb",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "frame work",
+   "term": "framework",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "full loud",
+   "term": "full load",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "google loud",
+   "term": "google cloud",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "lake house",
+   "term": "lakehouse",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "logical scheme",
+   "term": "logical schema",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "logical skema",
+   "term": "logical schema",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "map reduce",
+   "term": "mapreduce",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "net work",
+   "term": "network",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "note book",
+   "term": "notebook",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "pipe line",
+   "term": "pipeline",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "pipe lines",
+   "term": "pipelines",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "quarry language",
+   "term": "query language",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "quarry performance",
+   "term": "query performance",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "relation ship",
+   "term": "relationship",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "relation ships",
+   "term": "relationships",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "skema",
+   "term": "schema",
+   "kind": "hand-added",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "snow flake",
+   "term": "snowflake",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": null
+  },
+  {
+   "typed": "star scheme",
+   "term": "star schema",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "star skema",
+   "term": "star schema",
+   "kind": "phrase",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "time stamp",
+   "term": "timestamp",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "ware house",
+   "term": "warehouse",
+   "kind": "hand-added",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "where house",
+   "term": "warehouse",
+   "kind": "hand-added",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "water mark",
+   "term": "watermark",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "work flow",
+   "term": "workflow",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "work flows",
+   "term": "workflows",
+   "kind": "split",
+   "action": "auto",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "bach",
+   "term": "batch",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "composer",
+    "johann",
+    "music",
+    "piano"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "bath",
+   "term": "batch",
+   "kind": "real-word",
+   "action": "suggest",
+   "guard_words": [
+    "bathroom",
+    "hot",
+    "shower",
+    "towel",
+    "water"
+   ],
+   "kb_count_typed": 1
+  },
+  {
+   "typed": "bite",
+   "term": "byte",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "dog",
+    "eat",
+    "food",
+    "insect",
+    "mosquito",
+    "snake"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "cash",
+   "term": "cache",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "bank",
+    "cost",
+    "flow",
+    "money",
+    "pay",
+    "payment",
+    "payments",
+    "price",
+    "salary",
+    "withdraw"
+   ],
+   "kb_count_typed": 3
+  },
+  {
+   "typed": "data lack",
+   "term": "data lake",
+   "kind": "phrase",
+   "action": "suggest",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "data leak",
+   "term": "data lake",
+   "kind": "phrase",
+   "action": "suggest",
+   "guard_words": [
+    "attack",
+    "avoid",
+    "breach",
+    "breaches",
+    "exposed",
+    "exposure",
+    "hack",
+    "hacked",
+    "leakage",
+    "leaked",
+    "leaks",
+    "password",
+    "passwords",
+    "personal",
+    "prevent",
+    "prevention",
+    "privacy",
+    "private",
+    "secure",
+    "security",
+    "sensitive",
+    "stop"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "cafka",
+   "term": "kafka",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "kafta",
+   "term": "kafka",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "leak",
+   "term": "lake",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "attack",
+    "avoid",
+    "breach",
+    "breaches",
+    "exposed",
+    "exposure",
+    "hack",
+    "hacked",
+    "leakage",
+    "leaked",
+    "leaks",
+    "password",
+    "passwords",
+    "personal",
+    "prevent",
+    "prevention",
+    "privacy",
+    "private",
+    "secure",
+    "security",
+    "sensitive",
+    "stop"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "messing",
+   "term": "missing",
+   "kind": "real-word",
+   "action": "suggest",
+   "guard_words": [
+    "around",
+    "with"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "messing data",
+   "term": "missing data",
+   "kind": "phrase",
+   "action": "suggest",
+   "guard_words": [
+    "around",
+    "with"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "petition",
+   "term": "partition",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "campaign",
+    "court",
+    "government",
+    "online",
+    "sign",
+    "signature"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "quarry",
+   "term": "query",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "granite",
+    "limestone",
+    "mine",
+    "mining",
+    "rock",
+    "rocks",
+    "sand",
+    "stone"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "querry",
+   "term": "query",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "cue",
+   "term": "queue",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "actor",
+    "billiard",
+    "card",
+    "cards",
+    "pool",
+    "snooker",
+    "stage"
+   ],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "que",
+   "term": "queue",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [],
+   "kb_count_typed": 0
+  },
+  {
+   "typed": "scheme",
+   "term": "schema",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "color",
+    "colour",
+    "government",
+    "insurance",
+    "loan",
+    "naming",
+    "numbering",
+    "pension",
+    "pyramid"
+   ],
+   "kb_count_typed": 2
+  },
+  {
+   "typed": "sequel",
+   "term": "sql",
+   "kind": "hand-added",
+   "action": "suggest",
+   "guard_words": [
+    "book",
+    "film",
+    "game",
+    "movie",
+    "novel",
+    "series"
+   ],
+   "kb_count_typed": 2
+  }
+ ],
+ "protected_pairs": [
+  {
+   "a": "etl",
+   "b": "elt",
+   "source": "your list"
+  },
+  {
+   "a": "olap",
+   "b": "oltp",
+   "source": "your list"
+  },
+  {
+   "a": "batch",
+   "b": "stream",
+   "source": "your list"
+  },
+  {
+   "a": "fact",
+   "b": "dimension",
+   "source": "your list"
+  },
+  {
+   "a": "star",
+   "b": "snowflake",
+   "source": "your list"
+  },
+  {
+   "a": "data lake",
+   "b": "data lakehouse",
+   "source": "your list"
+  },
+  {
+   "a": "lake",
+   "b": "lakehouse",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "warehouse",
+   "b": "lakehouse",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "data mart",
+   "b": "data warehouse",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "schema on read",
+   "b": "schema on write",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "left join",
+   "b": "right join",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "inner join",
+   "b": "outer join",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "primary key",
+   "b": "foreign key",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "map",
+   "b": "reduce",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "producer",
+   "b": "consumer",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "partition",
+   "b": "partitioning",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "cluster",
+   "b": "clustering",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "row",
+   "b": "column",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "union",
+   "b": "join",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "normalization",
+   "b": "denormalization",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "mcar",
+   "b": "mnar",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "spark",
+   "b": "pyspark",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "streaming",
+   "b": "batch",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "1nf",
+   "b": "2nf",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "2nf",
+   "b": "3nf",
+   "source": "proposed (related topics)"
+  },
+  {
+   "a": "aimed",
+   "b": "media",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "banking",
+   "b": "ranking",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "blob",
+   "b": "blog",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "cloud",
+   "b": "gcloud",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "codd",
+   "b": "code",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "code",
+   "b": "core",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "code",
+   "b": "mode",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "code",
+   "b": "node",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "codes",
+   "b": "nodes",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "courses",
+   "b": "sources",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "data",
+   "b": "date",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "dbms",
+   "b": "rdbms",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "dtype",
+   "b": "type",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "file",
+   "b": "life",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "full",
+   "b": "null",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "init",
+   "b": "unit",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "item",
+   "b": "iter",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "john",
+   "b": "join",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "macro",
+   "b": "micro",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "mode",
+   "b": "model",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "mode",
+   "b": "node",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "modeling",
+   "b": "modelling",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "node",
+   "b": "note",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "nodes",
+   "b": "notes",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "star",
+   "b": "str",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "storing",
+   "b": "string",
+   "source": "found: both are KB words one letter apart"
+  },
+  {
+   "a": "yaml",
+   "b": "yml",
+   "source": "found: both are KB words one letter apart"
+  }
+ ]
+}

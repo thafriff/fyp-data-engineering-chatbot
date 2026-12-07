@@ -112,7 +112,7 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 [data-testid="stBottom"]:has([data-testid="stChatInputFileUploadButton"]:is(:hover, :focus-within)) .ui-attach-note,
 [data-testid="stBottom"]:has([data-testid="stFileChip"]) .ui-attach-note { display: block; }
 .st-key-ui_attach { gap: 0; }
-.st-key-ui_attached { gap: .45rem; margin-bottom: .55rem; }
+[class*="st-key-ui_attached"] { gap: .45rem; margin-bottom: .55rem; }
 [class*="st-key-ui_filechip_"] {
   gap: .1rem; padding: .15rem .2rem .15rem .6rem; border: 1px solid var(--ui-border-strong); border-radius: 999px;
   background: var(--ui-surface); box-shadow: var(--ui-shadow-soft); animation: ui-rise .3s var(--ui-ease) both;
@@ -175,11 +175,12 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 [data-testid="stExpander"] summary { padding-top: .55rem; padding-bottom: .55rem; }
 [data-testid="stExpander"] summary p { font-size: .88rem; color: var(--ui-muted); }
 [data-testid="stExpander"] summary:hover p { color: var(--ui-text); }
-[data-testid="stForm"] {
+[data-testid="stForm"], .st-key-plan_inputs {
   border: 1px solid var(--ui-border); border-radius: 18px; padding: 1.35rem 1.35rem 1.1rem;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ui-raised) 75%, transparent), color-mix(in srgb, var(--ui-surface) 75%, transparent));
   box-shadow: var(--ui-shadow);
 }
+.st-key-plan_inputs { border-color: var(--ui-border) !important; }   /* the Study plan inputs: same card as a form */
 [data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
 
 /* ------------------------------------------------------------------ chat messages */
@@ -495,3 +496,20 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
     transition-duration: .001ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ topic buttons + back link (author, 2026-12-07) */
+/* The 8 knowledge-base topics as buttons on the Study plan and Quiz pages, then a smaller box for a narrower topic */
+[class*="st-key-ui_topics_"] [data-testid="stTextInput"] label p { font-size: .8rem; color: var(--ui-muted); }
+[class*="st-key-ui_topics_"] [data-testid="stTextInput"] input { font-size: .9rem; padding-top: .35rem; padding-bottom: .35rem; }
+[class*="st-key-ui_topics_"] [data-testid="stButtonGroup"] button { min-height: 2.25rem; }
+.st-key-quiz_inputs { border-color: var(--ui-border) !important; border-radius: 18px; padding: 1.35rem 1.35rem 1.1rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-raised) 75%, transparent), color-mix(in srgb, var(--ui-surface) 75%, transparent));
+  box-shadow: var(--ui-shadow); }
+/* Chat: "Back to your study plan" (an empty container when there is no plan to go back to) */
+.st-key-ui_plan_back:empty { display: none; }
+/* pinned to the top-right corner, so it stays in view while the student scrolls through a long answer */
+.st-key-ui_plan_back { position: fixed; top: .85rem; right: 1.25rem; z-index: 999991; width: fit-content !important; }
+.st-key-ui_plan_back button { background: color-mix(in srgb, var(--ui-raised) 92%, transparent) !important;
+  border: 1px solid var(--ui-gold) !important; border-radius: 999px !important; padding: .3rem .95rem !important;
+  box-shadow: var(--ui-shadow); backdrop-filter: blur(6px); }
+.st-key-ui_plan_back button p, .st-key-ui_plan_back button span { color: var(--ui-gold) !important; font-weight: 600; }

@@ -1,0 +1,52 @@
+{
+ "meta": {
+  "purpose": "Typos and close terms in QUIZ and STUDY PLAN topics (author, 2026-12-06: 'quiz me on kfka' did not detect Kafka). All three entry points (chat, Quiz page, Study plan page) must use the same typo + close-term handling as a chat question, with an 'Assuming you mean ...' note or a 'Did you mean ...?' button. Written and hashed BEFORE the code; never edited afterwards; failures are reported, not tuned away.",
+  "entry points": {
+   "chat_quiz": "RagPipeline.answer(message): 'quiz me on <typed>'",
+   "quiz_page": "RagPipeline.quiz_for_topic(<typed>)",
+   "chat_plan": "RagPipeline.answer(message): 'i have 2 hours to study <typed>'",
+   "plan_page": "RagPipeline.plan_for(PlanRequest(topic=<typed>, minutes=120, mode='hours'))"
+  },
+  "checks": {
+   "topic": "the topic the quiz or plan is made on (sent to the model, shown on the card), exact",
+   "assumed": "text that must appear in the 'Assuming you mean ...' note; null = no note",
+   "fallback": "true = no quiz / plan (course fallback or plan declined)",
+   "suggestion": "the 'Did you mean' text, exact (a full chat message in chat, a topic on a page); null = none"
+  },
+  "no model call": "all checks are deterministic (routing, retrieval, topic); the quiz and plan writers are never called",
+  "quiz_count_check": {
+   "problem": "the author's Kafka quiz showed 2 questions; the design is 2 multiple choice + 1 short answer",
+   "pass rule": "every quiz has 3 questions, or fewer WITH a visible note saying only N could be made; never fewer without a note",
+   "live topics (deepseek-flash, one quiz each)": ["kafka topics", "star schema", "data lake", "sql joins", "etl vs elt", "primary keys",
+                                                  "data cleaning", "spark", "normalization", "data quality"]
+  }
+ },
+ "typo_topics": [
+  {"typed": "kfka", "topic": "kafka", "assumed": "kafka"},
+  {"typed": "kafak", "topic": "kafka", "assumed": "kafka"},
+  {"typed": "sprak", "topic": "spark", "assumed": "spark"},
+  {"typed": "normalisaton", "topic": "normalisation", "assumed": "normalisation"},
+  {"typed": "warehose", "topic": "warehouse", "assumed": "warehouse", "note": "'quiz me on warehouse' alone scored 0.658 before any change: the quiz may still fall back"},
+  {"typed": "star scheme", "topic": "star schema", "assumed": "star schema"},
+  {"typed": "pipe line", "topic": "pipeline", "assumed": "pipeline"}
+ ],
+ "typo_rule": "each typo_topics row is checked at all four entry points: topic and assumed as listed; fallback false, except that warehose's fallback is reported, not asserted",
+ "cases": [
+  {"id": "P01", "entry": "chat_quiz", "typed": "elt", "expect": {"topic": "elt", "assumed": null, "fallback": false}},
+  {"id": "P02", "entry": "chat_quiz", "typed": "oltp", "expect": {"topic": "oltp", "assumed": null, "fallback": false}},
+  {"id": "P03", "entry": "quiz_page", "typed": "olap", "expect": {"topic": "olap", "assumed": null, "fallback": false}},
+  {"id": "P04", "entry": "chat_plan", "typed": "etl", "expect": {"topic": "etl", "assumed": null, "fallback": false}},
+  {"id": "P05", "entry": "plan_page", "typed": "data lakehouse", "expect": {"topic": "data lakehouse", "assumed": null}},
+  {"id": "N01", "entry": "chat_quiz", "typed": "kafka", "expect": {"topic": "kafka", "assumed": null, "fallback": false}},
+  {"id": "N02", "entry": "quiz_page", "typed": "star schema", "expect": {"topic": "star schema", "assumed": null, "fallback": false}},
+  {"id": "N03", "entry": "plan_page", "typed": "data cleaning", "expect": {"topic": "data cleaning", "assumed": null, "fallback": false}},
+  {"id": "N04", "entry": "quiz_page", "typed": "normalisation", "expect": {"topic": "normalisation", "assumed": null, "fallback": false}},
+  {"id": "S01", "entry": "chat_quiz", "typed": "data leak", "expect": {"fallback": true, "suggestion": "quiz me on data lake"}},
+  {"id": "S02", "entry": "quiz_page", "typed": "data leak", "expect": {"fallback": true, "suggestion": "data lake"}},
+  {"id": "S03", "entry": "chat_plan", "typed": "data leak", "expect": {"fallback": true, "suggestion": "i have 2 hours to study data lake"}},
+  {"id": "S04", "entry": "quiz_page", "typed": "quarry", "expect": {"fallback": true, "suggestion": "query"}},
+  {"id": "G01", "entry": "quiz_page", "typed": "preventing a data leak", "expect": {"fallback": true, "suggestion": null}},
+  {"id": "O01", "entry": "chat_quiz", "typed": "fotosintesis", "expect": {"fallback": true, "suggestion": null, "assumed": null}},
+  {"id": "O02", "entry": "quiz_page", "typed": "nasi lemak", "expect": {"fallback": true, "suggestion": null, "assumed": null}}
+ ]
+}

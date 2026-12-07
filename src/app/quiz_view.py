@@ -9,6 +9,7 @@ student has answered, because they would give the answers away. The card's state
 rerun keeps the answers. The look is in src/app/theme.css (the st-key-ui_quiz*, ui_qitem* and ui_score* containers).
 """
 
+import re
 from html import escape
 
 import streamlit as st
@@ -110,13 +111,42 @@ def _reveal(quiz: dict, sources: list[dict], key: str) -> None:
     show_retrieved(sources, False)
 
 
+def show_checks(rounds: list[dict]) -> None:
+    """The quiz's check log in a closed expander: every attempt, every question written, whether it passed and why not
+    (2026-12-06: a short quiz must be explainable from the app itself)."""
+    if not rounds:
+        return
+    with st.expander(settings.QUIZ_CHECKS_LABEL, icon=":material/fact_check:"):
+        for record in rounds:
+            st.markdown(settings.QUIZ_CHECKS_ROUND.format(attempt=record["attempt"], mcq=record["requested"].get("mcq", 0),
+                                                          short=record["requested"].get("short", 0)))
+            lines = [f"- {'Kept' if item.get('used') else 'Passed, not needed' if item.get('passed') else 'Not used'}"
+                     f" ({item.get('type') or '?'}): {item.get('question') or '(no question)'}"
+                     + ("" if item.get("passed") else f" — {item.get('reason')}") for item in record.get("items", [])]
+            st.markdown("\n".join(lines) if lines else "- (no questions could be read from the reply)")
+
+
+def _md(text: str) -> str:
+    """A file name or typed topic shown inside Markdown, with the characters that would format it escaped."""
+    return re.sub(r"([\\`*_\[\]<>#|~])", r"\\\1", text)
+
+
 def render(quiz: dict, sources: list[dict], key: str) -> None:
-    """The whole card for one quiz; key keeps its state apart from every other quiz on the page."""
+    """The whole card for one quiz; key keeps its state apart from every other quiz on the page. A quiz with fewer questions than
+    its size (3, 5 or 10; settings.QUIZ_SIZES) says so in a visible box, and the check log explains why."""
     with st.container(key=f"ui_quiz_{key}"):
-        st.markdown(settings.QUIZ_INTRO.format(topic=quiz["topic"], n=len(quiz["items"])))
-        if len(quiz["items"]) < settings.QUIZ_MCQ_COUNT + settings.QUIZ_SHORT_COUNT:
-            st.caption(settings.QUIZ_FEWER_NOTE.format(n=len(quiz["items"])))
+        n = len(quiz["items"])
+        if quiz.get("source_file"):            # a quiz from the student's file (file_quiz.py): its own title and note
+            on = settings.QUIZ_FILE_INTRO_ON.format(topic=quiz["file_topic"]) if quiz.get("file_topic") else ""
+            st.markdown(settings.QUIZ_FILE_INTRO.format(name=_md(quiz["source_file"]), n=n, on=_md(on)))
+            fewer = settings.QUIZ_FILE_FEWER_NOTE
+        else:
+            st.markdown(settings.QUIZ_INTRO.format(topic=quiz["topic"], n=n))
+            fewer = settings.QUIZ_FEWER_NOTE
+        if n < quiz.get("size", settings.QUIZ_DEFAULT_SIZE):
+            st.info(fewer.format(n=n), icon=":material/info:")
         if _state(key)["submitted"]:
             _reveal(quiz, sources, key)
         else:
             _ask(quiz, key)
+        show_checks(quiz.get("rounds", []))

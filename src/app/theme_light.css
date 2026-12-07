@@ -52,11 +52,26 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
 /* The help icon (?) next to a widget label: the dark theme draws its outline in ivory, invisible on the light paper */
 [data-testid="stTooltipIcon"] svg { stroke: var(--ui-subtle) !important; }
 
-/* Segmented controls (the Topics & sources view switch): the dark theme paints the unselected buttons black */
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"] {
+/* Segmented controls (the Topics & sources view switch) and pills (the topic buttons on the Study plan and Quiz pages): the dark
+   theme paints the unselected buttons black */
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"], [data-testid="stButtonGroup"] button[data-variant="pills"] {
   background: var(--ui-surface) !important; color: var(--ui-text) !important; border-color: var(--ui-border-strong) !important;
 }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] {
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"],
+[data-testid="stButtonGroup"] button[data-variant="pills"][aria-checked="true"] {
   background: var(--ui-gold-soft) !important; color: var(--ui-gold) !important; border-color: var(--ui-gold) !important;
 }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"] p { color: inherit !important; }
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] p,
+[data-testid="stButtonGroup"] button[data-variant="pills"] p { color: inherit !important; }
+
+/* Radio buttons ("Quiz from" on the Quiz page, the quiz card's options): the dark theme paints an unselected circle black, which
+   reads as selected on the light paper. The circle is the first box inside the option's label. */
+[data-testid="stRadioOption"]:not([data-selected="true"]) > div > div:first-child {
+  background: var(--ui-surface) !important; border: 1px solid var(--ui-subtle) !important;
+}
+
+/* The upload drop zone on the Quiz page: the dark theme paints it black */
+[data-testid="stFileUploaderDropzone"] {
+  background: var(--ui-surface) !important; border: 1px solid var(--ui-border-strong) !important; color: var(--ui-text) !important;
+}
+[data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderDropzoneInstructions"] span { color: var(--ui-muted) !important; }

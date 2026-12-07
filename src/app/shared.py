@@ -60,12 +60,14 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
     """Under a model answer: the chunks it cited, numbered as in the answer, each opening to its full excerpt, then a short
     note for any citation problem."""
     by_id = {s["chunk_id"]: s for s in sources}
-    if check["cited_ids"]:
+    # A drawn diagram's excerpt that the text itself does not cite is numbered after the cited ones (src/core/diagrams.py).
+    listed = check["cited_ids"] + check.get("diagram_ids", [])
+    if listed:
         st.markdown("**Sources**")
         # A long list (a study plan can cite 50+ chunks) scrolls inside a fixed-height box instead of stretching the page.
-        long_list = len(check["cited_ids"]) > settings.UI_SOURCES_SCROLL_AFTER
+        long_list = len(listed) > settings.UI_SOURCES_SCROLL_AFTER
         box = st.container(height=settings.UI_SOURCES_SCROLL_HEIGHT) if long_list else st.container()
-        for number, chunk_id in enumerate(check["cited_ids"], 1):
+        for number, chunk_id in enumerate(listed, 1):
             s = by_id[chunk_id]
             with box.expander(f"[{number}] {source_label(s)}"):
                 st.caption(f"Chunk {chunk_id}")
@@ -73,7 +75,7 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
                     st.code(s["text"], language=None, wrap_lines=True)
                 else:                         # plain text, so a markdown heading in a chunk cannot turn into page layout
                     st.text(s["text"])
-    else:
+    if not check["cited_ids"]:
         st.caption(f":orange[{settings.DEV_CITATION_MSG_NONE}]")
     if check["outside_set"]:
         st.caption(":orange[" + settings.DEV_CITATION_MSG_OUTSIDE.format(

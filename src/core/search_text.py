@@ -39,8 +39,32 @@ _LEADING = re.compile(
 
 
 def remove_leading(question: str) -> str:
-    """The question with its leading greetings and politeness removed, or as typed if that step is switched off."""
-    return strip_leading_filler(question) if settings.SEARCH_STRIP_LEADING_ENABLED else question
+    """The question with its leading greetings and politeness removed, or as typed if that step is switched off; then a
+    leading Malay question opener in its English form ("apa itu etl" -> "what is etl")."""
+    text = strip_leading_filler(question) if settings.SEARCH_STRIP_LEADING_ENABLED else question
+    return malay_opener_to_english(text)
+
+
+# Malay question openers (2026-12-05): "apa itu etl" scored below 0.70 as a first message ("what is etl" is answered), because the
+# Malay words dilute the English embedding. Only the START of the search text is rewritten; what the student typed is still what
+# is shown, stored and sent to the model. Longest opener first; whole words only.
+_MALAY_OPENERS = [(re.compile(rf"^\s*{_alternatives([malay])}(?=[\s,.!?:;]|$)[\s,.!?:;]*", re.IGNORECASE), english)
+                  for malay, english in sorted(settings.SEARCH_MALAY_OPENERS, key=lambda pair: len(pair[0]), reverse=True)]
+
+
+def malay_opener_to_english(text: str) -> str:
+    """The text with a leading Malay question opener replaced by its English form, or unchanged (also when switched off)."""
+    if not settings.SEARCH_MALAY_OPENERS_ENABLED:
+        return text
+    for pattern, english in _MALAY_OPENERS:
+        rewritten, count = pattern.subn(english + " ", text, count=1)
+        if count:
+            text = rewritten.strip()
+            break
+    return _MALAY_WORD.sub(lambda m: settings.SEARCH_MALAY_WORDS[m.group(0).lower()], text)
+
+
+_MALAY_WORD = re.compile(rf"\b(?:{'|'.join(map(re.escape, settings.SEARCH_MALAY_WORDS))})\b", re.IGNORECASE)
 
 
 _BRITISH = [(re.compile(pattern), replacement) for pattern, replacement in settings.SPELLING_BRITISH_VARIANTS]

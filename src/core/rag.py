@@ -9,18 +9,20 @@ This is the only entry point the user interface calls, so the UI never contains 
 """
 
 import copy
+import dataclasses
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from config import settings
 from src.core import answer_format, intent, llm, quiz, study_plan
 from src.core import conversation as conversation_rules
-from src.core import course_terms
+from src.core import close_terms, course_terms, suggest
 from src.core.conversation import Conversation
 from src.core.intent import Intent
 from src.core.retriever import RetrievedChunk, Retriever
-from src.core.search_text import remove_leading, spelling_corrections
-from src.core.spelling import SpellCorrector
+from src.core.search_text import is_british_variant, is_common_word, remove_leading, spelling_corrections
+from src.core.spelling import WORD, SpellCorrector
 from src.core.uploads import SessionRetriever, UploadIndex
 
 
@@ -49,6 +51,9 @@ class RagResult:
     quiz_topic: str | None = None
     # Study plan (feature A): call plan_call(on_status) to write the goals and questions (study_plan.write_session_text).
     plan_call: Callable[..., dict] | None = None
+    suggestion: str | None = None     # after a fallback: the question with real-word slips fixed (close-term table), if that is answered (suggest.py)
+    assumed: str | None = None        # quiz / study plan: the 'Assuming you mean ...' note when the topic's typo was fixed (topic_fix)
+    size_note: str | None = None      # quiz: one line when the size made differs from the one asked (rounded, or the local model's cap)
 
 
 class RagPipeline:
@@ -93,11 +98,46 @@ class RagPipeline:
 
     def search_text(self, question: str) -> str:
         """THE function that builds the text embedded for a search, used by retrieval, the emotional override and
-        evaluation/notebook04/freeze_contexts.py: leading greetings and politeness removed, then spelling corrected.
-        Greetings go first, because the corrector would otherwise change "salam" into "salad". The question itself,
-        which the model receives, is not changed."""
-        text = remove_leading(question)
+        evaluation/notebook04/freeze_contexts.py: leading greetings and politeness removed, then close terms fixed, then spelling
+        corrected. Greetings go first, because the corrector would otherwise change "salam" into "salad"; close terms go before
+        the corrector, because it would otherwise turn "skema" into "seems". The question itself, which the model receives, is
+        not changed."""
+        return self.search_parts(question)[0]
+
+    def _spell(self, text: str) -> str:
         return self.speller.correct(text) if self.speller else text
+
+    def search_parts(self, question: str) -> tuple[str, str, list[tuple[str, str]]]:
+        """(search text, text before spelling correction, close-term pairs fixed). The close-term step (close_terms.apply_auto,
+        the reviewed table's auto rows: "pipe line" -> "pipeline", "star scheme" -> "star schema") is kept only when the fixed
+        text's top-1 score is higher than the unfixed one's; then the pairs feed the model's "Assuming you mean ..." hint. With no
+        auto row in the message nothing is searched here and the result is exactly the earlier greeting + spelling text."""
+        text = remove_leading(question)
+        fixed, pairs = close_terms.apply_auto(text) if settings.CLOSE_TERMS_ENABLED else (text, [])
+        if pairs:
+            cache = self.__dict__.setdefault("_close_cache", {})
+            key = (id(self.retriever), text)
+            if key not in cache:
+                def top(t: str) -> float:
+                    hits = self.retriever.retrieve(self._spell(t), top_k=1)
+                    return hits[0].score if hits else 0.0
+                cache[key] = top(fixed) > top(text)
+            if not cache[key]:
+                fixed, pairs = text, []
+        return self._spell(fixed), fixed, pairs
+
+    def topic_fix(self, typed: str) -> tuple[str, str | None]:
+        """(the topic to make a quiz or plan on, the 'Assuming you mean ...' note or None) for a topic as typed (author, 2026-12-06:
+        "quiz me on kfka"). The same handling as a chat question (search_parts: greetings, close terms, spelling). When a REAL typo
+        was fixed (a close-term fix, or a spelling change that is not a British spelling or a common word: the chat hint's rules)
+        the corrected text is the topic and the note names it; otherwise the topic stays exactly as typed."""
+        search, before, close_pairs = self.search_parts(typed)
+        typed_words, fixed_words = WORD.findall(before), WORD.findall(search)
+        spelled = len(typed_words) == len(fixed_words) and any(
+            t != f and not is_british_variant(t, f) and not is_common_word(f) for t, f in zip(typed_words, fixed_words))
+        if not (close_pairs or spelled):
+            return typed, None
+        return search, settings.TOPIC_ASSUMED_NOTE.format(topic=search)
 
     def answer(self, question: str, model: str | None = None, conversation: Conversation | None = None) -> RagResult:
         """Small talk, unclear and emotional input get a fixed reply without retrieval. Real questions (on- or
@@ -129,9 +169,13 @@ class RagPipeline:
                                   use_classifier=not conversation_rules.is_short_follow_up(asked, conversation), **upload_flag)
         routed = routed or intent.route(asked, top_score=self._top_score, clean=self.search_text, **upload_flag)
         if routed.kind == "quiz":
-            return self._quiz(routed.quiz_topic, model, conversation if multi else None, routed)
+            # The router found the topic in the cleaned text; the topic AS TYPED goes through topic_fix, so a fixed typo is noted.
+            typed = quiz.detect(remove_leading(asked))
+            asked_n = quiz.requested_size(remove_leading(asked))
+            return self._quiz(typed if typed else routed.quiz_topic, model, conversation if multi else None, routed, asked=asked,
+                              size=quiz.size_for(asked_n), asked_n=asked_n)
         if routed.kind == "study_plan":
-            return self.plan_for(routed.plan_request, model, routed)
+            return self.plan_for(routed.plan_request, model, routed, asked=asked)
         if routed.kind != "question":
             return RagResult(chunks=[], answer_stream=iter([routed.reply]), used_fallback=False,
                              intent=routed.kind, routing=routed)
@@ -154,6 +198,13 @@ class RagPipeline:
             search_mode = "combined"
             search_query = topic_text = f"{conversation.last().topic_text} {own_search}"
             chunks = self.retriever.retrieve(search_query)
+        # Pure refer-back rescue (2026-12-05): "simpler please" adds no topic, but its words dilute the combined search ("what is
+        # olap simpler please" 0.679 vs "what is olap" 0.708) -> below the threshold -> fallback after an answered question. When
+        # the follow-up has no topic word of its own, search the earlier topic alone, which is what the follow-up is about.
+        if (multi and asked == question and search_mode == "combined" and settings.FOLLOWUP_REFERBACK_RESCUE_ENABLED
+                and conversation_rules.refers_back(own_search) and (not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD)):
+            search_query = conversation.last().topic_text
+            chunks = self.retriever.retrieve(search_query)
         if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD:
             # Friendly nudge (2026-12-02): a short casual message ("bestnya") gets a friendly line instead of the fallback; real
             # questions and off-topic requests still get the fallback (intent.nudge_reply). No model call either way.
@@ -161,11 +212,16 @@ class RagPipeline:
             if nudge:
                 nudged = Intent("nudge", nudge, path="nudge")
                 return RagResult(chunks=[], answer_stream=iter([nudge]), used_fallback=False, intent="nudge", routing=nudged)
+            suggestion = suggest.did_you_mean(asked, own_search, self._top_score) if asked == question else None
             return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True,
                              routing=routed, search_query=search_query, search_mode=search_mode,
-                             resolved_question=resolved, asked=asked, topic_text=topic_text)
+                             resolved_question=resolved, asked=asked, topic_text=topic_text, suggestion=suggestion)
         model = model or settings.DEV_LLM_MODEL
-        corrections = spelling_corrections(asked, own_search, [c.text for c in chunks])
+        excerpts = [c.text for c in chunks]
+        _, before_spelling, close_pairs = self.search_parts(asked)
+        # Close-term fixes (close_terms.py) join the spelling hint; with none, the call is exactly the earlier one (frozen prompts).
+        corrections = (spelling_corrections(before_spelling, own_search, excerpts) + close_terms.hint_pairs(close_pairs, excerpts)
+                       if close_pairs else spelling_corrections(asked, own_search, excerpts))
         # Coach mode for a task request (or a coach follow-up): the normal messages are built as usual, then the coach
         # instruction is appended.
         coach = routed.path in ("task_request", "task_request_followup")
@@ -203,19 +259,14 @@ class RagPipeline:
                                        answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload, simplify=simplify))
         return result
 
-    def quiz_search(self, question: str) -> list[RetrievedChunk]:
-        """The search a quiz question gets in its grounding check: exactly a student message's search (same text cleaning, top_k).
-        With uploads it searches them too, as a student message would."""
-        return self.retriever.retrieve(self.search_text(question), top_k=settings.TOP_K)
-
     def course_search(self, question: str) -> list[RetrievedChunk]:
-        """quiz_search on the course knowledge base alone: the grounding check of study plan questions and checkpoint quizzes,
-        which are built from the course only (an upload is not part of a plan)."""
+        """The course-only grounding search: a question searched as a student message would be (same cleaning, top TOP_K), on the
+        course knowledge base alone. Used by course quizzes, study plan questions and checkpoint quizzes, which never use uploads."""
         return self.course.retrieve(self.search_text(question), top_k=settings.TOP_K)
 
-    def quiz_for_topic(self, topic: str, model: str | None = None) -> RagResult:
-        """A quiz on a named topic, without the chat router (the Quiz page and the study plan's checkpoints)."""
-        return self._quiz(topic, model, None, Intent("quiz", path="quiz", quiz_topic=topic))
+    def quiz_for_topic(self, topic: str, model: str | None = None, size: int = settings.QUIZ_DEFAULT_SIZE) -> RagResult:
+        """A quiz on a named topic, without the chat router (the Quiz page; size from its selector)."""
+        return self._quiz(topic, model, None, Intent("quiz", path="quiz", quiz_topic=topic), size=size)
 
     def quiz_for_chunks(self, topic: str, chunk_ids: list[str], model: str | None = None) -> RagResult:
         """A quiz on given chunks (a study plan's checkpoint: the sessions just covered), without a new search."""
@@ -237,7 +288,7 @@ class RagPipeline:
         a plan is built from the course materials, also when the student has uploaded files."""
         return self.course.retrieve(self.search_text(query), top_k=settings.PLAN_RETRIEVE_TOP_K)
 
-    def plan_for(self, request, model: str | None = None, routed: Intent | None = None) -> RagResult:
+    def plan_for(self, request, model: str | None = None, routed: Intent | None = None, asked: str | None = None) -> RagResult:
         """Feature A: a fixed reply for a missing topic or time, a budget outside the limits or the whole field; otherwise search,
         apply the in-scope rule (declined below it), build the structure by code, and return a plan_call that writes the goals and
         suggested questions. Plans are not added to the conversation history."""
@@ -246,36 +297,75 @@ class RagPipeline:
         if fixed:
             return RagResult(chunks=[], answer_stream=iter([fixed[1]]), used_fallback=False, intent=f"plan_{fixed[0]}",
                              routing=routed)
+        # The topic gets the same typo + close-term handling as a chat question (topic_fix; 2026-12-06): "kfka" -> "kafka", noted.
+        typed = request.topic
+        fixed, assumed = self.topic_fix(typed)
+        request = dataclasses.replace(request, topic=fixed)
         chunks = study_plan.gather(request.topic, self.plan_search)
         if not study_plan.in_scope(chunks):
             message = settings.PLAN_DECLINE.format(topic=request.topic, topics=", ".join(settings.TOPIC_DESCRIPTIONS))
-            return RagResult(chunks=[], answer_stream=iter([message]), used_fallback=True, intent="plan_declined", routing=routed)
+            suggestion = self._topic_suggestion(typed, asked) if assumed is None else None
+            return RagResult(chunks=[], answer_stream=iter([message]), used_fallback=True, intent="plan_declined", routing=routed,
+                             suggestion=suggestion)
         plan = study_plan.build(request, chunks, lambda cid: self.course.chunks[cid]["difficulty"])
         used = {i for s in plan["sessions"] for item in s["items"] for i in item["chunk_ids"]}
         shown = [c for c in chunks if c.chunk_id in used]
         model = model or settings.DEV_LLM_MODEL
         return RagResult(chunks=shown, answer_stream=iter(()), used_fallback=False, model=model, intent="study_plan",
-                         routing=routed, search_query=request.topic,
+                         routing=routed, search_query=request.topic, assumed=assumed,
                          plan_call=lambda on_status=None: study_plan.write_session_text(
                              plan, model, self.course_search, lambda cid: self.course.chunks[cid]["text"], on_status))
 
-    def _quiz(self, topic: str, model: str | None, conversation: Conversation | None, routed: Intent) -> RagResult:
-        """Feature B: resolve the topic (the earlier one for "quiz me on that"), retrieve as for a question, apply the same threshold,
-        and return a quiz_call that writes and checks the quiz. No topic and no earlier one -> ask for a topic."""
+    def _topic_suggestion(self, topic: str, asked: str | None) -> str | None:
+        """ "Did you mean ...?" for a quiz or plan topic that fell back: the topic with close-term rows fixed (suggest.did_you_mean,
+        the same rule as a chat question). On a page (asked None) the fixed topic; in the chat the student's message with the topic
+        replaced ("quiz me on data leak" -> "quiz me on data lake")."""
+        fixed = suggest.did_you_mean(topic, self.search_text(topic), self._top_score) if topic else None
+        if not fixed or asked is None:
+            return fixed
+        swapped = re.sub(re.escape(topic), lambda match: fixed, asked, count=1, flags=re.IGNORECASE)
+        return swapped if swapped != asked else None
+
+    def _quiz(self, topic: str, model: str | None, conversation: Conversation | None, routed: Intent,
+              asked: str | None = None, size: int = settings.QUIZ_DEFAULT_SIZE, asked_n: int | None = None) -> RagResult:
+        """Feature B: resolve the topic (the earlier one for "quiz me on that"), fix a typo in a named topic (topic_fix: the same
+        handling as a chat question), retrieve as for a question, apply the same threshold, and return a quiz_call that writes and
+        checks the quiz. No topic and no earlier one -> ask for a topic. Below the threshold: the fallback, with the same "Did you
+        mean ...?" suggestion as a chat question (a full chat message when asked is given, else the topic, for the Quiz page)."""
         resolved = quiz.resolve_topic(topic or "", conversation)
         if resolved is None:
             ask = Intent("quiz_ask", settings.QUIZ_ASK_TOPIC, path="quiz")
             return RagResult(chunks=[], answer_stream=iter([ask.reply]), used_fallback=False, intent=ask.kind, routing=ask)
+        assumed = None
+        if resolved == topic:                       # a named topic (not the earlier one of the conversation)
+            resolved, assumed = self.topic_fix(topic)
+        model = model or settings.DEV_LLM_MODEL
+        size, size_note = quiz.fit_size(size, model, asked_n)
         search = self.search_text(resolved)
-        chunks = self.retriever.retrieve(search)
+        chunks = self._quiz_chunks(search, size)
         common = {"routing": routed, "search_query": search, "quiz_topic": resolved, "intent": "quiz", "asked": resolved,
                   "topic_text": search}
         if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD:
-            return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True, **common)
-        model = model or settings.DEV_LLM_MODEL
-        return RagResult(chunks=chunks, answer_stream=iter(()), used_fallback=False, model=model,
-                         quiz_call=lambda on_status=None: quiz.make_quiz(resolved, chunks, model, self.quiz_search, on_status),
+            suggestion = self._topic_suggestion(topic, asked) if assumed is None and resolved == topic else None
+            return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True,
+                             suggestion=suggestion, **common)
+        return RagResult(chunks=chunks, answer_stream=iter(()), used_fallback=False, model=model, assumed=assumed,
+                         size_note=size_note,
+                         quiz_call=lambda on_status=None: quiz.make_quiz(resolved, chunks, model, self.course_search, on_status,
+                                                                         size=size),
                          **common)
+
+    def _quiz_chunks(self, search: str, size: int) -> list:
+        """The excerpts a quiz is written from. Size 3: exactly a question's search (top TOP_K), as before. Bigger sizes search
+        more (QUIZ_SIZES top_k) and keep the extra excerpts past TOP_K only at or above QUIZ_EXTRA_MIN_SCORE.
+        COURSE ONLY (author, 2026-12-08): a course quiz, in the chat or on the Quiz page, never mixes in the session's uploads (the
+        excerpts and the grounding search use self.course); a quiz from a file is made on the Quiz page only (file_quiz.py). With no
+        upload self.course is self.retriever, so nothing changes."""
+        top_k = settings.QUIZ_SIZES[size]["top_k"]
+        if top_k is None:
+            return self.course.retrieve(search)
+        found = self.course.retrieve(search, top_k=top_k)
+        return found[:settings.TOP_K] + [c for c in found[settings.TOP_K:] if c.score >= settings.QUIZ_EXTRA_MIN_SCORE]
 
     @staticmethod
     def _guard_history_answer(result: RagResult, asked: str, chunks: list, model: str, corrections, history: list,

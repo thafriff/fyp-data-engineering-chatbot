@@ -17,3 +17,9 @@ evaluation/upload_cases.json -text
 evaluation/fixtures/upload_sample_iceberg_notes.md -text
 evaluation/smalltalk_cases.json -text
 evaluation/nudge_cases.json -text
+evaluation/close_terms_cases.json -text
+config/close_terms.json -text
+evaluation/topic_typo_cases.json -text
+evaluation/quiz_size_cases.json -text
+evaluation/plan_fix_cases.json -text
+evaluation/file_quiz_cases.json -text

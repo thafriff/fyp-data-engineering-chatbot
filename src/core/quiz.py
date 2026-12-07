@@ -11,8 +11,9 @@ chunks only, with answers, explanations and citations shown after the student an
   QUIZ_SUPPORT_MIN_SHARE of the correct answer's content words appear in its cited chunks; the question, searched like a student
   message, retrieves one of its cited chunks in the top 5 at or above the threshold; a multiple-choice item has four distinct
   options and one valid correct letter;
-- items that fail are written once more (one retry for the missing ones); with fewer than QUIZ_MIN_ITEMS left there is no quiz
-  (QuizError), never invented filler.
+- items that fail are written again, for the missing ones only, up to QUIZ_MAX_ATTEMPTS attempts in all; each retry avoids every
+  earlier question, kept or failed (2026-12-06: the Kafka quiz's retry repeated the failing question); with fewer than QUIZ_MIN_ITEMS
+  left there is no quiz (QuizError), never invented filler, and a shorter quiz says so on its card (settings.QUIZ_FEWER_NOTE).
 Multiple choice is marked by code; the short answer is self-marked by the student against the model answer (no model grading).
 """
 
@@ -36,28 +37,75 @@ _WORD = re.compile(r"[a-z0-9]+")
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 _META = [re.compile(p, re.IGNORECASE) for p in settings.QUIZ_META_REFERENCE_PATTERNS]
 _NEGATIVE = [re.compile(p) for p in settings.QUIZ_NEGATIVE_PATTERNS]
+_SIZE = re.compile(settings.QUIZ_SIZE_PATTERN, re.IGNORECASE)
+_LEADING_PREPOSITION = re.compile(r"^(?:on|about|for|in)\s+")
 
 
 class QuizError(Exception):
-    """No reliable quiz could be made. str(error) is the message for the student; rounds holds what was tried (for evaluation)."""
-    def __init__(self, message: str, rounds: list | None = None):
+    """No reliable quiz could be made. str(error) is the message for the student; rounds holds what was tried and usage what the
+    attempts cost (for evaluation)."""
+    def __init__(self, message: str, rounds: list | None = None, usage: dict | None = None):
         super().__init__(message)
         self.rounds = rounds or []
+        self.usage = usage
 
 
 # ---------------------------------------------------------------------------
 # Detection and topic
 # ---------------------------------------------------------------------------
 
-def detect(text: str) -> str | None:
-    """The quiz topic when the whole (cleaned) message is a quiz request ("" when it names no topic), otherwise None."""
-    t = _END_PUNCTUATION.sub("", text.lower().strip())
-    t = _END_PUNCTUATION.sub("", _TRAILING.sub("", t))
+def _match(t: str) -> str | None:
     for pattern in _PATTERNS:
         match = pattern.match(t)
         if match:
             return (match.groupdict().get("topic") or "").strip()
     return None
+
+
+def detect(text: str) -> str | None:
+    """The quiz topic when the whole (cleaned) message is a quiz request ("" when it names no topic), otherwise None.
+    A size phrase ("with 10 questions", "10 soalan"; requested_size) is not part of the topic. A message without one is read
+    exactly as before the size choice (2026-12-06)."""
+    t = _END_PUNCTUATION.sub("", text.lower().strip())
+    t = _END_PUNCTUATION.sub("", _TRAILING.sub("", t))
+    if not _SIZE.search(t):
+        return _match(t)
+    # The request as typed, then without the size phrase, then with it as a plain "questions" ("give me ten questions about X").
+    for candidate in (t, _SIZE.sub(" ", t), _SIZE.sub(" questions", t)):
+        topic = _match(" ".join(candidate.split()))
+        if topic is not None:
+            topic = " ".join(_SIZE.sub(" ", topic).split())
+            return _LEADING_PREPOSITION.sub("", _END_PUNCTUATION.sub("", topic)).strip()
+    return None
+
+
+def requested_size(text: str) -> int | None:
+    """The number of questions asked for in the message ("with 10 questions", "ten questions", "10 soalan"), or None."""
+    match = _SIZE.search(text.lower())
+    if not match:
+        return None
+    n = match.group("n").lower()
+    return int(n) if n.isdigit() else settings.QUIZ_SIZE_WORDS[n]
+
+
+def size_for(requested: int | None) -> int:
+    """The quiz size for a requested number: the nearest of QUIZ_SIZES (a tie goes up), QUIZ_DEFAULT_SIZE when none was asked."""
+    if requested is None:
+        return settings.QUIZ_DEFAULT_SIZE
+    return min(settings.QUIZ_SIZES, key=lambda size: (abs(size - requested), -size))
+
+
+def fit_size(size: int, model: str, asked: int | None = None) -> tuple[int, str | None]:
+    """The size actually made and the one-line note to show with it (None when nothing changed): a local model makes at most
+    QUIZ_LOCAL_MAX_SIZE questions; a number that is not a size is rounded (QUIZ_SIZE_ROUNDED_NOTE)."""
+    if size not in settings.QUIZ_SIZES:
+        size = size_for(size)
+    if not llm.is_cloud_model(model) and size > settings.QUIZ_LOCAL_MAX_SIZE:
+        return settings.QUIZ_LOCAL_MAX_SIZE, settings.QUIZ_LOCAL_SIZE_NOTE.format(max=settings.QUIZ_LOCAL_MAX_SIZE,
+                                                                                  asked=asked or size)
+    if asked is not None and asked != size:
+        return size, settings.QUIZ_SIZE_ROUNDED_NOTE.format(size=size, asked=asked)
+    return size, None
 
 
 def resolve_topic(topic: str, conversation=None) -> str | None:
@@ -73,16 +121,21 @@ def resolve_topic(topic: str, conversation=None) -> str | None:
 # Prompt and parsing
 # ---------------------------------------------------------------------------
 
-def build_messages(topic: str, chunks: list[RetrievedChunk], mcq: int, short: int, avoid: list[str] | None = None) -> list[dict]:
+def build_messages(topic: str, chunks: list[RetrievedChunk], mcq: int, short: int, avoid: list[str] | None = None,
+                   source: str | None = None) -> list[dict]:
     """The quiz prompt: its own system message (the chat SYSTEM_PROMPT is for answers, not quizzes), the excerpts rendered exactly as
-    for chat, the topic and the format instruction. On the retry, the questions already kept are listed so they are not repeated."""
+    for chat, the topic and the format instruction. On the retry, the questions already kept are listed so they are not repeated.
+    source = the file name of a quiz from the student's file (file_quiz.py): its own system message and excerpt header. None (every
+    course quiz) gives exactly the prompt it always gave."""
     excerpts = "\n\n".join(settings.CONTEXT_CHUNK_TEMPLATE.format(chunk_id=c.chunk_id, source_name=c.source_name,
                                                                   section=c.section, text=c.text) for c in chunks)
-    user = (f"Course excerpts:\n\n{excerpts}\n\nTopic: {topic}\n\n"
+    header = "Course excerpts:" if source is None else settings.QUIZ_FILE_EXCERPTS_HEADER
+    user = (f"{header}\n\n{excerpts}\n\nTopic: {topic}\n\n"
             f"{settings.QUIZ_FORMAT_INSTRUCTION.format(mcq=mcq, short=short)}")
     if avoid:
         user += "\n\n" + settings.QUIZ_RETRY_INSTRUCTION.format(mcq=mcq, short=short, avoid="\n".join(f"- {q}" for q in avoid))
-    return [{"role": "system", "content": settings.QUIZ_SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    system = settings.QUIZ_SYSTEM_PROMPT if source is None else settings.QUIZ_FILE_SYSTEM_PROMPT
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def parse(text: str) -> list | None:
@@ -203,16 +256,16 @@ def _same_question(a: str, b: str) -> bool:
 # Making a quiz
 # ---------------------------------------------------------------------------
 
-def _generate(messages: list[dict], model: str, on_status) -> tuple[str, dict | None]:
+def _generate(messages: list[dict], model: str, on_status, max_tokens: int = settings.QUIZ_MAX_OUTPUT_TOKENS) -> tuple[str, dict | None]:
     """One model call returning JSON: the cloud model in JSON mode, or Ollama structured output for a local model."""
     if llm.is_cloud_model(model):
-        reply = llm.cloud_complete(model, messages, settings.QUIZ_MAX_OUTPUT_TOKENS, json_output=True, on_status=on_status)
+        reply = llm.cloud_complete(model, messages, max_tokens, json_output=True, on_status=on_status)
         return reply.text, {"input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
                             "reasoning_tokens": reply.reasoning_tokens, "cost_usd_list": reply.cost_usd_list,
                             "latency_seconds": reply.latency_seconds, "retries": reply.retries,
                             "retry_wait_seconds": reply.retry_wait_seconds}
     try:
-        return llm.local_complete_json(messages, model, settings.QUIZ_MAX_OUTPUT_TOKENS, settings.QUIZ_JSON_SCHEMA), None
+        return llm.local_complete_json(messages, model, max_tokens, settings.QUIZ_JSON_SCHEMA), None
     except Exception as error:          # Ollama down or too slow: a message, not a crash
         raise QuizError(f"The offline model could not be reached ({type(error).__name__}). Is the Ollama app running?") from error
 
@@ -229,20 +282,27 @@ def _add_usage(total: dict | None, usage: dict | None) -> dict | None:
 
 
 def make_quiz(topic: str, chunks: list[RetrievedChunk], model: str, search: Callable[[str], list[RetrievedChunk]],
-              on_status: Callable[[str], None] | None = None) -> dict:
+              on_status: Callable[[str], None] | None = None, size: int = settings.QUIZ_DEFAULT_SIZE,
+              source: str | None = None) -> dict:
     """Write and check a quiz on the topic from these chunks. Returns the quiz (items, the retrieved chunk IDs, every round's check
-    results, usage and time); raises QuizError when fewer than QUIZ_MIN_ITEMS items pass after one retry, or llm.CloudError."""
+    results, usage and time); raises QuizError when fewer than QUIZ_MIN_ITEMS items pass after QUIZ_MAX_ATTEMPTS attempts, or llm.CloudError.
+    source = the file name of a quiz from the student's file (its prompt, failure message and quiz["source_file"]); None = course."""
     start = time.perf_counter()
     retrieved = {c.chunk_id: c for c in chunks}
-    want = {"mcq": settings.QUIZ_MCQ_COUNT, "short": settings.QUIZ_SHORT_COUNT}
+    shape = settings.QUIZ_SIZES[size]                 # size 3 = QUIZ_MCQ_COUNT + QUIZ_SHORT_COUNT and QUIZ_MAX_OUTPUT_TOKENS, as before
+    want = {"mcq": shape["mcq"], "short": shape["short"]}
     kept: dict[str, list[dict]] = {"mcq": [], "short": []}
     rounds, usage = [], None
-    for attempt in (1, 2):
+    tried: list[str] = []              # every question written so far, kept or failed: a retry avoids them all
+    for attempt in range(1, settings.QUIZ_MAX_ATTEMPTS + 1):
         need = {kind: want[kind] - len(kept[kind]) for kind in want}
         if not any(need.values()):
             break
-        avoid = [i["question"] for kind in kept for i in kept[kind]] if attempt == 2 else None
-        text, call_usage = _generate(build_messages(topic, chunks, need["mcq"], need["short"], avoid), model, on_status)
+        avoid = list(dict.fromkeys(tried)) if attempt > 1 else None
+        messages = (build_messages(topic, chunks, need["mcq"], need["short"], avoid) if source is None
+                    else build_messages(topic, chunks, need["mcq"], need["short"], avoid, source=source))
+        text, call_usage = _generate(messages, model, on_status,
+                                     shape["max_tokens"])
         usage = _add_usage(usage, call_usage)
         items = parse(text)
         record = {"attempt": attempt, "requested": need, "parsed": items is not None, "items": []}
@@ -256,14 +316,21 @@ def make_quiz(topic: str, chunks: list[RetrievedChunk], model: str, search: Call
             if used:
                 kept[kind].append(clean_item(item))
             question = str(item.get("question", ""))[:300] if isinstance(item, dict) else ""
+            if question.strip():
+                tried.append(question.strip())
             record["items"].append({"type": kind, "passed": reason is None, "used": used, "reason": reason, "question": question})
         rounds.append(record)
     items = kept["mcq"] + kept["short"]
     if len(items) < settings.QUIZ_MIN_ITEMS:
         message = settings.QUIZ_FAILED_MESSAGE if llm.is_cloud_model(model) else settings.QUIZ_FAILED_LOCAL_MESSAGE
-        raise QuizError(message, rounds)
-    return {"topic": topic, "model": model, "items": items, "chunk_ids": [c.chunk_id for c in chunks], "rounds": rounds,
+        if source is not None and llm.is_cloud_model(model):
+            message = settings.QUIZ_FILE_FAILED_MESSAGE.format(name=source)
+        raise QuizError(message, rounds, usage)
+    made = {"topic": topic, "model": model, "size": size, "items": items, "chunk_ids": [c.chunk_id for c in chunks], "rounds": rounds,
             "usage": usage, "seconds": round(time.perf_counter() - start, 1)}
+    if source is not None:
+        made["source_file"] = source
+    return made
 
 
 def mark(quiz: dict, answers: dict) -> dict:

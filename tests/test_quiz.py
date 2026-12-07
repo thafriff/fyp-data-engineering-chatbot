@@ -179,7 +179,7 @@ class Making(unittest.TestCase):
         sent = []
         queue = list(replies)
 
-        def fake_generate(messages, model_name, on_status):
+        def fake_generate(messages, model_name, on_status, max_tokens=None):
             sent.append(messages)
             return queue.pop(0), None
         with mock.patch.object(quiz, "_generate", fake_generate):
@@ -206,19 +206,32 @@ class Making(unittest.TestCase):
         self.assertFalse(made["rounds"][0]["items"][2]["passed"])
 
     def test_two_items_are_enough_but_one_is_not(self):
-        made, _ = self.run_make(reply(MCQ, MCQ2, {**SHORT, "answer": ""}), reply({**SHORT, "answer": ""}))
+        # Since 2026-12-06 there are QUIZ_MAX_ATTEMPTS (3) attempts, so a short quiz has had two retries.
+        bad = {**SHORT, "answer": ""}
+        made, _ = self.run_make(reply(MCQ, MCQ2, bad), reply(bad), reply(bad))
         self.assertEqual(len(made["items"]), 2)
-        error, _ = self.run_make(reply(MCQ), reply({**MCQ, "chunk_ids": ["S06-0322"]}))
+        self.assertEqual([r["attempt"] for r in made["rounds"]], [1, 2, 3])
+        error, _ = self.run_make(reply(MCQ), reply({**MCQ, "chunk_ids": ["S06-0322"]}), reply({**MCQ, "chunk_ids": ["S06-0322"]}))
         self.assertIsInstance(error, quiz.QuizError)
         self.assertEqual(str(error), settings.QUIZ_FAILED_MESSAGE)
-        self.assertEqual(len(error.rounds), 2)
+        self.assertEqual(len(error.rounds), 3)
 
     def test_unreadable_json_is_retried_and_local_failure_says_offline(self):
         made, _ = self.run_make("garbage", reply(MCQ, MCQ2, SHORT))
         self.assertEqual(len(made["items"]), 3)
         self.assertFalse(made["rounds"][0]["parsed"])
-        error, _ = self.run_make("garbage", "garbage", model=settings.DEV_LLM_MODEL)
+        error, _ = self.run_make("garbage", "garbage", "garbage", model=settings.DEV_LLM_MODEL)
         self.assertEqual(str(error), settings.QUIZ_FAILED_LOCAL_MESSAGE)
+
+    def test_a_retry_avoids_failed_questions_too(self):
+        """The author's Kafka quiz (2026-12-06): the retry wrote the same failing question again, because it avoided only the
+        kept ones. Now every earlier question, kept or failed, is in the retry's avoid list."""
+        failing = {**SHORT, "question": "What do tumbling windows do to stream time?", "chunk_ids": ["S06-0322"]}
+        made, sent = self.run_make(reply(MCQ, MCQ2, failing), reply(failing), reply(SHORT))
+        self.assertEqual(len(made["items"]), 3)
+        self.assertIn(failing["question"], sent[1][1]["content"])
+        self.assertIn(MCQ["question"], sent[1][1]["content"])
+        self.assertEqual(len(sent), 3)
 
     def test_a_repeated_question_is_not_kept_twice(self):
         made, _ = self.run_make(reply(MCQ, MCQ, SHORT), reply(MCQ2))
@@ -278,7 +291,7 @@ class ModelCalls(unittest.TestCase):
             self.assertNotIn("quiz", path.read_text(encoding="utf-8").lower(), path.name)
 
 
-def fake_make_quiz(topic, chunks, model, search, on_status=None):
+def fake_make_quiz(topic, chunks, model, search, on_status=None, size=settings.QUIZ_DEFAULT_SIZE):
     """A fixed quiz citing the real retrieved chunks (the UI tests never call a model)."""
     ids = [c.chunk_id for c in chunks]
     return {"topic": topic, "model": model, "chunk_ids": ids, "rounds": [], "seconds": 0.1,

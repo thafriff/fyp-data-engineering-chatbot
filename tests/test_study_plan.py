@@ -94,15 +94,20 @@ class Routing(unittest.TestCase):
 
 
 class Time(unittest.TestCase):
-    def test_session_lengths_use_the_whole_budget(self):
-        expected = {20: [20], 45: [45], 60: [60], 90: [45, 35], 120: [55, 55], 180: [54, 53, 53], 240: [45, 45, 45, 45, 20]}
+    def test_session_lengths_keep_the_cap_and_use_the_budget(self):
+        """2026-12-07: sessions never go over 45 minutes (3 hours used to give 54 + 53 + 53). Spare time under a break is left
+        unplanned; otherwise the whole budget is used."""
+        expected = {20: [20], 45: [45], 60: [25, 25], 90: [45, 35], 120: [34, 33, 33], 180: [38, 38, 37, 37],
+                    240: [45, 45, 45, 45, 20]}
         for budget, lengths in expected.items():
             self.assertEqual(study_plan.session_lengths(budget), lengths, budget)
             self.assertEqual(sum(lengths) + settings.PLAN_BREAK_MINUTES * (len(lengths) - 1), budget, budget)
         for budget in range(20, 600, 7):
             lengths = study_plan.session_lengths(budget)
-            self.assertEqual(sum(lengths) + 10 * (len(lengths) - 1), budget, budget)
-            self.assertTrue(all(settings.PLAN_MIN_SESSION_MINUTES <= n <= 74 for n in lengths), (budget, lengths))
+            used = sum(lengths) + 10 * (len(lengths) - 1)
+            self.assertTrue(0 <= budget - used < settings.PLAN_BREAK_MINUTES, (budget, lengths))
+            self.assertTrue(all(settings.PLAN_MIN_SESSION_MINUTES <= n <= settings.PLAN_SESSION_MINUTES for n in lengths),
+                            (budget, lengths))
 
     def test_allocation_caps_and_relevance(self):
         groups = [{"title": f"T{i}", "chunk_ids": ["x"] * n, "best": b} for i, (n, b) in enumerate([(24, 0.9), (1, 0.7), (2, 0.8)])]
@@ -162,9 +167,9 @@ class Structure(unittest.TestCase):
 
     def test_days_mode_and_checkpoints(self):
         _, _, plan = self.build("plan 3 days for SQL")
-        self.assertEqual([s["day"] for s in plan["sessions"]], [1, 1, 2, 2, 3, 3])
-        self.assertEqual([s["n"] for s in plan["sessions"] if s["checkpoint"]], [2, 4, 6])
-        self.assertEqual([s["break_after"] for s in plan["sessions"]], [10, 0, 10, 0, 10, 0])
+        self.assertEqual([s["day"] for s in plan["sessions"]], [1, 1, 1, 2, 2, 2, 3, 3, 3])       # 2 hours a day: 3 x 34/33/33
+        self.assertEqual([s["n"] for s in plan["sessions"] if s["checkpoint"]], [3, 6, 9])
+        self.assertEqual([s["break_after"] for s in plan["sessions"]], [10, 10, 0] * 3)
 
 
 def fake_writer(questions_for):
@@ -180,7 +185,7 @@ class Writing(unittest.TestCase):
     """write_session_text: the grounding check, the template replacement and the failure fallback, on a small fixed plan."""
 
     def plan(self):
-        request = study_plan.PlanRequest(topic="star schema", minutes=60)
+        request = study_plan.PlanRequest(topic="star schema", minutes=45)      # one session
         chunks = [chunk("S04-0001", "8.5 Data Warehousing"), chunk("S04-0002", "8.5 Data Warehousing"),
                   chunk("S06-0003", "03-data-warehouse > Star schema", 0.75, "S06")]
         return study_plan.build(request, chunks, lambda cid: "beginner")
@@ -297,7 +302,7 @@ class Interface(unittest.TestCase):
         at.chat_input[0].set_value("I have 3 hours to study data warehousing").run()
         self.assertFalse(at.exception, at.exception)
         headings = [m.value for m in at.markdown if m.value.startswith("#### Session")]
-        self.assertEqual(len(headings), 3)
+        self.assertEqual(len(headings), 4)                # 3 hours: 38 + 38 + 37 + 37 (never over 45)
         self.assertEqual(at.session_state["conversation"].exchanges, [], "a plan is not added to the conversation history")
         next(b for b in at.button if b.label == "Quiz checkpoint").click().run()
         self.assertFalse(at.exception, at.exception)
@@ -310,8 +315,8 @@ class Interface(unittest.TestCase):
         at = AppTest.from_file(PLAN_PAGE, default_timeout=180).run()
         self.assertFalse(at.exception, at.exception)
         at.text_input[0].input("data quality")
-        at.number_input[0].set_value(45.0)
-        at.selectbox[0].set_value("minutes")
+        at.selectbox[0].set_value("minutes").run()
+        at.number_input[0].set_value(45)
         next(b for b in at.button if b.label == "Make a plan").click().run()
         self.assertFalse(at.exception, at.exception)
         self.assertEqual(len([m for m in at.markdown if m.value.startswith("#### Session")]), 1)

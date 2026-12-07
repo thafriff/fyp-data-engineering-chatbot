@@ -54,7 +54,9 @@ def _slug(label: str) -> str:
 def sidebar_nav(current: str) -> None:
     """The sidebar brand, the page links (st.page_link keeps the session, so the picked model and the chat survive a page
     change) and the Dark mode switch. current is the label of the page being shown; it is highlighted. When a page file runs on its
-    own (the unit tests run each page directly), the other pages cannot be resolved and the links are left out."""
+    own (the unit tests run each page directly), the other pages cannot be resolved and the links are left out.
+    Drawing it also marks the session as past the landing page (src/app/landing.py), so "Chat" from another page opens the chat."""
+    st.session_state["ui_entered"] = True
     with st.sidebar:
         st.html(
             '<div class="ui-brand">'
@@ -160,6 +162,53 @@ def listen_placeholder(key: str) -> None:
 
 
 # ---------------------------------------------------------------- page pieces
+
+
+def remembered(key: str, **default) -> dict:
+    """Keep a page's input as the student left it when they visit another page and come back (Streamlit forgets the value of a
+    widget that is not drawn). Call before drawing the widget with key=key and **remembered(key, value=...): the saved value is put
+    back, and the default is passed only when there is no value yet (passing both makes Streamlit warn). Then call keep(key)."""
+    saved = f"_kept_{key}"
+    if key not in st.session_state and saved in st.session_state:
+        st.session_state[key] = st.session_state[saved]
+    return {} if key in st.session_state else default
+
+
+def keep(key: str) -> None:
+    """Save the widget's current value (see remembered)."""
+    st.session_state[f"_kept_{key}"] = st.session_state.get(key)
+
+
+def _topic_picked(prefix: str) -> None:
+    """A topic button was clicked: put its topic in the text box (a click on the chosen button again clears both)."""
+    label = st.session_state.get(f"{prefix}_topic_pick")
+    st.session_state[f"{prefix}_topic_text"] = settings.UI_TOPIC_BUTTONS.get(label, "") if label else ""
+    keep(f"{prefix}_topic_pick")
+    keep(f"{prefix}_topic_text")
+
+
+def _topic_typed(prefix: str) -> None:
+    """The box was edited: a button stays chosen only while the box still holds its topic."""
+    label = st.session_state.get(f"{prefix}_topic_pick")
+    if label and settings.UI_TOPIC_BUTTONS.get(label) != st.session_state.get(f"{prefix}_topic_text"):
+        st.session_state[f"{prefix}_topic_pick"] = None
+    keep(f"{prefix}_topic_pick")
+    keep(f"{prefix}_topic_text")
+
+
+def topic_picker(prefix: str, placeholder: str) -> str:
+    """The topic input of the Study plan and Quiz pages: the 8 knowledge-base topics as buttons (one click fills the topic) and a
+    smaller box "or type a narrower topic". Returns the topic to use (the box's text; typo handling happens later, as before)."""
+    pick, text = f"{prefix}_topic_pick", f"{prefix}_topic_text"
+    with st.container(key=f"ui_topics_{prefix}"):
+        st.pills(settings.UI_TOPIC_BUTTONS_LABEL, list(settings.UI_TOPIC_BUTTONS), key=pick, on_change=_topic_picked, args=(prefix,),
+                 **remembered(pick, default=None))
+        st.text_input(settings.UI_TOPIC_TEXT_LABEL, key=text, placeholder=placeholder, on_change=_topic_typed, args=(prefix,),
+                      **remembered(text, value=""))
+    keep(pick)
+    keep(text)
+    return (st.session_state.get(text) or "").strip()
+
 
 
 def steps(items: Iterable[tuple[str, str]]) -> None:

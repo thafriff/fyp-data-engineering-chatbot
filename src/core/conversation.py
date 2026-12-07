@@ -25,7 +25,8 @@ from config import settings
 _WORD = re.compile(r"[a-z0-9]+")
 _PRONOUNS = frozenset(settings.FOLLOWUP_PRONOUNS)
 _NOT_TOPIC = (frozenset(ENGLISH_STOP_WORDS) | _PRONOUNS | frozenset(settings.FOLLOWUP_REFERBACK_WORDS)
-              | frozenset(settings.FOLLOWUP_GENERIC_WORDS))
+              | frozenset(settings.FOLLOWUP_GENERIC_WORDS) | (frozenset(settings.SPELL_SKIP_WORDS) - frozenset(settings.FOLLOWUP_MALAY_TOPIC_EXCEPTIONS))
+              | frozenset(settings.SMALL_TALK_FILLER_WORDS))          # bro, bbg, la ... (2026-12-05)
 _AFFIRMATIVE = re.compile(rf"^(?:{settings.OFFER_AFFIRMATIVE_PATTERN})$")
 _NEGATIVE = re.compile(rf"^(?:{settings.OFFER_NEGATIVE_PATTERN})$")
 _PRESSURE = [re.compile(p, re.IGNORECASE) for p in settings.GUARDRAIL_PRESSURE_PATTERNS]

@@ -1,0 +1,80 @@
+{
+ "meta": {
+  "purpose": "Study plan bugs found by the author in an ETL 3-hour plan (2026-12-07): (1) header says 'up to 45 min each' but Session 1 was 54 min; (2) sub-topic shown as '2.  Ingestion Patterns'; (3) a 'Resources' sub-topic got 18 min; (4) '5 section(s)'. Written and hashed BEFORE the fix; never edited afterwards; failures are reported, not tuned away.",
+  "cause_found_before_writing": "session_lengths(180): three 45-minute sessions fit, the 25 spare minutes (under a break + a 20-minute session) were spread over the sessions -> 54, 53, 53.",
+  "checks": {
+   "cap": "for every budget: every session <= PLAN_SESSION_MINUTES (45); every session >= PLAN_MIN_SESSION_MINUTES (20) unless the whole budget is shorter; study minutes + breaks <= the budget; the items of a built plan add up to their session's minutes",
+   "titles": "the shown sub-topic title (study_plan.section_title(section)[0]) equals 'out'",
+   "skip": "a group whose title matches, or whose chunks are all link lists, is left out of the plan: no session item and not under 'If you have more time'",
+   "plural": "the visible counts use the right singular / plural form, never '(s)'"
+  }
+ },
+ "cap": {
+  "hours_budgets": [20, 30, 45, 46, 50, 55, 60, 75, 84, 85, 90, 99, 100, 110, 120, 135, 150, 165, 180, 200, 210, 240, 270, 300, 360, 600, 1200, 2400],
+  "days_minutes_per_day": [30, 60, 90, 120, 150, 180, 240, 720],
+  "real_plans": [
+   {"id": "P01", "topic": "ETL", "minutes": 180, "mode": "hours", "note": "the author's plan"},
+   {"id": "P02", "topic": "ETL and ELT", "minutes": 180, "mode": "hours"},
+   {"id": "P03", "topic": "data warehousing", "minutes": 120, "mode": "hours"},
+   {"id": "P04", "topic": "Kafka", "minutes": 100, "mode": "hours"},
+   {"id": "P05", "topic": "SQL", "mode": "days", "days": 3, "minutes_per_day": 120},
+   {"id": "P06", "topic": "data quality", "mode": "days", "days": 2, "minutes_per_day": 90}
+  ]
+ },
+ "titles": [
+  {"id": "T01", "section": "Data Ingestion > Data Ingestion Components > 2.  Ingestion Patterns", "out": "Ingestion Patterns"},
+  {"id": "T02", "section": "8.5 Data Warehousing, Data Lakes, and Business Intelligence", "out": "Data Warehousing, Data Lakes, and Business Intelligence"},
+  {"id": "T03", "section": "1.1 What Is Data Science?", "out": "What Is Data Science?"},
+  {"id": "T04", "section": "Chapter 13 Database Development Process", "out": "Database Development Process"},
+  {"id": "T05", "section": "Messaging > 6) Typical use cases", "out": "Typical use cases"},
+  {"id": "T06", "section": "2. Processing Execution Models / 3. Workflow Orchestration", "out": "Processing Execution Models / Workflow Orchestration"},
+  {"id": "T07", "section": "2.5 Using AI for Data Engineering in Kestra", "out": "Using AI for Data Engineering in Kestra"},
+  {"id": "T08", "section": "dbt > 2. Source freshness tests", "out": "Source freshness tests"},
+  {"id": "T09", "section": "1.4 Data Quality and Data Types", "out": "Data Quality and Data Types"},
+  {"id": "K01", "section": "Normalization > 3NF", "out": "3NF", "why": "a term, not a section number"},
+  {"id": "K02", "section": "1NF vs 2NF", "out": "1NF vs 2NF"},
+  {"id": "K03", "section": "03-data-warehouse", "out": "03-data-warehouse", "why": "a module folder name"},
+  {"id": "K04", "section": "Big Data > 5 Vs of Big Data", "out": "5 Vs of Big Data", "why": "a number with no section punctuation is part of the title"},
+  {"id": "K05", "section": "ETL vs ELT", "out": "ETL vs ELT"},
+  {"id": "K06", "section": "Chapter 1", "out": "Chapter 1", "why": "nothing would be left"},
+  {"id": "K07", "section": "2.", "out": "2.", "why": "nothing would be left"},
+  {"id": "K08", "section": "Spark > Spark 3.0 features", "out": "Spark 3.0 features", "why": "the number is not at the start"}
+ ],
+ "skip": {
+  "by_title": [
+   {"id": "S01", "title": "Resources", "skip": true},
+   {"id": "S02", "title": "References", "skip": true},
+   {"id": "S03", "title": "Further reading", "skip": true},
+   {"id": "S04", "title": "Useful links", "skip": true},
+   {"id": "S05", "title": "Additional Resources", "skip": true},
+   {"id": "S06", "title": "See also", "skip": true},
+   {"id": "S07", "title": "Bibliography", "skip": true},
+   {"id": "S08", "title": "Resources:", "skip": true},
+   {"id": "S09", "title": "3. Resources", "skip": true},
+   {"id": "S10", "title": "Links", "skip": true},
+   {"id": "N01", "title": "Resource management", "skip": false},
+   {"id": "N02", "title": "Managing cloud resources with Terraform", "skip": false},
+   {"id": "N03", "title": "Data Sources", "skip": false},
+   {"id": "N04", "title": "Foreign key references", "skip": false},
+   {"id": "N05", "title": "Linked services", "skip": false}
+  ],
+  "by_content": [
+   {"id": "C01", "title": "Getting Started", "skip": true, "texts": ["- [Kestra docs](https://kestra.io/docs)\n- [Video: Kestra in 15 minutes](https://www.youtube.com/watch?v=abc)\n- [Blueprints](https://kestra.io/blueprints)\n- [Slack](https://kestra.io/slack)"]},
+   {"id": "C02", "title": "Learn more", "skip": true, "texts": ["* https://docs.getdbt.com/docs/introduction\n* https://docs.getdbt.com/reference/node-selection/syntax\n* https://courses.getdbt.com"]},
+   {"id": "C03", "title": "ETL Pipeline Example", "skip": false, "texts": ["An ETL pipeline extracts data from a source system, transforms it in a staging area and loads it into the warehouse. See [the docs](https://example.org) for the full example.\nThe transform step cleans and joins the data before it is loaded."]},
+   {"id": "C04", "title": "Setup", "skip": false, "texts": ["- [Kestra docs](https://kestra.io/docs)\n- [Blueprints](https://kestra.io/blueprints)", "Kestra runs flows defined in YAML. Each flow has an id, a namespace and a list of tasks that run in order. Triggers start a flow on a schedule or on an event."], "why": "one chunk is real material"},
+   {"id": "C05", "title": "Loading the data", "skip": false, "texts": ["gsutil cp data.csv gs://my-bucket/raw/\nbq load --source_format=CSV dataset.table gs://my-bucket/raw/data.csv"], "why": "commands, not links"}
+  ],
+  "in_plan": {"id": "SP01", "note": "build() with groups where a 'Resources' group (1 chunk) has the HIGHEST score and the budget does not fit all groups: no item and no 'more time' entry is 'Resources'; the real sections fill the time"}
+ },
+ "plural": [
+  {"id": "L01", "call": "note", "sections": 1, "contains": "in 1 section;"},
+  {"id": "L02", "call": "note", "sections": 5, "contains": "in 5 sections;"},
+  {"id": "L03", "call": "more_time", "count": 1, "contains": "1 more section"},
+  {"id": "L04", "call": "more_time", "count": 4, "contains": "4 more sections"},
+  {"id": "L05", "call": "budget_days", "days": 1, "contains": "1 day"},
+  {"id": "L06", "call": "budget_days", "days": 3, "contains": "3 days"},
+  {"id": "L07", "call": "markdown_days", "days": 1, "contains": "1 day"},
+  {"id": "L08", "call": "any", "contains_not": "(s)"}
+ ]
+}

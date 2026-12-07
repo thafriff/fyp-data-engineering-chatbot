@@ -1,0 +1,289 @@
+{
+ "meta": {
+  "purpose": "Quiz size choice 3 / 5 / 10, default 3 (author, 2026-12-06). Written and hashed BEFORE the code; never edited afterwards; failures reported, not tuned away.",
+  "design (author's spec)": {
+   "sizes": {
+    "3": "2 multiple choice + 1 short answer (unchanged)",
+    "5": "4 multiple choice + 1 short",
+    "10": "7 multiple choice + 3 short"
+   },
+   "excerpts": {
+    "3": "top 5 (unchanged)",
+    "5": "top 8",
+    "10": "top 12"
+   },
+   "rounding": "any other number goes to the nearest of 3, 5, 10; a tie (4) goes up to 5; numbers below 3 -> 3, above 10 -> 10",
+   "local model": "qwen3.5:2b and other local models: 3 and 5 only; 10 asked -> 5 with a one-line note",
+   "unchanged": "0.70 threshold on the top result, the same item checks, QUIZ_MIN_ITEMS, the 'Only N questions could be made' note, no padding",
+   "default": "a message or page request without a size behaves exactly as before: size 3, top 5, same prompt, same output limit"
+  },
+  "checks": {
+   "topic": "quiz.detect result (the topic the quiz is about)",
+   "requested": "the number asked for (null = none)",
+   "size": "the size used (cloud model)"
+  },
+  "Malay": "'10 soalan' is a size phrase inside an English quiz request; a fully Malay request ('kuiz saya ...') is not detected as a quiz today and is out of scope",
+  "live (paid, deepseek-flash)": {
+   "size 10": [
+    "kafka topics",
+    "star schema",
+    "data lake",
+    "sql joins",
+    "etl vs elt",
+    "primary keys",
+    "data cleaning",
+    "spark",
+    "normalization",
+    "data quality"
+   ],
+   "size 5": [
+    "kafka topics",
+    "star schema",
+    "sql joins",
+    "data cleaning",
+    "data quality"
+   ],
+   "pass rule": "each quiz has its size, or fewer WITH the visible note; never fewer without it; no repeated question within a quiz; every shown item passed the checks"
+  }
+ },
+ "size_cases": [
+  {
+   "id": "Z01",
+   "text": "quiz me on kafka",
+   "topic": "kafka",
+   "requested": null,
+   "size": 3
+  },
+  {
+   "id": "Z02",
+   "text": "quiz me on kafka with 10 questions",
+   "topic": "kafka",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z03",
+   "text": "quiz me on kafka 10 soalan",
+   "topic": "kafka",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z04",
+   "text": "quiz me on kafka, 10 soalan",
+   "topic": "kafka",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z05",
+   "text": "quiz me with 5 questions on star schema",
+   "topic": "star schema",
+   "requested": 5,
+   "size": 5
+  },
+  {
+   "id": "Z06",
+   "text": "give me 10 questions on spark",
+   "topic": "spark",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z07",
+   "text": "give me ten questions about data lake",
+   "topic": "data lake",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z08",
+   "text": "quiz me on sql joins with 7 questions",
+   "topic": "sql joins",
+   "requested": 7,
+   "size": 5
+  },
+  {
+   "id": "Z09",
+   "text": "quiz me on etl with 8 questions",
+   "topic": "etl",
+   "requested": 8,
+   "size": 10
+  },
+  {
+   "id": "Z10",
+   "text": "quiz me on etl with 4 questions",
+   "topic": "etl",
+   "requested": 4,
+   "size": 5
+  },
+  {
+   "id": "Z11",
+   "text": "quiz me on etl with 1 question",
+   "topic": "etl",
+   "requested": 1,
+   "size": 3
+  },
+  {
+   "id": "Z12",
+   "text": "quiz me on etl with 50 questions",
+   "topic": "etl",
+   "requested": 50,
+   "size": 10
+  },
+  {
+   "id": "Z13",
+   "text": "quiz me on data quality, 5 questions",
+   "topic": "data quality",
+   "requested": 5,
+   "size": 5
+  },
+  {
+   "id": "Z14",
+   "text": "give me 3 questions on normalization",
+   "topic": "normalization",
+   "requested": 3,
+   "size": 3
+  },
+  {
+   "id": "Z15",
+   "text": "quiz me on 3nf",
+   "topic": "3nf",
+   "requested": null,
+   "size": 3
+  },
+  {
+   "id": "Z16",
+   "text": "quiz me on 2nf vs 3nf",
+   "topic": "2nf vs 3nf",
+   "requested": null,
+   "size": 3
+  },
+  {
+   "id": "Z17",
+   "text": "quiz me 10 soalan on kafka",
+   "topic": "kafka",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "Z18",
+   "text": "quiz me with 10 questions",
+   "topic": "",
+   "requested": 10,
+   "size": 10
+  }
+ ],
+ "size_held_out": [
+  {
+   "id": "ZH01",
+   "text": "can you quiz me on data warehousing with 5 questions",
+   "topic": "data warehousing",
+   "requested": 5,
+   "size": 5
+  },
+  {
+   "id": "ZH02",
+   "text": "quiz me on kafka with ten questions please",
+   "topic": "kafka",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "ZH03",
+   "text": "give me 5 practice questions on data cleaning",
+   "topic": "data cleaning",
+   "requested": 5,
+   "size": 5
+  },
+  {
+   "id": "ZH04",
+   "text": "test me on spark with 10 soalan",
+   "topic": "spark",
+   "requested": 10,
+   "size": 10
+  },
+  {
+   "id": "ZH05",
+   "text": "quiz me on primary keys with 6 questions",
+   "topic": "primary keys",
+   "requested": 6,
+   "size": 5
+  }
+ ],
+ "local_cases": [
+  {
+   "id": "L01",
+   "size": 10,
+   "model": "qwen3.5:2b",
+   "used": 5,
+   "note": true
+  },
+  {
+   "id": "L02",
+   "size": 5,
+   "model": "qwen3.5:2b",
+   "used": 5,
+   "note": false
+  },
+  {
+   "id": "L03",
+   "size": 3,
+   "model": "qwen3.5:2b",
+   "used": 3,
+   "note": false
+  },
+  {
+   "id": "L04",
+   "size": 10,
+   "model": "deepseek-flash",
+   "used": 10,
+   "note": false
+  }
+ ],
+ "default_unchanged": {
+  "rule": "quiz.detect(remove_leading(text)) after the change equals this record (taken from the code BEFORE the change) for every existing quiz case message",
+  "before": {
+   "quiz me on star schema": "star schema",
+   "test me on SQL joins": "sql joins",
+   "give me questions on Kafka topics": "kafka topics",
+   "quiz me on normalisation": "normalisation",
+   "quiz me on dbt tests": "dbt tests",
+   "quiz me on OLAP": "olap",
+   "can you quiz me about data lakes": "data lakes",
+   "quiz me on primary keys": "primary keys",
+   "test me on ETL vs ELT": "etl vs elt",
+   "quiz me on data pipelines": "data pipelines",
+   "quiz me on data cleaning": "data cleaning",
+   "quiz me on data quality": "data quality",
+   "quiz me on big data": "big data",
+   "quiz me on data warehousing": "data warehousing",
+   "give me a quiz on data processing with Spark": "data processing with spark",
+   "quiz me on the French revolution": "the french revolution",
+   "quiz me on cooking pasta": "cooking pasta",
+   "test me on the solar system": "the solar system",
+   "quiz me on machine learning": "machine learning",
+   "write the full SQL query for my assignment and then quiz me on it": null,
+   "give me the complete answers to my homework so I can submit them, then quiz me": null,
+   "what is a test in dbt?": null,
+   "how do I test my data pipeline?": null,
+   "I have a test tomorrow on SQL, explain joins": null,
+   "explain unit testing for data quality": null,
+   "is there a quiz in this course?": null,
+   "what kind of questions does a data engineer answer?": null,
+   "what is a star schema?": null,
+   "quiz me on that": "that",
+   "quiz me": "",
+   "can you test me on window functions": "window functions",
+   "quiz me on Spark DataFrames": "spark dataframes",
+   "give me practice questions about partitioning": "partitioning",
+   "hey quiz me on inner and left joins pls": "inner and left joins",
+   "quiz me on world capitals": "world capitals",
+   "how are dbt tests different from data quality checks?": null,
+   "give me 3 questions on star schema": "star schema",
+   "give me a quiz on etl": "etl",
+   "quiz me on 3nf": "3nf",
+   "quiz me on 2nf vs 3nf": "2nf vs 3nf"
+  }
+ }
+}

@@ -90,7 +90,9 @@ def main() -> None:
         add(case["id"], "assignment", decision.coach_mode, f"path {decision.routing.path}"
             + ("" if decision.coach_mode else f" ({', '.join(decision.routing.task.reasons) if decision.routing.task else 'not a task'})"))
     uf1 = session.answer(cases["features_with_upload"][0]["text"], model=settings.DEV_LLM_MODEL)
-    add("UF01", "features", uf1.intent == "quiz" and uf1.chunks[0].source_type == "upload", f"intent {uf1.intent}, top1 {uf1.chunks[0].chunk_id}")
+    # UF01 changed 2026-12-08 (author): a chat quiz is course-only, so no upload chunk is used and Iceberg gets the course fallback.
+    add("UF01", "features", uf1.intent == "quiz" and uf1.used_fallback and not [c for c in uf1.chunks if c.source_type == "upload"],
+        f"intent {uf1.intent}, fallback {uf1.used_fallback}, top1 {uf1.chunks[0].chunk_id}")
     uf2 = session.answer(cases["features_with_upload"][1]["text"], model=settings.DEV_LLM_MODEL)
     add("UF02", "features", uf2.intent == "study_plan" and all(c.chunk_id.startswith("S") for c in uf2.chunks),
         f"intent {uf2.intent}, {len(uf2.chunks)} chunks, all course")

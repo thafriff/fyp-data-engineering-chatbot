@@ -44,6 +44,14 @@ _FILLERS = [re.compile(rf"\b{re.escape(w)}\b", re.IGNORECASE) for w in sorted(se
 _BROAD = [re.compile(p, re.IGNORECASE) for p in settings.PLAN_BROAD_PATTERNS]
 _ID_IN_BRACKETS = re.compile(r"\s*\[[^\]]*\]")
 _FIRST_NUMBER = re.compile(r"(\d+(?:\.\d+)?)")
+_SECTION_NUMBER = re.compile(settings.PLAN_TITLE_NUMBER_PATTERN, re.IGNORECASE)
+_RESOURCE_TITLE = re.compile(settings.PLAN_RESOURCE_TITLE_PATTERN, re.IGNORECASE)
+_LINK = re.compile(settings.PLAN_LINK_PATTERN, re.IGNORECASE)
+
+
+def plural(number: float, word: str) -> str:
+    """'1 section', '5 sections', '1.5 hours': the count with the right form, never 'section(s)'."""
+    return f"{number:g} {word}" if number == 1 else f"{number:g} {word}s"
 
 
 @dataclass
@@ -154,10 +162,35 @@ def gather(topic: str, search: Callable[[str], list[RetrievedChunk]]) -> list[Re
     return sorted(best.values(), key=lambda c: -c.score)
 
 
+def strip_number(title: str) -> str:
+    """A title without its leading section number: "2.  Ingestion Patterns" -> "Ingestion Patterns", "8.5 Data Lakes" -> "Data
+    Lakes", "Chapter 13 Database Development" -> "Database Development", each part of "2. A / 3. B" too. A number that is part of
+    the name stays ("3NF", "5 Vs of Big Data", "03-data-warehouse"), and so does a title that would be left empty ("Chapter 1")."""
+    parts = []
+    for part in title.split(" / "):
+        bare = _SECTION_NUMBER.sub("", part, count=1).strip()
+        parts.append(bare if bare else part.strip())
+    return " / ".join(parts)
+
+
 def section_title(section: str | None) -> tuple[str, str]:
-    """(title, parent) of a section path: "A > B > C" -> ("C", "A > B"). The title is real section text, never generated."""
+    """(title, parent) of a section path: "A > B > C" -> ("C", "A > B"). The title is real section text, never generated; only a
+    leading section number is removed (strip_number)."""
     parts = [p.strip() for p in (section or "").split(">") if p.strip()]
-    return (parts[-1], " > ".join(parts[:-1])) if parts else ("(untitled section)", "")
+    return (strip_number(parts[-1]), " > ".join(parts[:-1])) if parts else ("(untitled section)", "")
+
+
+def is_link_list(text: str) -> bool:
+    """A chunk that is mostly links (a resources list): at least PLAN_LINK_LIST_MIN_SHARE of its lines (headings left out) hold a
+    URL or a Markdown link."""
+    lines = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    return bool(lines) and sum(bool(_LINK.search(line)) for line in lines) / len(lines) >= settings.PLAN_LINK_LIST_MIN_SHARE
+
+
+def is_resources(title: str, texts: list[str]) -> bool:
+    """A section that is only pointers elsewhere: titled like "Resources", "References", "Further reading", "Useful links" (after
+    its number is removed), or every chunk of it is a link list. Such a section gets no study time."""
+    return bool(_RESOURCE_TITLE.match(strip_number(title).rstrip(" :"))) or (bool(texts) and all(map(is_link_list, texts)))
 
 
 def in_scope(chunks: list[RetrievedChunk]) -> bool:
@@ -177,7 +210,9 @@ def subtopics(chunks: list[RetrievedChunk], difficulty: Callable[[str], str]) ->
                                         "difficulty": difficulty(c.chunk_id), "chunk_ids": [], "best": c.score,
                                         "order": float(m.group(1)) if (m := _FIRST_NUMBER.search(c.section or "")) else 999.0})
         group["chunk_ids"].append(c.chunk_id)
+        group.setdefault("texts", []).append(c.text or "")
         group["best"] = max(group["best"], c.score)
+    groups = {k: g for k, g in groups.items() if not is_resources(g["title"], g.pop("texts"))}    # link lists get no time
     source_rank = {}
     for c in chunks:                                   # chunks are best first, so the first time a source appears is its rank
         source_rank.setdefault(c.source_id, len(source_rank))
@@ -190,20 +225,26 @@ def subtopics(chunks: list[RetrievedChunk], difficulty: Callable[[str], str]) ->
 # ---------------------------------------------------------------------------
 
 def session_lengths(budget: int) -> list[int]:
-    """Session minutes for one block of time: as many 45-minute sessions (10-minute breaks between) as fit; spare time of at least a
-    break plus a 20-minute session becomes a short final session, smaller spare time is spread over the sessions. A budget shorter
-    than one session is one session."""
-    full, gap = settings.PLAN_SESSION_MINUTES, settings.PLAN_BREAK_MINUTES
+    """Session minutes for one block of time, NEVER MORE THAN PLAN_SESSION_MINUTES (45): as many 45-minute sessions (10-minute
+    breaks between) as fit. Spare time of at least a break plus a 20-minute session becomes a short final session. Spare time of at
+    least a break but less than that: one more session, the time split evenly (each under 45), if each is still at least 20 minutes.
+    Otherwise the few spare minutes are left unplanned. A budget shorter than one session is one session.
+    (Before 2026-12-07 smaller spare time was spread over the sessions, so 3 hours gave 54 + 53 + 53 minutes.)"""
+    full, gap, shortest = settings.PLAN_SESSION_MINUTES, settings.PLAN_BREAK_MINUTES, settings.PLAN_MIN_SESSION_MINUTES
     if budget <= full:
         return [budget]
     n = max(1, (budget + gap) // (full + gap))
     spare = budget - n * full - (n - 1) * gap
-    if spare >= gap + settings.PLAN_MIN_SESSION_MINUTES:
+    if spare >= gap + shortest:
         return [full] * n + [spare - gap]
-    lengths = [full + spare // n] * n
-    for i in range(spare % n):
-        lengths[i] += 1
-    return lengths
+    if spare >= gap:
+        study = budget - n * gap                       # n + 1 sessions, n breaks
+        if study // (n + 1) >= shortest:
+            lengths = [study // (n + 1)] * (n + 1)
+            for i in range(study % (n + 1)):
+                lengths[i] += 1
+            return lengths
+    return [full] * n
 
 
 def need_minutes(group: dict) -> int:
@@ -283,7 +324,7 @@ def build(request: PlanRequest, chunks: list[RetrievedChunk], difficulty: Callab
             "per_day_given": request.per_day_given, "budget_minutes": request.minutes, "sessions": sessions,
             "more_time": [{"title": g["title"], "parent": g["parent"], "chunk_ids": g["chunk_ids"]} for g in more],
             "review_minutes": review, "chunk_ids": [c.chunk_id for c in chunks], "section_count": len(groups),
-            "note": (f"The course materials cover {request.topic} in {len(groups)} section(s); the spare time is for review and a quiz."
+            "note": (f"The course materials cover {request.topic} in {plural(len(groups), 'section')}; the spare time is for review and a quiz."
                      if review else ""), "covered_titles": covered}
 
 
@@ -458,7 +499,7 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
 
 def to_markdown(plan: dict) -> str:
     """The plan as Markdown, for the download button (chunk IDs kept, so the student can find the sources)."""
-    budget = (f"{plan['days']} day(s) x {plan['minutes_per_day'] // 60} h" if plan["mode"] == "days"
+    budget = (f"{plural(plan['days'], 'day')} x {plural(plan['minutes_per_day'] / 60, 'hour')} a day" if plan["mode"] == "days"
               else f"{plan['budget_minutes']} minutes")
     lines = [f"# Study plan: {plan['topic']}", "", f"Time: {budget}. Sessions of up to {settings.PLAN_SESSION_MINUTES} minutes.", ""]
     for s in plan["sessions"]:

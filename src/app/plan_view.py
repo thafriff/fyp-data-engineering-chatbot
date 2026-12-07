@@ -25,7 +25,7 @@ def _budget(plan: dict) -> str:
     if plan["mode"] == "days":
         hours = plan["minutes_per_day"] / 60
         assumed = "" if plan["per_day_given"] else " (assumed; say \"3 hours a day\" to change it)"
-        return f"{plan['days']} day(s) × {hours:g} h a day{assumed}"
+        return f"{study_plan.plural(plan['days'], 'day')} × {hours:g} h a day{assumed}"
     return f"{plan['budget_minutes']} minutes"
 
 
@@ -77,7 +77,7 @@ def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, 
             if s["break_after"]:
                 st.caption(settings.UI_PLAN_BREAK.format(minutes=s["break_after"]))
     if plan["more_time"]:
-        with st.expander(f"If you have more time · {len(plan['more_time'])} more section(s)"):
+        with st.expander(f"If you have more time · {study_plan.plural(len(plan['more_time']), 'more section')}"):
             for m in plan["more_time"][:MORE_TIME_SHOWN]:
                 st.markdown(f"- {m['title']}")
             if len(plan["more_time"]) > MORE_TIME_SHOWN:

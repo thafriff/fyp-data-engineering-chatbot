@@ -330,9 +330,9 @@ class StageTwoPages(unittest.TestCase):
             self.assertFalse(at.exception, at.exception)
         topic, chips = header.call_args.args
         self.assertEqual(topic, "data warehousing")
-        self.assertEqual(list(chips), ["180 minutes", "3 sessions", f"up to {settings.PLAN_SESSION_MINUTES} min each"])
+        self.assertEqual(list(chips), ["180 minutes", "4 sessions", f"up to {settings.PLAN_SESSION_MINUTES} min each"])
         self.assertTrue(any(c.value.startswith(":material/coffee: Break") for c in at.caption))
-        self.assertEqual(len([m for m in at.markdown if m.value.startswith("#### Session")]), 3)
+        self.assertEqual(len([m for m in at.markdown if m.value.startswith("#### Session")]), 4)     # 3 hours: 38 + 38 + 37 + 37
 
     def test_plan_header_escapes_and_capitalises(self):
         with mock.patch.object(st_module(), "html") as html:

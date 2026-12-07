@@ -293,11 +293,17 @@ class Routing(unittest.TestCase):
                 self.assertEqual(second.chunks[0].source_type, "upload")
 
     def test_quiz_plan_and_small_talk_with_an_upload(self):
-        with mock.patch.object(quiz, "make_quiz", lambda topic, chunks, model, search, on_status=None: {"chunks": chunks}):
-            result = self.session.answer(CASES["features_with_upload"][0]["text"], model=settings.DEV_LLM_MODEL)
-            self.assertEqual(result.intent, "quiz")
-            self.assertEqual(result.chunks[0].source_type, "upload")
-            self.assertEqual(result.quiz_call()["chunks"][0].source_type, "upload")
+        # UF01 (changed 2026-12-08, author): a chat quiz is course-only; quizzes from a file are on the Quiz page (file_quiz.py)
+        result = self.session.answer(CASES["features_with_upload"][0]["text"], model=settings.DEV_LLM_MODEL)
+        self.assertEqual(result.intent, "quiz")
+        self.assertTrue(result.used_fallback)
+        self.assertFalse([c for c in result.chunks if c.source_type == "upload"])
+        with mock.patch.object(quiz, "make_quiz", lambda topic, chunks, model, search, on_status=None, size=3:
+                               {"chunks": chunks, "hits": search("What is a snapshot in Apache Iceberg?")}):
+            course = self.session.answer("quiz me on star schema", model=settings.DEV_LLM_MODEL)
+            made = course.quiz_call()
+        self.assertTrue(made["chunks"] and all(c.chunk_id.startswith("S") for c in made["chunks"]))
+        self.assertTrue(all(h.chunk_id.startswith("S") for h in made["hits"]))      # the grounding search is course-only too
         plan = self.session.answer(CASES["features_with_upload"][1]["text"], model=settings.DEV_LLM_MODEL)
         self.assertEqual(plan.intent, "study_plan")
         self.assertTrue(plan.chunks and all(c.chunk_id.startswith("S") for c in plan.chunks))   # a plan is course only

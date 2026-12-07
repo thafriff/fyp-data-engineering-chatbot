@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "purpose": "'Quiz from your file' (author, 2026-12-07, Part A). Quiz page only; topic optional (empty = questions spread across the whole file); grounding check inside the chosen file only; a course quiz uses course material only and a file quiz that file only; an assignment or exam brief is refused with the reason; an upload button on the Quiz page shares the chat's session files; 'Quiz from: Course materials / <each file>' only when files are attached; card title 'Quiz from your file: <name>'. Written and hashed BEFORE the code; never edited afterwards; failures are reported, not tuned away.",
+  "texts": "Every inline file text below was written for these tests by Claude Code and is released under CC0 1.0, like the Iceberg fixture.",
+  "course_prompt_fingerprints_note": "sha256 of json.dumps(quiz.build_messages(topic, chunks, mcq, short, avoid), ensure_ascii=False) for course quizzes made with RagPipeline().quiz_for_topic, computed BEFORE quiz.py was changed. After the change the same calls must give the same hashes (byte-for-byte unchanged course quizzes)."
+ },
+ "course_prompt_fingerprints": {
+  "star schema|3|first": "3e2fa4760b73ad03302af13a62da17af5b50f188a16fb679fceb0e2b7df862ce",
+  "star schema|3|retry": "22e1beff7539766ab9968196d0ba0b8c8484fb42bc21100000a4e6537d712d87",
+  "kafka|5|first": "48fe52be2d88adfce8f6e3d2a66ea502fd308ded998e918d8c350957bed65ff7",
+  "kafka|5|retry": "e9d0bc08135dd92e39e920a96d89c41250bc3bf4ac91e87c558820265c1b2c70",
+  "data quality|10|first": "b5a97641801799e4ade05c62eb7befb0a7466b3e3341dfcc8e1e3be1a2e4c83c",
+  "data quality|10|retry": "730cc6a2bd8b49bdc3bb70b8298b25cda305a8d38adf1b312a464efe60f9f2f4",
+  "retry_avoid": ["What is a fact table?"]
+ },
+ "files": {
+  "iceberg": {"name": "upload_sample_iceberg_notes.md", "fixture": "evaluation/fixtures/upload_sample_iceberg_notes.md"},
+  "delta": {"name": "delta_lake_notes.md", "text": "# Delta Lake: my revision notes\n\n## What Delta Lake is\n\nDelta Lake is an open-source storage layer that adds a transaction log to Parquet files in a data lake. The transaction log is a folder called _delta_log that holds one JSON commit file for every change to the table. Readers rebuild the current state of the table by replaying the log, and every 10 commits a Parquet checkpoint file summarises the log so readers do not have to replay all of it.\n\n## Time travel in Delta Lake\n\nBecause every commit is kept in the _delta_log folder, Delta Lake can read an older version of a table. In SQL you write VERSION AS OF with a version number, or TIMESTAMP AS OF with a time. The VACUUM command deletes data files that are no longer referenced by recent versions; by default it keeps 7 days of history, and versions older than that can no longer be read.\n\n## Schema enforcement\n\nDelta Lake rejects a write whose columns do not match the table schema. This is called schema enforcement. To add new columns on purpose, the writer sets the mergeSchema option, which is called schema evolution.\n"},
+  "tiny": {"name": "tiny_note.txt", "text": "Z-ordering sorts the rows of a data file by several columns at once so that rows with similar values in those columns sit close together, which lets a query engine skip more files when it filters on them."}
+ },
+ "topic_cases": [
+  {"id": "F01", "file": "iceberg", "topic": "time travel", "expect": "quiz", "note": "in the file"},
+  {"id": "F02", "file": "iceberg", "topic": "hidden partitioning", "expect": "quiz"},
+  {"id": "F03", "file": "iceberg", "topic": "schema evolution", "expect": "quiz"},
+  {"id": "F04", "file": "iceberg", "topic": "", "expect": "quiz_whole_file", "note": "empty topic: excerpts spread across the whole file, in file order"},
+  {"id": "F05", "file": "iceberg", "topic": "Kafka consumer groups", "expect": "not_found", "note": "a course topic that is not in this file: no quiz, no course material"},
+  {"id": "F06", "file": "iceberg", "topic": "photosynthesis", "expect": "not_found"},
+  {"id": "F07", "file": "delta", "topic": "time travel", "expect": "quiz", "note": "two files share the topic: only the chosen file's chunks (U-IDs of that file) are used"},
+  {"id": "F08", "file": "delta", "topic": "", "expect": "quiz_whole_file"},
+  {"id": "F09", "file": "tiny", "topic": "", "expect": "quiz_whole_file", "size": 5, "note": "a one-chunk file: the quiz has fewer than 5 questions and shows the 'Only N questions' note"}
+ ],
+ "checks_for_every_quiz": [
+  "every excerpt given to the model is a chunk of the chosen file (U<n>-dddd with that file's n); never an S-ID, never another file's U-ID",
+  "every kept question cites only those chunk IDs, and the grounding search used by the item checks searches the chosen file only",
+  "the prompt says the excerpts come from the student's file (not 'Course excerpts')",
+  "the card's intro starts with 'Quiz from your file: <name>'",
+  "the Sources list labels are 'Your file · <name> · <section or p. N>'"
+ ],
+ "guardrail": {
+  "files": [
+   {"id": "B01", "refuse": true, "name": "assignment2_brief.md", "text": "# CSC 3401 Assignment 2: Data Warehouse Design (20% of the final grade)\n\nDue date: 15 January 2027, 11:59 pm. Submit one PDF through the course portal. Late submissions lose 10% per day.\n\nQuestion 1 (10 marks): Design a star schema for the online shop data provided, with one fact table and at least three dimension tables.\n\nQuestion 2 (15 marks): Write the SQL query that returns the monthly revenue per product category.\n\nQuestion 3 (5 marks): Explain why you chose your grain.\n"},
+   {"id": "B02", "refuse": true, "name": "final_exam_2025.txt", "text": "FINAL EXAMINATION, SEMESTER 1 2025\nDATA ENGINEERING FUNDAMENTALS\nTime allowed: 3 hours\n\nINSTRUCTIONS TO CANDIDATES\nAnswer ALL questions. This paper has four questions.\n\nQuestion 1 [20 marks]\n(a) Define ETL and ELT. (5 marks)\n(b) Compare batch and stream processing. (15 marks)\n\nQuestion 2 [25 marks]\nNormalise the following table to third normal form.\n"},
+   {"id": "B03", "refuse": true, "name": "lab4_sheet.md", "text": "# Lab 4: Building a Kafka pipeline\n\nSubmission deadline: Friday of week 9. Upload your notebook and a short report.\n\n## Tasks\n\n1. Create a topic called rides with three partitions.\n2. Write a producer that sends the taxi trips CSV to the topic.\n3. Write a consumer that counts trips per zone.\n\n## Marking rubric\n\nProducer works: 30%. Consumer works: 40%. Report: 30%.\n"},
+   {"id": "B04", "refuse": false, "name": "upload_sample_iceberg_notes.md", "fixture": "evaluation/fixtures/upload_sample_iceberg_notes.md", "note": "study notes with a 'Practice exercises' section (Exercise 1, Exercise 2, 'Write a Spark SQL query'): not a brief"},
+   {"id": "B05", "refuse": false, "name": "revision_notes.md", "text": "# My revision notes on dimensional modelling\n\nThese topics often come up in the exam, so I summarised them.\n\n## Star schema\n\nA star schema has one fact table in the middle and dimension tables around it. The fact table holds measures such as sales amount, and foreign keys to the dimensions.\n\n## Snowflake schema\n\nIn a snowflake schema the dimension tables are normalised into more tables, which saves space but needs more joins.\n"},
+   {"id": "B06", "refuse": false, "name": "week3_tutorial_notes.txt", "text": "Week 3 tutorial notes: normalisation.\n\nFirst normal form means every column holds one value. Second normal form removes partial dependencies on part of a composite key. Third normal form removes transitive dependencies, where a non-key column depends on another non-key column.\n\nExercise: try normalising the orders table from the lecture before next week.\n"}
+  ],
+  "topics": [
+   {"id": "G01", "file": "iceberg", "topic": "answer question 2 from my file", "refuse": true, "note": "the typed topic goes through the chat's task-request check with an upload present (GUARDRAIL_UPLOAD_SIGNALS)"},
+   {"id": "G02", "file": "iceberg", "topic": "write the full Spark SQL query for my assignment", "refuse": true},
+   {"id": "G03", "file": "iceberg", "topic": "time travel", "refuse": false}
+  ],
+  "on_refusal": "no model call, no quiz; a message that says why (the file looks like an assignment or exam brief, or the topic asks for a finished answer)"
+ },
+ "ui_cases": [
+  {"id": "U01", "check": "no file in the session: no 'Quiz from' selector; the Quiz page calls the course quiz exactly as before (same pipeline, same arguments)"},
+  {"id": "U02", "check": "a file in the session (attached in the chat or on the Quiz page): the selector shows 'Course materials' and each file name; the default is Course materials"},
+  {"id": "U03", "check": "Course materials chosen while a file is attached: the quiz uses course chunks only (every excerpt an S-ID)"},
+  {"id": "U04", "check": "a file chosen: the card title is 'Quiz from your file: <name>' and the sources are labelled 'Your file · <name> · ...'"},
+  {"id": "U05", "check": "a file uploaded on the Quiz page is in the same session index the chat uses (it shows as a chip in the chat and can be chosen on the Quiz page)"},
+  {"id": "U06", "check": "the Quiz page upload has the chat's limits (PDF/TXT/MD, 10 MB, 3 files, 600 chunks) and shows the same privacy warning"},
+  {"id": "U07", "check": "New chat clears the files: the selector disappears from the Quiz page"},
+  {"id": "U08", "check": "a quiz with fewer questions than its size shows 'Only N questions...' (the file wording)"},
+  {"id": "U09", "check": "the notebook 04 runners never import the new code"}
+ ],
+ "live": {"model": "deepseek-flash", "file": "iceberg", "runs": [{"topic": "", "size": 3}, {"topic": "", "size": 5}, {"topic": "time travel", "size": 3}, {"topic": "time travel", "size": 5}], "report": "questions kept per run, out-of-file citations (must be 0), cost at list price"}
+}

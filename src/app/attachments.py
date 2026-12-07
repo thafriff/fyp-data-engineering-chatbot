@@ -150,3 +150,41 @@ def above_input(slot, model: str) -> None:
                     st.html(_chip_html(record.name, record.size_bytes, title), width="content")
                     st.button(settings.UPLOAD_REMOVE_LABEL.format(name=record.name), key=f"ui_fileremove_{record.number}",
                               type="tertiary", on_click=_remove, args=(record.number,))
+
+
+# ---------------------------------------------------------------- an upload button on a page (Quiz page; author, 2026-12-07)
+
+def page_upload(prefix: str, model: str, load_pipeline: Callable, label: str) -> None:
+    """An upload button on a page other than the chat, for the SAME session files (st.session_state["uploads"]): a file added here
+    shows in the chat, and a file attached in the chat shows here. Same types, 10 MB limit, checks and messages (index), the same
+    warning (warning(model)) under it, and the session's files as chips with an x. After indexing, the uploader is replaced by a
+    fresh empty one (a new key), so a file is never indexed twice."""
+    if not settings.UPLOADS_ENABLED:
+        return
+    count = st.session_state.get(f"{prefix}_upload_n", 0)
+    files = st.file_uploader(label, type=list(settings.UPLOAD_TYPES), accept_multiple_files=True, key=f"{prefix}_upload_{count}",
+                             max_upload_size=settings.UPLOAD_MAX_MB)
+    st.caption(f":material/shield: {warning(model)}")
+    if files:
+        st.session_state[f"{prefix}_upload_lines"] = index(files, load_pipeline)
+        st.session_state[f"{prefix}_upload_n"] = count + 1
+        st.rerun()
+    lines = st.session_state.pop(f"{prefix}_upload_lines", None)
+    if lines:
+        show_lines(lines, hint=False)
+    page_chips(prefix)
+
+
+def page_chips(prefix: str) -> None:
+    """The session's files as chips (name, size, x to remove), as above the chat box."""
+    uploads = session_uploads()
+    if not uploads.files:
+        return
+    with st.container(key=f"ui_attached_{prefix}", horizontal=True, vertical_alignment="center"):
+        for record in uploads.files:
+            with st.container(key=f"ui_filechip_{prefix}_{record.number}", horizontal=True, vertical_alignment="center", gap=None,
+                              width="content"):
+                title = settings.UPLOAD_CHIP_TITLE.format(name=record.name, chunks=len(record.chunk_ids))
+                st.html(_chip_html(record.name, record.size_bytes, title), width="content")
+                st.button(settings.UPLOAD_REMOVE_LABEL.format(name=record.name), key=f"ui_fileremove_{prefix}_{record.number}",
+                          type="tertiary", on_click=_remove, args=(record.number,))

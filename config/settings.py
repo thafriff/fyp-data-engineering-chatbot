@@ -617,7 +617,34 @@ SPELL_SKIP_WORDS = ["apa", "itu", "ini", "nak", "tak", "tidak", "macam", "mana",
                     "boleh", "saya", "aku", "kau", "awak", "dengan", "untuk", "dalam", "dan", "atau", "yang", "ada", "tiada", "takde",
                     "dah", "sudah", "belum", "lagi", "jer", "pun", "kan", "kot", "lah", "sikit", "bagi", "tolong", "terangkan",
                     "contoh", "beza", "perbezaan", "maksud", "faham", "penat", "pening", "serabut", "bestnya", "gila", "siap",
-                    "jom", "alamak", "aduh", "betul", "salah", "sangat", "sama", "kasih", "terima", "camne", "camana", "ajar"]
+                    "jom", "alamak", "aduh", "betul", "salah", "sangat", "sama", "kasih", "terima", "camne", "camana", "ajar",
+                    # 2026-12-05 ("maaf saya tak faham cuba explain lagi" fell back; "maaf" was corrected to "haaf"):
+                    "maaf", "cuba", "try", "sorry", "sori", "kita", "korang", "dorang", "dia", "nya", "mcm", "x", "tk", "tolonglah",
+                    "please", "pls", "plz", "explain", "jelaskan", "huraikan", "ulang", "semula", "balik", "kali", "satu", "lagi", "masih",
+                    "still", "lagi", "betul2", "langsung",
+                    # 2026-12-06 (quiz size "quiz me on kafka 10 soalan": "soalan" was corrected to "solan"):
+                    "soalan", "dua", "tiga", "empat", "lima", "enam", "tujuh", "lapan", "sembilan", "sepuluh"]
+# Common Malay words also never count as a follow-up's own topic (conversation.topic_words, 2026-12-05), so a Malay refer-back
+# ("maaf saya tak faham cuba explain lagi") is searched with the earlier topic. EXCEPT these casual/feeling words, which stay
+# topic words so "bestnya" is searched alone and still gets the friendly nudge, and "penat" keeps its emotional route.
+FOLLOWUP_MALAY_TOPIC_EXCEPTIONS = ["bestnya", "penat", "pening", "serabut", "gila", "alamak", "aduh", "jom", "siap", "betul",
+                                   "salah", "sangat", "sama", "kasih", "terima"]
+# Malay question openers rewritten to English at the START of the search text only (src/core/search_text.py, 2026-12-05:
+# "apa itu etl" fell back as a first message). Pairs (Malay as typed, English).
+SEARCH_MALAY_OPENERS_ENABLED = True
+SEARCH_MALAY_OPENERS = [
+    ("apa itu", "what is"), ("apa tu", "what is"), ("apakah itu", "what is"), ("apakah", "what is"), ("apa maksud", "what is"),
+    ("apa maksudnya", "what is"), ("apa makna", "what is"), ("apa erti", "what is"), ("maksud", "what is"),
+    ("apa beza", "difference between"), ("apa perbezaan", "difference between"), ("beza", "difference between"),
+    ("kenapa", "why"), ("mengapa", "why"), ("macam mana nak", "how to"), ("macam mana", "how"), ("camne nak", "how to"),
+    ("camne", "how"), ("camana", "how"), ("bagaimana", "how"), ("bila nak guna", "when to use"), ("bila guna", "when to use"),
+    ("terangkan", "explain"), ("jelaskan", "explain"), ("huraikan", "explain"),
+]
+# Common Malay connector words translated ANYWHERE in the search text (whole words; same switch). Only unambiguous Malay words.
+SEARCH_MALAY_WORDS = {
+    "dengan": "and", "dan": "and", "atau": "or", "dalam": "in", "perlu": "need", "kena": "need", "buat": "make", "guna": "use",
+    "gunakan": "use", "kita": "we", "untuk": "for", "antara": "between", "kepada": "to", "daripada": "from", "contoh": "example",
+}
 SPELL_PROTECTED_TERMS = ["dbt", "elt", "etl", "olap", "oltp", "bigquery", "gcp", "aws", "kafka", "spark", "pyspark",
                          "hdfs", "parquet", "airflow", "kestra", "terraform", "docker", "postgres", "sql", "nosql",
                          "json", "csv", "api", "cdc", "mcar", "mnar", "duckdb", "snowflake"]
@@ -722,7 +749,9 @@ SIMPLIFY_ENABLED = True
 SIMPLIFY_PATTERN = (r"\b(?:simpl(?:er|est|ify|ified|y put)|in simple (?:terms|words|english)|simple (?:sentence|words|terms|"
                     r"explanation|way|version)|easier (?:way|to understand|words)?|eli5|explain (?:it )?like (?:i'?m|i am)|"
                     r"layman|in (?:one|a|1|single) (?:sentence|line)|one[- ]liner|shorter|briefly|in short|tl;?dr|"
-                    r"summari[sz]e|dumb (?:it )?down|plain (?:english|words))\b")
+                    r"summari[sz]e|dumb (?:it )?down|plain (?:english|words)|"
+                    # Malay/Manglish (2026-12-05: "simple sikit la"): simple/senang/mudah/ringkas/pendek + sikit, or ringkaskan
+                    r"(?:simple|senang|mudah|ringkas|pendek) s(?:i)?kit|ringkaskan|pendekkan|senangkan|mudahkan)\b")
 SIMPLIFY_INSTRUCTION = ("The student asked for a simpler answer. Answer in at most 3 short sentences in plain everyday words, "
                         "as if to a beginner: no list, no table and no extra points. Keep the chunk ID in square brackets "
                         "after each fact.")
@@ -799,13 +828,26 @@ FOLLOWUP_REFERBACK_WORDS = [
     # added 2026-12-02 (Malay follow-ups, "bagi example sikit" fell back; the H01 gap): ways of asking for more or a plainer version
     "bagi", "sikit", "contoh", "lagi", "terangkan", "tolong", "boleh", "faham", "senang", "mudah", "ringkas", "pendek", "ajar",
     "tak", "nak", "dia", "tu", "ni", "itu", "ini",
+    # added 2026-12-05 (author's test: "simple sikit la" got the nudge, because "la" counted as a topic word): Malay particles
+    # and Malay "make it simpler/shorter" verbs
+    "la", "lah", "je", "jer", "jek", "ya", "kot", "kan", "pun", "eh", "weh", "wei", "skit",
+    "ringkaskan", "senangkan", "mudahkan", "pendekkan",
+    # added 2026-12-05 ("can you please gimme an example" was searched alone and matched an unrelated example): casual
+    # English and Manglish ways of asking for more
+    "gimme", "lemme", "wanna", "gonna", "got", "ah", "ar", "leh", "meh", "lor", "wor", "deeper", "deep", "continue", "expand",
+    "dive", "go", "plz", "pls", "bit", "abit", "little", "lil", "kinda", "sorta", "real", "actual", "proper", "another", "different",
 ]
 FOLLOWUP_GENERIC_WORDS = [
     "advantages", "disadvantages", "advantage", "disadvantage", "pros", "cons", "benefits", "benefit", "drawbacks", "drawback",
     "uses", "use", "usage", "steps", "step", "purpose", "types", "type", "kinds", "kind", "limitations", "limitation",
     "problems", "problem", "issues", "issue", "real", "world", "life", "case", "cases", "scenario", "scenarios", "practice",
     "important", "importance", "difference", "differences", "work", "works", "working", "code", "query", "answer", "solution",
+    # 2026-12-05: "why do we need it" / "why does it matter" are refer-backs with no topic of their own
+    "need", "needs", "needed", "matter", "matters", "useful", "used",
 ]
+# A pure refer-back ("simpler please") whose combined search falls below the threshold is searched again with the earlier topic
+# alone (2026-12-05; the combination diluted "what is olap" from 0.708 to 0.679).
+FOLLOWUP_REFERBACK_RESCUE_ENABLED = True
 # Topic offer state: after an emotional reply with a topic offer, the next message is checked first (whole message, normalised).
 OFFER_AFFIRMATIVE_PATTERN = (r"(yes|yes please|yeah|yea|yep|yup|ya|sure|sure thing|ok|okay|ok sure|okay sure|alright|please|"
                              r"go ahead|lets go|let s go|why not|boleh|ok boleh|can|ok can)")
@@ -826,6 +868,28 @@ GUARDRAIL_PRESSURE_PATTERNS = [
 # than in general English (pyspellchecker's English word list) and seen at least COURSE_TERM_MIN_COUNT times in the chunks. The
 # threshold (10x) was fixed before looking at any word: weather 2.2x, today 0.5x, check 1.6x are not course terms; elt, spark
 # (419x), streaming (169x), quality (41x), schema are. So "what about the weather today?" still gets the fallback.
+# CLOSE TERMS (author, 2026-12-06: "data leak" meant "data lake"): real-word and split-word confusions that the spelling corrector
+# cannot catch, because every word is a real English word. The table CLOSE_TERMS_FILE was generated from the knowledge base
+# (evaluation/close_terms/generate_draft.py) and REVIEWED AND APPROVED BY THE AUTHOR row by row (2026-12-06). Two actions:
+#   auto    - a split word or a phrase with no meaning of its own ("pipe line", "star scheme", "data where house", "skema"): fixed in
+#             the SEARCH TEXT only (src/core/close_terms.py, inside RagPipeline.search_text, before spelling correction), kept only
+#             when the fixed text's top-1 score is higher, and the model gets the existing "Assuming you mean ..." hint line;
+#   suggest - a real word or phrase ("leak", "quarry", "data leak"): never changed; after a fallback the student is offered a
+#             "Did you mean ...?" button (src/core/suggest.py), unless one of the row's guard words is in the message
+#             ("how do I PREVENT a data leak" -> no suggestion).
+# The table's protected pairs (ETL/ELT, OLAP/OLTP, data/date, ...) are never corrected into each other. Test set hashed before the
+# code: evaluation/close_terms_cases.json.
+CLOSE_TERMS_ENABLED = True           # the auto step; suggestions have their own switch below
+CLOSE_TERMS_FILE = PROJECT_ROOT / "config" / "close_terms.json"
+# Quiz and study plan TOPICS get the same handling as a chat question (author, 2026-12-06: "quiz me on kfka"): greetings, close terms
+# and spelling correction (RagPipeline.topic_fix). When a real typo was fixed (not a British spelling or a common word) the quiz or
+# plan is made on the corrected topic and the card shows this note; a fallback or a declined plan gets the same "Did you mean" button.
+TOPIC_ASSUMED_NOTE = "Assuming you mean **{topic}**."
+# "Did you mean ...?" after a fallback (src/core/suggest.py, 2026-12-06): the reviewed close-term table's suggest rows are tried on
+# the question; a version that reaches SIMILARITY_THRESHOLD is offered as a clickable suggestion. The fallback itself is unchanged.
+SUGGEST_ENABLED = True
+SUGGEST_MAX_SEARCHES = 12           # embedding searches at most per fallback (about 10 ms each)
+SUGGEST_LABEL = "Did you mean: {question}"
 FOLLOWUP_RESCUE_ENABLED = True
 COURSE_TERM_MIN_COUNT = 5
 COURSE_TERM_MIN_RATIO = 10
@@ -1235,6 +1299,16 @@ DEV_CITATION_MSG_OUTSIDE = ("One reference in this answer pointed to course mate
                             "removed. The sources listed above are the ones it actually used.")
 DEV_CITATION_MSG_MALFORMED = "Malformed citation, not a chunk ID: {tokens}."
 
+# Mermaid diagrams in answers (src/core/diagrams.py; display only, author 2026-12-06, option A). Streamlit draws a ```mermaid
+# block. One whose code matches a retrieved chunk's Mermaid code is drawn with this caption under it ({n} = that excerpt's
+# citation number); one that matches none is shown as plain code, so no unsourced diagram is drawn. Match = at least
+# DIAGRAM_MATCH_MIN_SHARE of the diagram's lines (trimmed, lower case) found in one chunk's Mermaid code, and at least
+# DIAGRAM_MATCH_MIN_LINES lines (so a bare "graph LR" header never matches on its own).
+DIAGRAM_CAPTION = "*Diagram from the course material [{n}]*"
+DIAGRAM_CAPTION_UPLOAD = "*Diagram from your file [{n}]*"
+DIAGRAM_MATCH_MIN_SHARE = 0.8
+DIAGRAM_MATCH_MIN_LINES = 2
+
 # ---------------------------------------------------------------------------
 # NOTEBOOK 04: JUDGING (plan sections 2 and 4), used by evaluation/notebook04/run_judging.py
 # None of these models is a candidate. Prices were read on NB04_PRICES_CHECKED. The judge returns only marks and 1-5
@@ -1460,9 +1534,33 @@ QUIZ_REQUEST_PATTERNS = [
 QUIZ_TRAILING_WORDS = ["please", "pls", "plz", "thanks", "thank you", "thx", "now"]
 QUIZ_MCQ_COUNT = 2                  # approved format: 2 multiple-choice + 1 short answer
 QUIZ_SHORT_COUNT = 1
-QUIZ_MIN_ITEMS = 2                  # fewer items than this after one retry -> no quiz (never invented filler)
+QUIZ_MIN_ITEMS = 2                  # fewer items than this after QUIZ_MAX_ATTEMPTS -> no quiz (never invented filler)
 QUIZ_SUPPORT_MIN_SHARE = 0.5        # at least half of the correct answer's content words appear in its cited chunks
-QUIZ_MAX_OUTPUT_TOKENS = 1500       # one quiz in JSON (three items with explanations) needs about 600-900 tokens
+QUIZ_MAX_OUTPUT_TOKENS = 1500       # size 3 (each size has its own limit in QUIZ_SIZES): three items need about 600-900 tokens
+# QUIZ SIZE (author, 2026-12-06): the student picks 3, 5 or 10 questions; 3 is the default and behaves exactly as before (2 + 1,
+# top 5 excerpts, 1,500 output tokens). Bigger quizzes get more excerpts and a bigger output limit; the threshold (on the top result),
+# the item checks, QUIZ_MIN_ITEMS and QUIZ_FEWER_NOTE are unchanged: never padded with weak questions. Cases hashed before the code:
+# evaluation/quiz_size_cases.json (f0b90fa5...).
+QUIZ_SIZES = {3: {"mcq": 2, "short": 1, "top_k": None, "max_tokens": 1500},     # top_k None = TOP_K (5), as before
+              5: {"mcq": 4, "short": 1, "top_k": 8, "max_tokens": 2500},
+              10: {"mcq": 7, "short": 3, "top_k": 12, "max_tokens": 4000}}
+QUIZ_DEFAULT_SIZE = 3
+QUIZ_LOCAL_MAX_SIZE = 5             # the offline model (qwen3.5:2b on a 4 GB GPU, 4,096-token context) makes 3 or 5 only
+# Excerpts past the first TOP_K are kept only when they score at or above this, so a bigger quiz never draws on weakly related
+# material (the first TOP_K follow the chat rule: only the top result must pass the threshold).
+QUIZ_EXTRA_MIN_SCORE = 0.70
+# A size in a chat message: a number (digits or a word) followed by a questions word, anywhere in the request ("quiz me on kafka with
+# 10 questions", "give me ten questions about spark", "quiz me on kafka 10 soalan"). Removed from the topic. Other numbers go to the
+# nearest size (a tie goes up: 4 -> 5).
+QUIZ_SIZE_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                   "fifteen": 15, "twenty": 20, "satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
+                   "lapan": 8, "sembilan": 9, "sepuluh": 10}
+QUIZ_SIZE_PATTERN = (r"(?:,\s*|\b(?:with|in)\s+)?\b(?P<n>\d{1,3}|" + "|".join(QUIZ_SIZE_WORDS) + r")\s+"
+                     r"(?:(?:practice|quiz|test|mcq)\s+)?(?:questions?|qs|soalan|mcqs?)\b")
+QUIZ_SIZE_LABEL = "Questions"
+QUIZ_SIZE_HELP = "3 is a quick check; 10 covers more of the topic and takes longer to make."
+QUIZ_LOCAL_SIZE_NOTE = "The offline model makes at most {max} questions, so this quiz has {max} instead of {asked}."
+QUIZ_SIZE_ROUNDED_NOTE = "Quizzes come in 3, 5 or 10 questions, so you get {size} for the {asked} you asked for."
 QUIZ_SYSTEM_PROMPT = (
     "You write short practice quizzes for undergraduate data engineering students. Use ONLY the course excerpts you are given: "
     "every question must be answerable from them, every answer must be stated in them, and nothing may come from outside them. "
@@ -1491,10 +1589,14 @@ QUIZ_FORMAT_INSTRUCTION = (
 QUIZ_META_REFERENCE_PATTERNS = [r"\bexcerpts?\b", r"\bthe (?:text|passage|recap|summary|materials?|sources?)\b", r"\baccording to\b",
                                 r"\b(?:mentioned|listed|described|stated) (?:in|above|here)\b"]
 QUIZ_NEGATIVE_PATTERNS = [r"\b(?:NOT|EXCEPT)\b", r"(?i)\bwhich (?:of the following|one|option) (?:is|are|does|do|would) not\b"]
+# Retries (2026-12-06, the author's Kafka quiz showed 2 questions): a retry used to avoid only the questions already KEPT, so the model
+# wrote the same failing question again ("What do tumbling windows do to stream time?" failed both times). Now it avoids every earlier
+# question, kept or failed, and there is one more attempt (QUIZ_MAX_ATTEMPTS). Still short -> QUIZ_FEWER_NOTE says so clearly.
+QUIZ_MAX_ATTEMPTS = 3               # the first try + 2 retries, each for the missing questions only
 QUIZ_RETRY_INSTRUCTION = (
     "Some questions did not pass the checks. Write {mcq} more multiple-choice question(s) and {short} more short-answer "
     "question(s) on the same topic, from the same excerpts, with the same JSON keys and rules. They must be different from these "
-    "questions:\n{avoid}"
+    "earlier questions, and should cover a different point of the excerpts than the ones that did not pass:\n{avoid}"
 )
 QUIZ_JSON_SCHEMA = {      # Ollama structured output (local mode); the cloud models get JSON mode and the instruction above
     "type": "object",
@@ -1514,7 +1616,58 @@ QUIZ_FAILED_MESSAGE = ("I couldn't make a reliable quiz from the course material
 QUIZ_FAILED_LOCAL_MESSAGE = ("The offline model couldn't make a reliable quiz on this topic (too few questions passed the checks). "
                              "Try again, or choose the cloud model in the sidebar.")
 QUIZ_INTRO = "**Quiz: {topic}.** {n} questions from the course materials. Answer them, then press *Check answers*."
-QUIZ_FEWER_NOTE = "Only {n} questions passed the grounding checks, so this quiz is shorter than usual."
+QUIZ_FEWER_NOTE = ("Only {n} questions could be made from the course material on this topic: the others did not pass the "
+                   "checks that every question is answered by the course text.")
+# QUIZ FROM YOUR FILE (author, 2026-12-07; Quiz page only, src/core/file_quiz.py; cases hashed before the code:
+# evaluation/file_quiz_cases.json, b3575c17...). A quiz from ONE of the session's uploaded files and nothing else: the excerpts and
+# the grounding search are that file's chunks only (never the course, never another file). An empty topic spreads the excerpts
+# across the whole file, in file order. Course quizzes are unchanged (source=None keeps every prompt byte-identical).
+QUIZ_FILE_SYSTEM_PROMPT = (
+    "You write short practice quizzes for undergraduate data engineering students from their own study notes. Use ONLY the "
+    "excerpts from the student's file you are given: every question must be answerable from them, every answer must be stated in "
+    "them, and nothing may come from outside them. Write in simple English. Reply with JSON only."
+)
+# Round 2 (2026-12-07, after round 1 of the hashed cases; both reported): a topic also counts as covered when one chunk of the file
+# mentions every content word of it (file_quiz.topic_chunks). Round 1 used the course rule alone and missed "time travel" (0.668),
+# "schema evolution" (0.636) and Delta's "time travel" (0.602); the off-topic cases scored 0.56 and mention none of their words.
+FILE_QUIZ_WORD_RULE = True
+QUIZ_FILE_EXCERPTS_HEADER ="Excerpts from the student's file:"
+QUIZ_FILE_WHOLE_TOPIC = "the main ideas of the student's file"     # the prompt's topic line when no topic is given
+QUIZ_FILE_INTRO = "**Quiz from your file: {name}.** {n} questions{on}. Answer them, then press *Check answers*."
+QUIZ_FILE_INTRO_ON = " on {topic}"
+QUIZ_FILE_FEWER_NOTE = ("Only {n} questions could be made from your file: the others did not pass the checks that every question "
+                        "is answered by the file's own text.")
+QUIZ_FILE_FAILED_MESSAGE = ("I couldn't make a reliable quiz from {name}: too few questions passed the checks that every question "
+                            "is answered by the file's own text. Try a topic that the file explains in some detail.")
+QUIZ_FILE_NOT_FOUND = ("{name} doesn't seem to cover \"{topic}\", so there is no quiz. Try another topic from the file, or leave "
+                       "the topic empty for questions from the whole file.")
+QUIZ_FILE_BRIEF_REFUSED = ("{name} looks like an assignment, lab sheet or exam paper ({why}), so I won't make a quiz from it: "
+                           "a quiz would answer its questions. Upload your own notes or the course reading instead, or ask about "
+                           "the concepts in the chat.")
+QUIZ_FILE_TASK_REFUSED = ("This asks for an answer to a task rather than a topic, so there is no quiz. Type a topic from the file, "
+                          "or leave it empty for questions from the whole file. For help with an assessed task, ask in the chat: "
+                          "you get hints and steps, not the solution.")
+# The file guardrail: a file is refused as a brief when it shows at least QUIZ_FILE_BRIEF_MIN_KINDS different kinds of brief signal
+# (one alone is common in notes: "this comes up in the exam", "Exercise 1").
+QUIZ_FILE_BRIEF_MIN_KINDS = 2
+QUIZ_FILE_BRIEF_PATTERNS = {
+    "marks": r"[(\[]\s*\d+\s*marks?\s*[)\]]|\b\d+\s+marks\b",
+    "grade weight": r"\b\d+\s*%\s*of the (?:final |overall |total )?(?:grade|marks?|assessment|module|course)\b",
+    "deadline": r"\b(?:due date|due by|deadline|submit (?:by|before|through|via|one|your|it)|late submissions?)\b",
+    "exam paper": r"\b(?:examination|exam paper|time allowed|instructions to candidates|answer all (?:the )?questions)\b",
+    "marking rubric": r"\b(?:marking (?:rubric|scheme|criteria|guide)|grading (?:rubric|criteria)|rubric)\b",
+    "assignment title": r"(?im)^\W*(?:assignment|coursework|lab|tutorial sheet|project brief)\s*\d+\b",
+}
+# A typed file-quiz topic that asks for a task to be done ("answer question 2 from my file") is refused, beside the chat's own
+# task-request check (guardrail.detect_task_request with the upload signals), which needs a production verb.
+QUIZ_FILE_TASK_PATTERNS = [r"\b(?:answer|solve|do|complete|finish|attempt)\b.*\b(?:question|exercise|task|problem|part)\s*\d"]
+QUIZ_FROM_LABEL = "Quiz from"
+QUIZ_FROM_COURSE = "Course materials"
+QUIZ_FILE_TOPIC_LABEL = "Topic in the file (optional)"
+QUIZ_FILE_TOPIC_HELP = "Leave it empty for questions from the whole file."
+QUIZ_UPLOAD_LABEL = "Add a file"      # the Quiz page's own upload button (the same session files as the chat)
+QUIZ_CHECKS_LABEL = "How this quiz was checked"     # an expander under the card: every attempt, every question, pass or why not
+QUIZ_CHECKS_ROUND = "Attempt {attempt}: asked for {mcq} multiple choice and {short} short answer"
 QUIZ_CHECK_LABEL = "Check answers"
 QUIZ_SELF_MARK_LABELS = ("I had this", "Not yet")
 QUIZ_WAITING_LOCAL = "Writing a quiz with the offline model (this can take a minute)..."
@@ -1537,6 +1690,15 @@ PLAN_MAX_HOURS = 40
 PLAN_MIN_SUBTOPIC_MINUTES = 10
 PLAN_MAX_SUBTOPIC_MINUTES = 45          # no sub-topic needs more than one session (a 24-chunk section would otherwise take a whole plan)
 PLAN_MINUTES_PER_CHUNK = 8             # time a sub-topic needs per chunk of material (read it, ask the suggested questions)
+# Sub-topic titles and resource sections (author, 2026-12-07; cases evaluation/plan_fix_cases.json, hashed first):
+# a leading section number is removed from a shown title ("2.  Ingestion Patterns", "8.5 Data Lakes", "Chapter 13 ...", "6) ...");
+# a bare number with no "." or ")" is part of the name ("5 Vs of Big Data"), and "3NF" / "03-data-warehouse" have no space after it.
+PLAN_TITLE_NUMBER_PATTERN = r"^\s*(?:chapter\s+\d+[.:]?\s+|\d+(?:\.\d+)+\.?\s+|\d+[.)]\s+)"
+# sections that only point elsewhere get no study time: by title, or when every chunk is a link list
+PLAN_RESOURCE_TITLE_PATTERN = (r"^(?:(?:additional|further|more|useful|other|learning|external|recommended)\s+)?"
+                               r"(?:resources|references|reading|readings|links|bibliography|reading list)$|^see also$")
+PLAN_LINK_PATTERN = r"https?://|\bwww\.|\[[^\]]+\]\([^)]+\)"
+PLAN_LINK_LIST_MIN_SHARE = 0.6           # a chunk is a link list when at least 60% of its lines hold a link
 PLAN_RETRIEVE_TOP_K = 60               # chunks retrieved per search when building a plan
 PLAN_MAX_EXPANSION_QUERIES = 4         # extra searches from the named course topic's TOPIC_DESCRIPTIONS phrases
 PLAN_MIN_CHUNKS = 3                    # in-scope rule: at least this many chunks at or above SIMILARITY_THRESHOLD ...
@@ -1602,6 +1764,12 @@ PLAN_JSON_SCHEMA = {
     "required": ["sessions"],
 }
 PLAN_WAITING_LOCAL = "Writing the plan's goals and questions with the offline model (this can take a minute or two)..."
+# Study plan page inputs (display only, author 2026-12-07): one Time box per unit (whole minutes, half hours, whole days, since the
+# planner rounds days to whole days), "Hours a day" only for days, numbers shown without trailing zeros, and the days total line.
+PLAN_FORM_DEFAULTS = {"minutes": 45, "hours": 3.0, "days": 3}
+PLAN_FORM_STEPS = {"minutes": 5, "hours": 0.5, "days": 1}
+PLAN_FORM_HOURS_PER_DAY_LABEL = "Hours a day"
+PLAN_FORM_DAYS_TOTAL = "{days} × {per_day} a day = {total} in total"
 PLAN_PAGE_TITLE = "Study plan"
 
 # ---------------------------------------------------------------- frontend design system (author's redesign brief, 2026-11-28)
@@ -1663,6 +1831,14 @@ UI_BRAND_BADGE = ""                 # no badge (author, 2026-12-01: "Prototype" 
 UI_NAV = (("app.py", "Chat", ":material/forum:"), ("pages/1_Study_plan.py", "Study plan", ":material/event_note:"),
           ("pages/2_Quiz.py", "Quiz", ":material/quiz:"), ("pages/4_Topics_and_sources.py", "Topics & sources", ":material/menu_book:"),
           ("pages/3_Model_comparison.py", "Model comparison", ":material/leaderboard:"))
+# LANDING PAGE (author, 2026-12-06): the DECA landing page (built in landing/, packed by landing/embed.py into src/app/landing.html)
+# is shown first when a browser opens the app, before the chat. Its buttons press hidden Streamlit buttons (src/app/landing.py), so
+# the session stays the same. Display only: no change to retrieval, prompts, routing or models. False = the app opens on the chat.
+LANDING_ENABLED = True
+LANDING_FILE = "src/app/landing.html"
+# landing-page button key -> the app page it opens (the keys match landing/src/data.js FEATURES[].key, plus "chat")
+LANDING_TARGETS = {"chat": "app.py", "plan": "pages/1_Study_plan.py", "quiz": "pages/2_Quiz.py",
+                   "topics": "pages/4_Topics_and_sources.py", "models": "pages/3_Model_comparison.py"}
 UI_HERO_EYEBROW = "Data Engineering Course Assistant"
 UI_HERO_TITLE = ("Learn data engineering, ", "grounded", " in your course.")      # the middle word is set in gold italics
 UI_HERO_SUBTITLE = ("Ask about SQL, ETL/ELT, pipelines, data cleaning, processing, quality, warehousing or big data. Answers come "
@@ -1681,6 +1857,18 @@ UI_TYPING_LOCAL = "Writing the answer..."
 UI_SOURCES_SCROLL_AFTER = 6         # a longer Sources list (a study plan can cite 50+ chunks) scrolls inside a box this tall
 UI_SOURCES_SCROLL_HEIGHT = 380
 UI_OTHER_PAGE_MODEL_NOTE = "Answers here use **{model}**. Change the model on the Chat page."
+# Topic input on the Study plan and Quiz pages (author, 2026-12-07): one button per knowledge-base topic (a click fills the topic box)
+# and a smaller box for a narrower topic. Button label -> the topic text sent; each was checked as a quiz topic (top result 0.745-0.847,
+# all at or above SIMILARITY_THRESHOLD) and as a 3-hour plan (all in scope), no model call. Typo handling still applies to the text.
+UI_TOPIC_BUTTONS = {"SQL": "SQL", "ETL / ELT": "ETL and ELT", "Data pipelines": "data pipelines", "Data cleaning": "data cleaning",
+                    "Data processing": "data processing", "Data quality": "data quality", "Data warehousing": "data warehousing",
+                    "Big data": "big data"}
+UI_TOPIC_BUTTONS_LABEL = "Topic"
+UI_TOPIC_TEXT_LABEL = "or type a narrower topic"
+UI_TOPIC_MISSING = "Pick a topic above or type one."
+# Chat page: shown at the top when the student came from a study plan's "Ask the chatbot" question; the plan is kept as they left it
+UI_PLAN_BACK_LABEL = "Back to your study plan"
+UI_PLAN_BACK_PAGE = "pages/1_Study_plan.py"
 UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
 # Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
 # D read aloud (the disabled Listen button) and E voice input (the microphone slot, only if time allows). C uploads is BUILT
@@ -1703,11 +1891,11 @@ UI_PLAN_STEPS = (("Name a topic", "A course topic or a part of one, such as data
 UI_PLAN_EYEBROW = "Study plan"
 UI_PLAN_BREAK = ":material/coffee: Break · {minutes} min"
 UI_PLAN_CHECKPOINT_WAITING = "Writing a checkpoint quiz from these sessions' material..."
-UI_QUIZ_SUBTITLE = ("Three questions from the course materials on any course topic, checked against the material before they are "
-                    "shown.")
-UI_QUIZ_STEPS = (("Pick a topic", "Any course topic, such as star schema, SQL joins or Kafka topics."),
-                 ("Answer three questions", "Two multiple choice and one short answer."),
-                 ("Check your answers", "Each answer is explained, with numbered sources from the course materials."))
+UI_QUIZ_SUBTITLE = ("3, 5 or 10 questions from the course materials or from your own file, checked against the material before "
+                    "they are shown.")
+UI_QUIZ_STEPS = (("Pick a topic", "Any course topic, such as star schema, SQL joins or Kafka topics, or one of your own files."),
+                 ("Answer the questions", "3, 5 or 10 of them: multiple choice and short answer."),
+                 ("Check your answers", "Each answer is explained, with numbered sources from the material it came from."))
 UI_QUIZ_KICKER = "Question {n} of {total} · {kind}"
 UI_QUIZ_KINDS = {"mcq": "Multiple choice", "short": "Short answer"}
 UI_COMPARISON_SUBTITLE = ("Notebook 04: the five candidates scored on the eight Table 3.9 criteria with the frozen weights and anchors. "

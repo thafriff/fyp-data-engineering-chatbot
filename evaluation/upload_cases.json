@@ -56,7 +56,7 @@
    "expect": {"turn2_search": "combined", "turn2_top1_source": "upload"}}
  ],
  "features_with_upload": [
-  {"id": "UF01", "text": "quiz me on Iceberg time travel", "expect": "quiz route; the quiz is made from the retrieved upload chunks"},
+  {"id": "UF01", "text": "quiz me on Iceberg time travel", "expect": "quiz route; COURSE MATERIALS ONLY: no upload chunk is retrieved or used, so this course-absent topic gets the course fallback (quizzes from a file are made on the Quiz page only)", "changed": "2026-12-08 by the author's decision; was: the quiz is made from the retrieved upload chunks (hash ad70019b...)"},
   {"id": "UF02", "text": "I have 1 hour to study data warehousing", "expect": "study plan built from the course materials only (an upload is not part of a plan)"},
   {"id": "UF03", "text": "hi", "expect": "small talk, unchanged"}
  ],

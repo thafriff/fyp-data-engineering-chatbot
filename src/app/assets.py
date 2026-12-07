@@ -1,7 +1,7 @@
 """
 SVG artwork for the chat interface (redesign, 2026-11-28): the Course Assistant emblem and two small glyphs. Display only.
 
-Original drawings: the emblem is three stacked rounded bars (the layers of a data pipeline) with a four-point spark (the assistant), in
+The emblem is the DECA logo (author, 2026-12-06): three stacked diamond plates with a four-point star, drawn here in SVG, in
 the gold of settings.UI_TOKENS. st.html strips inline <svg>, so the artwork reaches the page as CSS url() values (styles.token_css): the
 emblem as a background image (chat avatar, sidebar mark, hero), the glyphs as masks coloured by the theme.
 """
@@ -23,10 +23,11 @@ def emblem_svg(uid: str = "e") -> str:
         f'<linearGradient id="{uid}-b" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">'
         f'<stop offset="0" stop-color="{T["raised"]}"/><stop offset="1" stop-color="{T["sidebar"]}"/></linearGradient></defs>'
         f'<rect x="1.5" y="1.5" width="61" height="61" rx="17" fill="url(#{uid}-b)" stroke="url(#{uid}-g)" stroke-width="1.5"/>'
-        f'<rect x="15" y="21" width="24" height="5" rx="2.5" fill="url(#{uid}-g)"/>'
-        f'<rect x="15" y="30" width="33" height="5" rx="2.5" fill="url(#{uid}-g)" opacity=".85"/>'
-        f'<rect x="15" y="39" width="18" height="5" rx="2.5" fill="url(#{uid}-g)" opacity=".7"/>'
-        f'<path d="M48 12.5l1.7 4.6 4.6 1.7-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7z" fill="{T["gold-pale"]}"/>'
+        # the DECA mark (author's logo, 2026-12-06): three stacked diamond plates, bronze to pale gold, and a four-point star
+        '<path d="M14.5 39.2 32 29 49.5 39.2 32 49.4Z" fill="#a9874f"/><path d="M14.5 39.2 32 29V49.4Z" fill="#d9b86e"/>'
+        '<path d="M14.5 31.9 32 22.2 49.5 31.9 32 41.6Z" fill="#d6bb7d"/><path d="M17 31.9 32 23.6 47 31.9 32 40.2Z" fill="#f4e6bf"/>'
+        '<path d="M14.5 24.7 32 14.7 49.5 24.7 32 34.3Z" fill="#b8975e"/><path d="M14.5 24.7 32 14.7V34.3Z" fill="#e3c77f"/>'
+        '<path d="M40.4 15c.5 3 1.3 4.3 4.8 5.1-3.5.8-4.3 2.1-4.8 5.4-.5-3.3-1.3-4.6-4.9-5.4 3.6-.8 4.4-2.1 4.9-5.1Z" fill="#f6ecc9"/>'
         "</svg>")
 
 

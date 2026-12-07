@@ -23,7 +23,8 @@ WORD = _WORD      # shared with search_text.py, so the typed and corrected words
 
 
 # Common Malay words are left as typed, never "corrected" into English ("apa itu" -> "api it"; settings.SPELL_SKIP_WORDS).
-_SKIP = set(settings.SPELL_SKIP_WORDS)
+# 2026-12-05: the follow-up words are left as typed too ("senang sikit" -> "penang sikit" made a follow-up look like a new topic).
+_SKIP = set(settings.SPELL_SKIP_WORDS) | set(settings.FOLLOWUP_REFERBACK_WORDS)
 
 
 class SpellCorrector:

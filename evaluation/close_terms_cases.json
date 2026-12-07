@@ -1,0 +1,77 @@
+{
+ "meta": {
+  "purpose": "Close-term (real-word / split-word confusion) check, author's request 2026-12-06. Written and hashed BEFORE any feature code; never edited afterwards. Expectations are predictions of the approved design, so a failure is reported, not tuned away.",
+  "table": "config/close_terms.json (reviewed and approved by the author, 2026-12-06)",
+  "checks": {
+   "search_contains": "every listed text appears in RagPipeline.search_text(message) (lower case)",
+   "search_unchanged": "search_text(message) equals the search text with the feature switched off",
+   "fallback": "RagResult.used_fallback (retrieval only; a fake model answers when generation is reached)",
+   "suggestion": "RagResult.suggestion, exact text; null = no suggestion",
+   "hint_contains": "every listed corrected text appears in the 'Assuming you mean' hint the model would get"
+  },
+  "global_checks": [
+   "none of the 100 evaluation questions changes search text or route",
+   "the 110 frozen notebook 04 items rebuild byte-identical; check_parity.py passes; SYSTEM_PROMPT sha 677e8b3b"
+  ],
+  "groups": {
+   "auto_caught": "design cases: split words / nonsense phrases fixed in the search text",
+   "suggest_caught": "design cases: real-word swaps offered as 'Did you mean' after a fallback",
+   "protected_unchanged": "both words are real topics: never corrected",
+   "normal_unchanged": "normal or off-topic messages the feature must leave alone",
+   "held_out": "written at the same time, not used for any tuning; reported separately"
+  }
+ },
+ "cases": [
+  {"id": "A01", "group": "auto_caught", "message": "what is a pipe line", "expect": {"search_contains": ["pipeline"], "fallback": false, "hint_contains": ["pipeline"]}},
+  {"id": "A02", "group": "auto_caught", "message": "star scheme vs snow flake", "expect": {"search_contains": ["star schema", "snowflake"], "fallback": false, "hint_contains": ["star schema"]}},
+  {"id": "A03", "group": "auto_caught", "message": "explain data where house", "expect": {"search_contains": ["data warehouse"], "fallback": false, "hint_contains": ["data warehouse"]}},
+  {"id": "A04", "group": "auto_caught", "message": "what is skema", "expect": {"search_contains": ["schema"], "fallback": false}},
+  {"id": "A05", "group": "auto_caught", "message": "how does map reduce work", "expect": {"search_contains": ["mapreduce"], "fallback": false}},
+  {"id": "A06", "group": "auto_caught", "message": "what is a time stamp column", "expect": {"search_contains": ["timestamp"]}},
+  {"id": "A07", "group": "auto_caught", "message": "how to load data into big query", "expect": {"search_contains": ["bigquery"], "fallback": false}},
+  {"id": "A08", "group": "auto_caught", "message": "what is a logical scheme", "expect": {"search_contains": ["logical schema"], "fallback": false}},
+  {"id": "A09", "group": "auto_caught", "message": "difference between data base and data warehouse", "expect": {"search_contains": ["database"], "fallback": false}},
+  {"id": "A10", "group": "auto_caught", "message": "what is a work flow in kestra", "expect": {"search_contains": ["workflow"], "fallback": false}},
+
+  {"id": "B01", "group": "suggest_caught", "message": "what is data leak", "expect": {"search_unchanged": true, "fallback": true, "suggestion": "what is data lake"}},
+  {"id": "B02", "group": "suggest_caught", "message": "how to write a quarry", "expect": {"search_unchanged": true, "fallback": true, "suggestion": "how to write a query"}},
+  {"id": "B03", "group": "suggest_caught", "message": "what is a petition in spark", "expect": {"fallback": true, "suggestion": "what is a partition in spark"}},
+  {"id": "B04", "group": "suggest_caught", "message": "explain sequel joins", "expect": {"fallback": true, "suggestion": "explain sql joins"}},
+  {"id": "B05", "group": "suggest_caught", "message": "what is a scheme", "expect": {"fallback": true, "suggestion": "what is a schema"}},
+  {"id": "B06", "group": "suggest_caught", "message": "what is a message cue", "expect": {"fallback": true, "suggestion": "what is a message queue"}},
+
+  {"id": "C01", "group": "protected_unchanged", "message": "what is ELT", "expect": {"search_unchanged": true, "fallback": false}},
+  {"id": "C02", "group": "protected_unchanged", "message": "what is OLTP", "expect": {"search_unchanged": true, "fallback": false}},
+  {"id": "C03", "group": "protected_unchanged", "message": "etl vs elt", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C04", "group": "protected_unchanged", "message": "olap vs oltp", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C05", "group": "protected_unchanged", "message": "batch vs stream processing", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C06", "group": "protected_unchanged", "message": "fact table vs dimension table", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C07", "group": "protected_unchanged", "message": "star schema vs snowflake schema", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C08", "group": "protected_unchanged", "message": "data lake vs data lakehouse", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C09", "group": "protected_unchanged", "message": "primary key vs foreign key", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C10", "group": "protected_unchanged", "message": "what is a blob in cloud storage", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C11", "group": "protected_unchanged", "message": "convert a string to a date", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "C12", "group": "protected_unchanged", "message": "what is a yml file", "expect": {"search_unchanged": true, "suggestion": null}},
+
+  {"id": "D01", "group": "normal_unchanged", "message": "how do I prevent a data leak", "expect": {"search_unchanged": true, "fallback": true, "suggestion": null}},
+  {"id": "D02", "group": "normal_unchanged", "message": "how much cash do I need to pay for bigquery", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "D03", "group": "normal_unchanged", "message": "what is a pyramid scheme", "expect": {"search_unchanged": true, "fallback": true, "suggestion": null}},
+  {"id": "D04", "group": "normal_unchanged", "message": "what is a data pipeline", "expect": {"search_unchanged": true, "fallback": false}},
+  {"id": "D05", "group": "normal_unchanged", "message": "where can I find the house rules", "expect": {"search_unchanged": true, "fallback": true, "suggestion": null}},
+  {"id": "D06", "group": "normal_unchanged", "message": "how do I sign a petition online", "expect": {"search_unchanged": true, "fallback": true, "suggestion": null}},
+  {"id": "D07", "group": "normal_unchanged", "message": "what is a good naming scheme for tables", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "D08", "group": "normal_unchanged", "message": "where house prices are rising in kl", "expect": {"fallback": true, "suggestion": null}},
+  {"id": "D09", "group": "normal_unchanged", "message": "best cash back credit card", "expect": {"search_unchanged": true, "fallback": true, "suggestion": null}},
+
+  {"id": "H01", "group": "held_out", "message": "whats a data frame in pandas", "expect": {"search_contains": ["dataframe"], "fallback": false}},
+  {"id": "H02", "group": "held_out", "message": "explain the water mark in flink", "expect": {"search_contains": ["watermark"], "fallback": false}},
+  {"id": "H03", "group": "held_out", "message": "how to set up air flow", "expect": {"search_contains": ["airflow"]}},
+  {"id": "H04", "group": "held_out", "message": "what is a quarry language", "expect": {"search_contains": ["query language"], "fallback": false}},
+  {"id": "H05", "group": "held_out", "message": "data leak vs data warehouse", "expect": {"search_unchanged": true}},
+  {"id": "H06", "group": "held_out", "message": "what is a message que in kafka", "expect": {"search_unchanged": true}},
+  {"id": "H07", "group": "held_out", "message": "can u explain the relation ship between tables", "expect": {"search_contains": ["relationship"], "fallback": false}},
+  {"id": "H08", "group": "held_out", "message": "how to stop my passwords leak", "expect": {"search_unchanged": true, "suggestion": null}},
+  {"id": "H09", "group": "held_out", "message": "ETL or ELT which is better", "expect": {"search_unchanged": true}},
+  {"id": "H10", "group": "held_out", "message": "what is duck db", "expect": {"search_contains": ["duckdb"], "fallback": false}}
+ ]
+}

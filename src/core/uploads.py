@@ -282,6 +282,20 @@ class UploadIndex:
         scores, rows = self._index.search(vector, min(top_k, len(self._ids)))
         return [self.retrieved(self._ids[row], float(score)) for score, row in zip(scores[0], rows[0]) if row >= 0]
 
+    def search_file(self, vector, number: int, top_k: int) -> list[RetrievedChunk]:
+        """The top_k chunks of ONE file (Un-dddd) for an already embedded question, best first: a quiz from that file searches
+        nothing else. The vectors are normalised, so the dot product is the cosine, as in the IndexFlatIP."""
+        ids = [i for f in self.files if f.number == number for i in f.chunk_ids]
+        if not ids:
+            return []
+        scores = np.vstack([self._vectors[i] for i in ids]) @ np.asarray(vector, dtype="float32").reshape(-1)
+        order = np.argsort(-scores, kind="stable")[:top_k]
+        return [self.retrieved(ids[row], float(scores[row])) for row in order]
+
+    def file_chunks(self, number: int) -> list[RetrievedChunk]:
+        """Every chunk of one file, in file order."""
+        return [self.retrieved(i) for f in self.files if f.number == number for i in f.chunk_ids]
+
     def retrieved(self, chunk_id: str, score: float = 1.0) -> RetrievedChunk:
         c = self.chunks[chunk_id]
         return RetrievedChunk(chunk_id=chunk_id, score=score, text=c["text"], source_id=c["source_id"],
