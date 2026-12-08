@@ -23,3 +23,4 @@ evaluation/topic_typo_cases.json -text
 evaluation/quiz_size_cases.json -text
 evaluation/plan_fix_cases.json -text
 evaluation/file_quiz_cases.json -text
+evaluation/file_plan_cases.json -text

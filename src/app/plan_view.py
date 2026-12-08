@@ -53,8 +53,9 @@ def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, 
     suggested question to the chat."""
     numbers = {cid: n for n, cid in enumerate(numbering(plan)["cited_ids"], 1)}
     sessions = len(plan["sessions"])
-    ui.plan_header(plan["topic"], (_budget(plan), f"{sessions} session{'s' if sessions != 1 else ''}",
-                                   f"up to {settings.PLAN_SESSION_MINUTES} min each"))
+    title = plan.get("card_title") or plan["topic"]        # card_title: a plan from the student's file
+    ui.plan_header(title, (_budget(plan), f"{sessions} session{'s' if sessions != 1 else ''}",
+                           f"up to {settings.PLAN_SESSION_MINUTES} min each"))
     if plan.get("note"):
         st.caption(plan["note"])
     with st.container(key=f"ui_plan_sessions_{key}"):

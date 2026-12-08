@@ -341,7 +341,8 @@ def session_chunk_ids(session: dict) -> list[str]:
 # Goals and suggested questions (the only part the model writes)
 # ---------------------------------------------------------------------------
 
-def _prompt(sessions: list[dict], chunk_text: Callable[[str], str]) -> list[dict]:
+def _prompt(sessions: list[dict], chunk_text: Callable[[str], str], system_prompt: str | None = None,
+            instruction: str | None = None) -> list[dict]:
     blocks = []
     for s in sessions:
         lines = [f"Session {s['n']}: " + "; ".join(i["title"] for i in s["items"] if not i.get("review"))]
@@ -351,8 +352,8 @@ def _prompt(sessions: list[dict], chunk_text: Callable[[str], str]) -> list[dict
             first = item["chunk_ids"][0]
             lines.append(f"[{first}] {chunk_text(first)[:settings.PLAN_CHUNK_CHARS_IN_PROMPT]}")
         blocks.append("\n".join(lines))
-    user = "\n\n".join(blocks) + "\n\n" + settings.PLAN_INSTRUCTION.format(n=settings.PLAN_QUESTIONS_PER_SESSION)
-    return [{"role": "system", "content": settings.PLAN_SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    user = "\n\n".join(blocks) + "\n\n" + (instruction or settings.PLAN_INSTRUCTION).format(n=settings.PLAN_QUESTIONS_PER_SESSION)
+    return [{"role": "system", "content": system_prompt or settings.PLAN_SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
 def _repair_brackets(text: str) -> str:
@@ -428,9 +429,13 @@ def _grounded(question: str, own: set[str], search: Callable[[str], list[Retriev
 
 
 def write_session_text(plan: dict, model: str, search: Callable[[str], list[RetrievedChunk]], chunk_text: Callable[[str], str],
-                       on_status: Callable[[str], None] | None = None) -> dict:
+                       on_status: Callable[[str], None] | None = None, system_prompt: str | None = None,
+                       instruction: str | None = None, template: Callable[[str], str | None] | None = None) -> dict:
     """Fill each study session's goal and suggested questions (one cloud call, or local calls of PLAN_LOCAL_SESSIONS_PER_CALL
-    sessions), then keep only grounded questions. A failed call leaves template questions, so a plan is always shown."""
+    sessions), then keep only grounded questions. A failed call leaves template questions, so a plan is always shown.
+    system_prompt, instruction and template are for a plan from the student's file (src/core/file_plan.py); left out, a course plan
+    is written exactly as before (PLAN_SYSTEM_PROMPT, PLAN_INSTRUCTION, template_question)."""
+    template = template or template_question
     start = time.perf_counter()
     study = [s for s in plan["sessions"] if any(not i.get("review") for i in s["items"])]
     cloud = llm.is_cloud_model(model)
@@ -438,7 +443,7 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
     written: dict[int, dict] = {}
     usage, errors, retried = None, [], 0
     for i in range(0, len(study), max(1, size)):
-        messages = _prompt(study[i:i + size], chunk_text)
+        messages = _prompt(study[i:i + size], chunk_text, system_prompt, instruction)
         numbers = [s["n"] for s in study[i:i + size]]
         # One retry when the reply cannot be used: DeepSeek's JSON mode sometimes closes a list with "}" (evaluation round 2).
         for attempt in range(1 + settings.PLAN_UNUSABLE_REPLY_RETRIES):
@@ -474,7 +479,7 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
         proposed = [str(q).strip() for q in row.get("questions") or [] if str(q).strip()][:settings.PLAN_QUESTIONS_PER_SESSION]
         if not proposed:
             stats["template_only_sessions"] += 1
-        kept, templates = [], [template_question(t) for t in dict.fromkeys(titles)]
+        kept, templates = [], [q for t in dict.fromkeys(titles) if (q := template(t))]
         for q in proposed:
             stats["generated"] += 1
             if _grounded(q, own, search):

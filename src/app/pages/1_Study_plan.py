@@ -2,6 +2,10 @@
 "Study plan" page (feature A): inputs around the same planner as the chat ("I have 3 hours to study data warehousing";
 RagPipeline.plan_for and src/core/study_plan.py), so both behave identically. It uses the answer model picked in the chat sidebar
 (default deepseek-flash). A suggested question opens the chat and is sent there. UI only.
+
+PLAN FROM YOUR FILE (author, 2026-12-08): an upload button shares the chat's session files; when a file is there, "Plan from" offers
+Course materials (the default) or each file. Course materials = exactly the course planner as before (RagPipeline.plan_for); a file =
+that file only (src/core/file_plan.py), with an optional focus. With no file there is no selector.
 """
 
 import dataclasses
@@ -15,13 +19,43 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from config import settings  # noqa: E402
-from src.app import plan_view, ui  # noqa: E402
-from src.app.shared import (answer_model, ask_in_chat, checkpoint_quiz_maker, load_pipeline, reply_caption,  # noqa: E402
-                            sources_of)
-from src.core import llm  # noqa: E402
+from src.app import attachments, plan_view, ui  # noqa: E402
+from src.app.shared import (answer_model, ask_in_chat, checkpoint_quiz_maker, file_checkpoint_quiz_maker,  # noqa: E402
+                            load_pipeline, reply_caption, sources_of)
+from src.core import file_plan, llm  # noqa: E402
 from src.core.study_plan import PlanRequest, plural  # noqa: E402
 
 UNITS = {"minutes": 1, "hours": 60, "days": None}
+COURSE = "course"
+
+
+def plan_source() -> str | int:
+    """COURSE, or the number of the session file to plan from. The "Plan from" choice is drawn only when the session has a file."""
+    files = attachments.session_uploads().files
+    if not files:
+        st.session_state.pop("plan_from", None)
+        return COURSE
+    options = [COURSE] + [f.number for f in files]
+    if st.session_state.get("plan_from") not in options:        # its file was removed (or New chat): back to the course
+        st.session_state["plan_from"] = COURSE
+    names = {f.number: f.name for f in files}
+    return st.radio(settings.PLAN_FROM_LABEL, options, key="plan_from", horizontal=True,
+                    format_func=lambda o: settings.QUIZ_FROM_COURSE if o == COURSE else names[o])
+
+
+def run_plan_call(call, model: str, slot):
+    """Write the goals and questions with the typing indicator (cloud) or the offline waiting line."""
+    if llm.is_cloud_model(model):
+        return call(ui.typing(slot))
+    slot.html(ui.typing_html(settings.PLAN_WAITING_LOCAL))
+    return call()
+
+
+def keep_plan(plan: dict, chunks, model: str, **extra) -> None:
+    """Store a finished plan for the card (a new key per plan, so its checkpoints and buttons start fresh)."""
+    count = st.session_state.get("plan_page_count", 0) + 1
+    st.session_state.plan_page_count = count
+    st.session_state.plan_page = {"plan": plan, "sources": sources_of(chunks), "key": f"plan_page_{count}", "model": model, **extra}
 
 
 def request_from_form(topic: str, amount: float, unit: str, hours_per_day: float | None) -> PlanRequest:
@@ -99,9 +133,28 @@ def main() -> None:
     if llm.is_cloud_model(model):
         st.caption(settings.DEV_CLOUD_PRIVACY_NOTE.format(host=llm.cloud_host(model)))
     with st.container(border=True, key="plan_inputs"):
-        topic = ui.topic_picker("plan", "e.g. star schema, Kafka, SQL joins")
+        source = plan_source()
+        if source == COURSE:
+            topic = ui.topic_picker("plan", "e.g. star schema, Kafka, SQL joins")
+        else:
+            topic = st.text_input(settings.PLAN_FILE_FOCUS_LABEL, key="plan_file_focus", placeholder="e.g. time travel",
+                                  help=settings.PLAN_FILE_FOCUS_HELP)
         amount, unit, hours_per_day = time_inputs()
         asked = st.button("Make a plan", type="primary", icon=":material/event_note:")
+    attachments.page_upload("plan", model, load_pipeline, settings.PLAN_UPLOAD_LABEL)
+    if asked and source != COURSE:      # a plan from one of the session's files; the focus may be empty (= the whole file)
+        pipeline = load_pipeline()
+        prepared = file_plan.prepare(attachments.session_uploads(), source, topic or "",
+                                     request_from_form(topic or "", amount, unit, hours_per_day), model,
+                                     pipeline.course.encode_query, pipeline.search_text)
+        if prepared.plan_call is None:     # a brief, a task, a focus the file does not cover, too short, or a limit: no model call
+            st.session_state.plan_page = {"message": prepared.message, "refused": prepared.kind in ("brief", "task")}
+        else:
+            slot = st.empty()
+            plan = run_plan_call(prepared.plan_call, model, slot)
+            keep_plan(plan, prepared.chunks, model, file=source)
+            slot.empty()
+        asked = False
     if asked and not topic:
         st.info(settings.UI_TOPIC_MISSING)
     request = request_from_form(topic, amount, unit, hours_per_day) if asked and topic else None
@@ -113,19 +166,14 @@ def main() -> None:
             suggested = dataclasses.replace(request, topic=result.suggestion) if result.suggestion else None
             st.session_state.plan_page = {"message": "".join(result.answer_stream), "suggestion": suggested}
         else:
-            if llm.is_cloud_model(model):
-                plan = result.plan_call(ui.typing(slot))
-            else:
-                slot.html(ui.typing_html(settings.PLAN_WAITING_LOCAL))
-                plan = result.plan_call()
-            count = st.session_state.get("plan_page_count", 0) + 1
-            st.session_state.plan_page_count = count
-            st.session_state.plan_page = {"plan": plan, "sources": sources_of(result.chunks), "key": f"plan_page_{count}",
-                                          "model": model, "assumed": result.assumed}
+            plan = run_plan_call(result.plan_call, model, slot)
+            keep_plan(plan, result.chunks, model, assumed=result.assumed)
         slot.empty()
     shown = st.session_state.get("plan_page")
     if shown:
-        if shown.get("message"):
+        if shown.get("refused"):               # a brief or a task: said plainly, no plan
+            st.warning(shown["message"], icon=":material/block:")
+        elif shown.get("message"):
             st.info(shown["message"])
             if shown.get("suggestion"):        # "Did you mean ...?" (the same close-term table as the chat)
                 st.button(settings.SUGGEST_LABEL.format(question=shown["suggestion"].topic), key="plan_page_suggest",
@@ -133,7 +181,9 @@ def main() -> None:
         else:
             if shown.get("assumed"):           # the topic's typo was fixed: "Assuming you mean kafka."
                 st.markdown(shown["assumed"])
-            plan_view.render(shown["plan"], shown["sources"], shown["key"], checkpoint_quiz_maker(shown["model"]), ask_from_plan)
+            maker = (file_checkpoint_quiz_maker(shown["model"], shown["file"]) if shown.get("file") is not None
+                     else checkpoint_quiz_maker(shown["model"]))
+            plan_view.render(shown["plan"], shown["sources"], shown["key"], maker, ask_from_plan)
             st.caption(reply_caption(shown["model"], False))
     else:
         ui.steps(settings.UI_PLAN_STEPS)

@@ -116,6 +116,26 @@ def checkpoint_quiz_maker(model: str):
     return make
 
 
+def file_checkpoint_quiz_maker(model: str, number: int):
+    """For a study plan from the student's file: a function (titles, chunk_ids) -> {"quiz", "sources"} or {"error"}, a file quiz on
+    those chunks grounded in that file only (src/core/file_plan.checkpoint). An error if the file was removed meanwhile."""
+    def make(titles: str, chunk_ids: list[str]) -> dict:
+        from src.app.attachments import session_uploads
+        from src.core import file_plan, llm, quiz
+        uploads = session_uploads()
+        if not any(f.number == number for f in uploads.files):
+            return {"error": settings.FILE_PLAN_FILE_GONE}
+        pipeline = load_pipeline()
+        chunks, call = file_plan.checkpoint(uploads, number, titles, chunk_ids, model, pipeline.course.encode_query,
+                                            pipeline.search_text)
+        try:
+            made = call()
+        except (llm.CloudError, quiz.QuizError) as error:
+            return {"error": str(error)}
+        return {"quiz": made, "sources": sources_of(chunks)}
+    return make
+
+
 def ask_in_chat(question: str) -> None:
     """A study plan's suggested question: the chat page sends it as if the student had typed it."""
     st.session_state["pending_question"] = question

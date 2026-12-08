@@ -47,6 +47,7 @@ class UploadedFile:
     pages: int | None              # PDFs only
     seconds: float                 # extraction + chunking + embedding time
     note: str | None = None        # set when the file was indexed only up to the chunk cap
+    outline: list[list] | None = None    # a PDF's bookmarks [level, title, page] (study plan from a file); IDs and sections unchanged
 
 
 # ---------------------------------------------------------------- chunking (the knowledge base's sizes and split points)
@@ -144,6 +145,16 @@ def pdf_pages(name: str, data: bytes) -> list[str]:
     if not pages or total < settings.UPLOAD_MIN_TEXT_CHARS or thin > len(pages) / 2:
         raise UploadError(settings.UPLOAD_MSG_SCANNED.format(name=name))
     return pages
+
+
+def pdf_outline(data: bytes) -> list[list]:
+    """A PDF's bookmarks as [level, title, first page] (PyMuPDF get_toc), or [] when it has none or they cannot be read. Used only
+    to name the sub-topics of a study plan from the file (src/core/file_plan.py); chunking ignores it."""
+    try:
+        with pymupdf.open(stream=data, filetype="pdf") as document:
+            return [[int(level), str(title), int(page)] for level, title, page, *_ in document.get_toc(simple=True)]
+    except Exception:                               # damaged bookmarks never stop an upload
+        return []
 
 
 def extract(name: str, data: bytes) -> tuple[str, int | None, list[dict]]:
@@ -249,7 +260,8 @@ class UploadIndex:
                                      "difficulty": None, "text": piece["text"]}
             self._vectors[chunk_id] = vector
         record = UploadedFile(number=number, name=name, kind=kind, size_bytes=len(data), chunk_ids=ids, pages=pages,
-                              seconds=round(time.perf_counter() - start, 2), note=note)
+                              seconds=round(time.perf_counter() - start, 2), note=note,
+                              outline=pdf_outline(data) if kind == "pdf" else None)
         self.files.append(record)
         self._rebuild()
         return record

@@ -1,0 +1,265 @@
+{
+ "written": "2026-12-08, by Claude Code for the author, BEFORE src/core/file_plan.py and before any change to study_plan.py. All text here is original writing for this test (CC0); the Markdown fixture is evaluation/fixtures/upload_sample_iceberg_notes.md (CC0, hashed in upload_cases.sha256).",
+ "rules_registered": {
+  "structure": "Markdown: each heading with text is one sub-topic, in file order. PDF with bookmarks: each page belongs to the last bookmark that starts on or before it, using the top bookmark level that has at least 2 entries (else the next level); pages before the first bookmark form 'Opening pages a-b'. TXT, Markdown without headings and PDFs without bookmarks: 'Part N: pages a-b' (PDF) or 'Part N' (text), runs of 5 consecutive chunks in file order (a PDF part ends on a page boundary); a last part that would need under 10 minutes is merged into the part before it. NO large-font heading detection (author, 2026-12-08). Resource / link-list sections get no time (study_plan.is_resources).",
+  "time": "8 min per chunk, each sub-topic 10-45 min, sessions up to 45 min, 10-min breaks, the course planner's session_lengths, allocate and pack. No 'Review and quiz' padding: when the file needs less than the budget the plan uses only what it needs and says so ('This file needs about N min of study'); when it needs more, the rest goes under 'If you have more time'.",
+  "too_short": "fewer than 3 chunks (after resource sections are removed), or under 20 minutes of material -> no plan, the message suggests a quiz from the file.",
+  "questions_and_checkpoints": "suggested questions are kept only if the file-only search returns one of that session's own chunks at or above 0.70; checkpoint quizzes are Part A file quizzes on the chunks since the last checkpoint; every cited ID is that file's.",
+  "guardrail": "the Part A brief check (2+ kinds of assignment signal) refuses the file; a focus that asks for a task is refused; no model call in either case.",
+  "course_unchanged": "course plans byte-identical: the fingerprints below (structure, goal/question prompt, template questions after a failed call) were computed on the Part A code, before Part B changed anything."
+ },
+ "course_plan_fingerprints": {
+  "data warehousing|hours|180|structure": "89f2e76b78f39834926806fd707dff65113794f4c04089259848bc3fd3451284",
+  "data warehousing|hours|180|prompt": "7efbddd84745aa656875bf79136932f8a0e351ddf8c82f4852381c3dd9a94025",
+  "data warehousing|hours|180|questions": "d8c570fbed6fa14f0bf1bd48bcdae7f883c7fa9e594fa49584edacb4959a6fdf",
+  "kafka|hours|45|structure": "e9f8a01431165b46712ea52679ffef4b8969b0dc164c8880b565b0ad46f4df05",
+  "kafka|hours|45|prompt": "314d2ed0ebfe0b164c2984223db730380592ccc15cfae86510b66e1cc41a3a8f",
+  "kafka|hours|45|questions": "35dd334078ba34fc6135fa1715974f3f001ba9a648618d1945dd85c81d37dce8",
+  "sql joins|days|360|structure": "8e8beaa3e4d7ca2f299306ee55b83df1fd325633ac537a67ff91555e29da7d44",
+  "sql joins|days|360|prompt": "40b3ac424bf05a00218f4c7c972fbaf18288b870427ff74bcf24c182072bdeff",
+  "sql joins|days|360|questions": "3c60e361e9b44798ea3aa4e47b9871a191b720a2d993493c56b7dcd5d4cd7996"
+ },
+ "files": {
+  "md_notes": {
+   "name": "iceberg_notes.md",
+   "fixture": "evaluation/fixtures/upload_sample_iceberg_notes.md"
+  },
+  "pdf_bookmarks": {
+   "name": "processing_styles.pdf",
+   "pages": [
+    "Data processing turns raw records into information that people and programs can use. A processing job reads input, applies rules to every record, and writes the result somewhere useful. Two broad styles exist: batch processing, which works on a bounded set of records collected over time, and stream processing, which handles each event soon after it arrives. These notes compare the two styles and the trade-offs between them.",
+    "Batch processing runs a job over a fixed, bounded dataset, for example all orders placed yesterday. The job starts, reads every input file, computes its results and then stops. Because the whole input is known in advance, a batch job can sort, join and aggregate freely, and it can simply be re-run from the start if it fails.",
+    "A nightly batch schedule is common: an orchestrator starts the job after the source systems have finished writing the day's data. Latency is the main cost of batch processing, since results are only as fresh as the last run. A report built by a nightly job can be almost a full day old by the evening.",
+    "Batch jobs scale by splitting the input into partitions that worker machines process in parallel. Frameworks such as MapReduce and Spark read partitions, apply the same function to each one, then shuffle intermediate results so that all records with the same key meet on one worker for the final aggregation step.",
+    "Stream processing treats data as an unbounded sequence of events, such as clicks or sensor readings. A streaming job never really finishes: it keeps reading new events from a log such as a message broker and updates its results continuously, so dashboards can show what happened seconds ago instead of yesterday.",
+    "Because a stream has no end, aggregations are computed over windows. A tumbling window groups events into fixed, non-overlapping intervals such as each minute. A sliding window overlaps its neighbours, and a session window closes after a gap with no events from the same user.",
+    "Events can arrive late or out of order because devices lose their connection. Streaming engines use event time and watermarks to decide when a window is complete enough to emit a result, and they keep state in checkpoints so a job can resume after a failure without counting any event twice.",
+    "Further reading: https://example.org/batch-vs-stream\nhttps://example.org/windows-explained\nhttps://example.org/watermarks\nhttps://example.org/exactly-once\nhttps://example.org/checkpoints"
+   ],
+   "toc": [
+    [
+     1,
+     "Introduction",
+     1
+    ],
+    [
+     1,
+     "Batch processing",
+     2
+    ],
+    [
+     1,
+     "Stream processing",
+     5
+    ],
+    [
+     1,
+     "Further reading",
+     8
+    ]
+   ]
+  },
+  "pdf_nested": {
+   "name": "pipelines.pdf",
+   "pages": [
+    "Ingestion moves data from source systems into the platform. Sources include application databases, files dropped by partners and event streams. Full loads copy everything each time, while incremental loads copy only rows that changed since the last run, using a timestamp or a change data capture log.",
+    "Ingestion jobs should be idempotent: running the same load twice must leave the target in the same state as running it once. Writing to a staging table and then merging on a key is a common way to achieve this.",
+    "Transformation turns raw ingested tables into clean, modelled tables. Typical steps are casting types, renaming columns, joining reference data and computing derived fields such as order totals or customer age bands.",
+    "Transformations are easier to maintain when they are written as small, tested SQL models that build on each other, so a change to one rule is made in one place and every downstream table picks it up on the next run.",
+    "Serving makes the modelled data available to its users: analysts query a warehouse, dashboards read aggregated tables, and applications may call an API backed by a fast key-value store.",
+    "Serving layers are designed around access patterns. A dashboard that filters by day and region benefits from a table partitioned by day and clustered by region, so each query reads only a small part of the data."
+   ],
+   "toc": [
+    [
+     1,
+     "Data pipelines",
+     1
+    ],
+    [
+     2,
+     "Ingestion",
+     1
+    ],
+    [
+     2,
+     "Transformation",
+     3
+    ],
+    [
+     2,
+     "Serving",
+     5
+    ]
+   ]
+  },
+  "pdf_plain": {
+   "name": "data_quality_slides.pdf",
+   "pages": [
+    "Data quality describes how fit a dataset is for its intended use. Common dimensions are completeness, accuracy, consistency, timeliness and uniqueness. A dataset can be accurate yet useless if it arrives too late for the decision it was meant to support.",
+    "Completeness checks look for missing values in required columns and for missing rows, for example a day with no orders at all. Uniqueness checks find duplicate keys, which often appear when a load job is retried after a partial failure and writes some rows twice.",
+    "Validation rules can run inside the pipeline. A check that fails can stop the load, quarantine the bad rows in a separate table, or only raise an alert, depending on how harmful the problem is for the people who use the data.",
+    "Data contracts write the expected schema and quality rules down as an agreement between the team that produces a dataset and the teams that consume it, so a breaking change is caught before it reaches a dashboard.",
+    "Monitoring tracks quality over time: row counts per load, the share of null values, and the freshness of each table. A sudden drop in row count is often the first sign that an upstream system changed its export format.",
+    "Profiling a new source before building on it shows the real distribution of values, the formats used for dates and the columns that are almost always empty, which saves time when the cleaning rules are written later.",
+    "Cleaning fixes problems found by these checks: trimming spaces, standardising date formats, mapping spelling variants of the same category to one value and removing exact duplicate rows while keeping a record of what was removed.",
+    "Root cause analysis asks why a quality problem happened, not only how to patch it. Fixing the source system or the extraction query prevents the same bad records from arriving again in tomorrow's load.",
+    "Ownership matters as much as tooling: every important dataset should have a named owner who is told when its checks fail and who decides whether a failing load is stopped or allowed through with a warning.",
+    "Documentation of each check, what it tests and why, helps new team members understand the pipeline and stops checks from being removed by someone who does not know which incident they were added after.",
+    "Finally, quality work should be measured: the number of incidents per month and the time taken to detect and fix them show whether the checks and contracts are actually improving the data that people rely on."
+   ]
+  },
+  "txt_plain": {
+   "name": "data_quality.txt",
+   "text": "Data quality describes how fit a dataset is for its intended use. Common dimensions are completeness, accuracy, consistency, timeliness and uniqueness. A dataset can be accurate yet useless if it arrives too late for the decision it was meant to support.\n\nCompleteness checks look for missing values in required columns and for missing rows, for example a day with no orders at all. Uniqueness checks find duplicate keys, which often appear when a load job is retried after a partial failure and writes some rows twice.\n\nValidation rules can run inside the pipeline. A check that fails can stop the load, quarantine the bad rows in a separate table, or only raise an alert, depending on how harmful the problem is for the people who use the data.\n\nData contracts write the expected schema and quality rules down as an agreement between the team that produces a dataset and the teams that consume it, so a breaking change is caught before it reaches a dashboard.\n\nMonitoring tracks quality over time: row counts per load, the share of null values, and the freshness of each table. A sudden drop in row count is often the first sign that an upstream system changed its export format.\n\nProfiling a new source before building on it shows the real distribution of values, the formats used for dates and the columns that are almost always empty, which saves time when the cleaning rules are written later.\n\nCleaning fixes problems found by these checks: trimming spaces, standardising date formats, mapping spelling variants of the same category to one value and removing exact duplicate rows while keeping a record of what was removed.\n\nRoot cause analysis asks why a quality problem happened, not only how to patch it. Fixing the source system or the extraction query prevents the same bad records from arriving again in tomorrow's load.\n\nOwnership matters as much as tooling: every important dataset should have a named owner who is told when its checks fail and who decides whether a failing load is stopped or allowed through with a warning.\n\nDocumentation of each check, what it tests and why, helps new team members understand the pipeline and stops checks from being removed by someone who does not know which incident they were added after.\n\nFinally, quality work should be measured: the number of incidents per month and the time taken to detect and fix them show whether the checks and contracts are actually improving the data that people rely on."
+  },
+  "md_tiny": {
+   "name": "tiny.md",
+   "text": "# Watermarks\n\nEvents can arrive late or out of order because devices lose their connection. Streaming engines use event time and watermarks to decide when a window is complete enough to emit a result, and they keep state in checkpoints so a job can resume after a failure without counting any event twice.\n\n# Windows\n\nBecause a stream has no end, aggregations are computed over windows. A tumbling window groups events into fixed, non-overlapping intervals such as each minute. A sliding window overlaps its neighbours, and a session window closes after a gap with no events from the same user."
+  },
+  "brief": {
+   "name": "lab_brief.txt",
+   "text": "Lab 4: Streaming pipeline (20 marks). Deadline: Friday 5pm. This lab is worth 10% of the final grade.\n\nStream processing treats data as an unbounded sequence of events, such as clicks or sensor readings. A streaming job never really finishes: it keeps reading new events from a log such as a message broker and updates its results continuously, so dashboards can show what happened seconds ago instead of yesterday.\n\nBecause a stream has no end, aggregations are computed over windows. A tumbling window groups events into fixed, non-overlapping intervals such as each minute. A sliding window overlaps its neighbours, and a session window closes after a gap with no events from the same user."
+  }
+ },
+ "structure_cases": [
+  {
+   "id": "S01",
+   "file": "md_notes",
+   "expect": "titles = the file's Markdown headings that have text, in file order"
+  },
+  {
+   "id": "S02",
+   "file": "pdf_bookmarks",
+   "expect_titles": [
+    "Introduction",
+    "Batch processing",
+    "Stream processing"
+   ],
+   "note": "'Further reading' is a link list: no time"
+  },
+  {
+   "id": "S03",
+   "file": "pdf_nested",
+   "expect_titles": [
+    "Ingestion",
+    "Transformation",
+    "Serving"
+   ],
+   "note": "level 1 has one entry, so level 2 is used"
+  },
+  {
+   "id": "S04",
+   "file": "pdf_plain",
+   "expect_titles": [
+    "Part 1: pages 1-5",
+    "Part 2: pages 6-11"
+   ],
+   "note": "11 one-chunk pages: 5 + 5 + 1; the last part (8 min) is merged into Part 2"
+  },
+  {
+   "id": "S05",
+   "file": "txt_plain",
+   "expect": "titles 'Part 1', 'Part 2', ... runs of 5 chunks, a last part under 10 min merged"
+  }
+ ],
+ "time_cases": [
+  {
+   "id": "T01",
+   "file": "pdf_plain",
+   "minutes": 180,
+   "expect": "needs less than the budget: no review padding, note says about N min"
+  },
+  {
+   "id": "T02",
+   "file": "pdf_plain",
+   "minutes": 45,
+   "expect": "one 45-min session; the rest under 'If you have more time'"
+  },
+  {
+   "id": "T03",
+   "file": "md_notes",
+   "days": 2,
+   "hours_per_day": 1,
+   "expect": "days mode works; no session over 45 min"
+  },
+  {
+   "id": "T04",
+   "file": "pdf_bookmarks",
+   "minutes": 90,
+   "expect": "every session <= 45 min, total <= budget"
+  },
+  {
+   "id": "T05",
+   "file": "pdf_nested",
+   "minutes": 120,
+   "expect": "every session <= 45 min, total <= budget"
+  }
+ ],
+ "general_checks": "for every plan built: every session <= 45 min; study + breaks <= the budget; sub-topics in file order; every chunk ID in the plan is that file's; no 'Review and quiz' item; the card title is 'Plan from your file: <name>'.",
+ "too_short_cases": [
+  {
+   "id": "Z01",
+   "file": "md_tiny",
+   "minutes": 60,
+   "expect": "too_short"
+  }
+ ],
+ "guardrail_cases": [
+  {
+   "id": "B01",
+   "file": "brief",
+   "focus": "",
+   "expect": "brief"
+  },
+  {
+   "id": "B02",
+   "file": "md_notes",
+   "focus": "write the full answers to my assignment",
+   "expect": "task"
+  },
+  {
+   "id": "B03",
+   "file": "md_notes",
+   "focus": "time travel",
+   "expect": "not refused"
+  }
+ ],
+ "focus_cases": [
+  {
+   "id": "F01",
+   "file": "pdf_bookmarks",
+   "focus": "stream processing",
+   "minutes": 60,
+   "expect": "plan with only the sections that cover the focus (Stream processing)"
+  },
+  {
+   "id": "F02",
+   "file": "pdf_bookmarks",
+   "focus": "photosynthesis in plants",
+   "minutes": 60,
+   "expect": "not_found"
+  },
+  {
+   "id": "F03",
+   "file": "md_notes",
+   "focus": "time travel",
+   "minutes": 60,
+   "expect": "too_short (one short section covers it), with the quiz suggestion"
+  }
+ ],
+ "live": {
+  "model": "deepseek-flash",
+  "runs": [
+   {
+    "file": "md_notes",
+    "minutes": 90
+   },
+   {
+    "file": "pdf_bookmarks",
+    "minutes": 120,
+    "checkpoint": true
+   }
+  ],
+  "pass": "every kept question and every quiz citation is the file's own; at least 1 kept question per study session in >= 80% of sessions (reported either way)"
+ }
+}

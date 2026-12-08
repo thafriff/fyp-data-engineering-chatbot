@@ -1771,6 +1771,47 @@ PLAN_FORM_STEPS = {"minutes": 5, "hours": 0.5, "days": 1}
 PLAN_FORM_HOURS_PER_DAY_LABEL = "Hours a day"
 PLAN_FORM_DAYS_TOTAL = "{days} × {per_day} a day = {total} in total"
 PLAN_PAGE_TITLE = "Study plan"
+# STUDY PLAN FROM YOUR FILE (author, 2026-12-08; Study plan page only; src/core/file_plan.py; cases evaluation/file_plan_cases.json,
+# hashed before the code). The file's own structure (Markdown headings, PDF bookmarks, else "Part N: pages a-b"), the course
+# planner's time rules, questions and checkpoints from that file only. No large-font heading detection (author: too risky for slides).
+FILE_PLAN_PART_CHUNKS = 5              # a "Part N" is a run of 5 consecutive chunks (about 40 min); a PDF part ends on a page boundary
+FILE_PLAN_PART = "Part {n}"
+FILE_PLAN_PART_PAGES = "Part {n}: {pages}"
+FILE_PLAN_FRONT = "Opening {pages}"    # pages before a PDF's first bookmark
+FILE_PLAN_UNTITLED = "Start of the file"     # Markdown text before the first heading
+FILE_PLAN_TEMPLATE_SKIP = ("Part ", "Opening ", "Start of the file")     # titles that make no fallback question
+FILE_PLAN_CARD_TITLE = "Plan from your file: {name}"
+FILE_PLAN_NOTE_FITS = "This file needs about {need} min of study, so the plan is shorter than your time."
+FILE_PLAN_NOTE_MORE = ("This file needs about {need} min of study; this plan covers {used} min of it. The rest is under \"If you have "
+                       "more time\".")
+FILE_PLAN_TOO_SHORT = ("**{name}** is short (about {minutes} min of reading), so a plan won't help much. Try a quiz from it on the "
+                       "Quiz page instead.")
+FILE_PLAN_TOO_SHORT_FOCUS = ("**{name}** covers *{focus}* only briefly (about {minutes} min of reading), so a plan won't help much. "
+                             "Try a quiz on it from the file on the Quiz page instead.")
+FILE_PLAN_NOT_FOUND = ("**{name}** doesn't seem to cover *{focus}*. Leave the focus empty to plan the whole file, or try other words "
+                       "from it.")
+FILE_PLAN_BRIEF_REFUSED = ("**{name}** looks like an assignment, lab sheet or exam paper ({why}), so I won't plan it: a plan would "
+                           "walk you through the answers. Upload your study notes or the course material for it instead.")
+FILE_PLAN_TASK_REFUSED = ("That reads as a task to complete, not a part of the file to study. Name a part of the file, for example "
+                          "\"time travel\", or leave the focus empty.")
+FILE_PLAN_BUDGET_SHORT = "{minutes} minutes is too short for a plan. Try a quiz from your file on the Quiz page instead."
+FILE_PLAN_BUDGET_LONG = "Plans go up to {max_days} days or {max_hours} hours. Plan the first part of your time instead."
+FILE_PLAN_SYSTEM_PROMPT = (
+    "You help undergraduate students study their own notes. For each study session you are given its sub-topics and excerpts from "
+    "the student's file. Use ONLY those excerpts. Write in simple English. Reply with JSON only."
+)
+FILE_PLAN_INSTRUCTION = (
+    "For every session above, write a one-sentence goal and {n} questions the student can ask a chatbot to learn that session's "
+    "sub-topics. Each question must make sense on its own, as a student would ask it: name the concept, and never refer to the "
+    "excerpts, the file, the notes, the text or a session. Every question must be answerable from that session's excerpts.\n"
+    "Reply with one JSON object with a single key \"sessions\", a list with one object per session in the same order, each with the "
+    "keys \"session\" (its number), \"goal\" and \"questions\" (a list of strings)."
+)
+PLAN_FROM_LABEL = "Plan from"
+PLAN_FILE_FOCUS_LABEL = "Focus in the file (optional)"
+PLAN_FILE_FOCUS_HELP = "Leave empty to plan the whole file, or name a part of it, such as \"time travel\"."
+PLAN_UPLOAD_LABEL = "Add a file"
+FILE_PLAN_FILE_GONE = "That file was removed, so this checkpoint can't be made. Add the file again and make a new plan."
 
 # ---------------------------------------------------------------- frontend design system (author's redesign brief, 2026-11-28)
 # DISPLAY ONLY: nothing here changes retrieval, prompts, routing or any model call. The author's palette (deep black / charcoal, warm
@@ -1883,7 +1924,7 @@ UI_LISTEN_HELP = "Read aloud is coming soon."
 # ---------------------------------------------------------------- redesign stage 2 (2026-11-29): Study plan, Quiz, Model comparison
 # DISPLAY ONLY, like the block above. Page subtitles, the numbered "what this page does" cards shown before anything is made, the quiz
 # card's question labels, the study plan card's header and break line, and the three headline tiles of the Model comparison page.
-UI_PLAN_SUBTITLE = ("A time-boxed plan from the course materials: sessions of up to {minutes} minutes, sub-topics named after the real "
+UI_PLAN_SUBTITLE = ("A time-boxed plan from the course materials or your own file: sessions of up to {minutes} minutes, sub-topics named after the real "
                     "sections, questions to ask the chatbot and quiz checkpoints.")
 UI_PLAN_STEPS = (("Name a topic", "A course topic or a part of one, such as data warehousing or star schema."),
                  ("Give your time", "Minutes, hours or days. For days, set the hours you have each day."),
