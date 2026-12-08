@@ -46,6 +46,14 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
    warm tones stay warm. Only neutral colours are drawn in these tables, so no meaning changes. */
 [data-testid="stDataFrame"] { filter: invert(1) hue-rotate(180deg); }
 
+/* Mermaid diagrams (excerpts and answers) are drawn by Streamlit in the dark theme's colours, so their arrows were almost
+   invisible on the light paper: shown as their light negative the same way. A diagram's own fill colours keep their hue. */
+[data-testid="stMermaidChart"] img { filter: invert(1) hue-rotate(180deg); }
+
+/* An open expander's header kept the dark theme's background (dark text on near-black): the light paper instead. */
+[data-testid="stExpander"] summary { background: transparent !important; }
+[data-testid="stExpander"] summary:hover { background: var(--ui-raised) !important; }
+
 /* The light paper needs a lighter touch on the starter cards and the form */
 .st-key-ui_starters button:hover:not(:disabled) { background: var(--ui-surface); }
 

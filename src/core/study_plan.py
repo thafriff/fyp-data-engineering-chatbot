@@ -502,11 +502,33 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
     return plan
 
 
+def _question_key(question: str) -> str:
+    """A question compared without case, spacing or end punctuation ("What is ETL?" and "what is  ETL" are the same)."""
+    return " ".join(re.findall(r"[a-z0-9]+", question.lower()))
+
+
+def distinct_questions(plan: dict) -> dict[int, list[str]]:
+    """Each session's "Ask the chatbot" questions with any question already shown in an EARLIER session of the plan left out
+    (display only, 2026-12-08: the plan itself is unchanged). A session that loses one shows fewer; nothing is added in its place."""
+    seen: set[str] = set()
+    shown: dict[int, list[str]] = {}
+    for s in plan["sessions"]:
+        kept = []
+        for q in s.get("questions") or []:
+            key = _question_key(q)
+            if key and key not in seen:
+                seen.add(key)
+                kept.append(q)
+        shown[s["n"]] = kept
+    return shown
+
+
 def to_markdown(plan: dict) -> str:
     """The plan as Markdown, for the download button (chunk IDs kept, so the student can find the sources)."""
     budget = (f"{plural(plan['days'], 'day')} x {plural(plan['minutes_per_day'] / 60, 'hour')} a day" if plan["mode"] == "days"
               else f"{plan['budget_minutes']} minutes")
     lines = [f"# Study plan: {plan['topic']}", "", f"Time: {budget}. Sessions of up to {settings.PLAN_SESSION_MINUTES} minutes.", ""]
+    questions = distinct_questions(plan)                 # no question repeated in a later session
     for s in plan["sessions"]:
         day = f"Day {s['day']} · " if s["day"] else ""
         lines += [f"## {day}Session {s['n']} ({s['minutes']} min)", "", s["goal"], ""]
@@ -514,8 +536,8 @@ def to_markdown(plan: dict) -> str:
             ids = ", ".join(item["chunk_ids"])
             cont = " (continued)" if item.get("continued") else ""
             lines.append(f"- {item['title']}{cont}: {item['minutes']} min" + (f" [{ids}]" if ids else ""))
-        if s["questions"]:
-            lines += ["", "Ask the chatbot:"] + [f"- {q}" for q in s["questions"]]
+        if questions[s["n"]]:
+            lines += ["", "Ask the chatbot:"] + [f"- {q}" for q in questions[s["n"]]]
         if s["checkpoint"]:
             lines += ["", "Quiz checkpoint."]
         if s["break_after"]:

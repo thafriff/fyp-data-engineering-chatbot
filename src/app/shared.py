@@ -7,6 +7,7 @@ prompt logic lives here.
 import streamlit as st
 
 from config import settings
+from src.app import excerpts
 from src.core.rag import RagPipeline
 
 
@@ -71,10 +72,7 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
             s = by_id[chunk_id]
             with box.expander(f"[{number}] {source_label(s)}"):
                 st.caption(f"Chunk {chunk_id}")
-                if s.get("source_type") == "code":
-                    st.code(s["text"], language=None, wrap_lines=True)
-                else:                         # plain text, so a markdown heading in a chunk cannot turn into page layout
-                    st.text(s["text"])
+                excerpts.show_excerpt(st, {**s, "chunk_id": chunk_id}, number)   # Markdown formatted, PDF text plain, code as code
     if not check["cited_ids"]:
         st.caption(f":orange[{settings.DEV_CITATION_MSG_NONE}]")
     if check["outside_set"]:

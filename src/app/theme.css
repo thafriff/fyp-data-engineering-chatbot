@@ -136,6 +136,47 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
 [class*="st-key-ui_fileremove_"] button::before {
   content: "×"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.15rem; line-height: 1;
 }
+/* Recent chats (this session), under New chat (src/app/chat_history.py). Each row: the chat's first question (a tertiary button,
+   one line, cut with an ellipsis) and an x. The chat in use sits in a row keyed ui_chatrow_current, marked like the current page. */
+.st-key-ui_recent_chats { gap: .15rem !important; margin-top: .35rem; }
+[class*="st-key-ui_chatrow_"] {
+  flex-wrap: nowrap !important;                      /* the x stays on the title's line, however narrow the sidebar */
+  border: 1px solid transparent; border-radius: 10px; padding-right: .15rem; transition: background .2s var(--ui-ease), border-color .2s;
+}
+[class*="st-key-ui_chatrow_"]:hover { background: var(--ui-raised); }
+.st-key-ui_chatrow_current {
+  background: linear-gradient(90deg, rgba(216, 180, 96, .14), rgba(216, 180, 96, .03)); border-color: rgba(216, 180, 96, .28);
+}
+[class*="st-key-ui_chatopen_"] { min-width: 0; flex: 1 1 0 !important; width: auto !important; }
+[class*="st-key-ui_chatopen_"] button {
+  justify-content: flex-start; min-height: 2.5rem; padding: .35rem .6rem; color: var(--ui-muted); text-align: left;
+}
+[class*="st-key-ui_chatopen_"] button > div { min-width: 0; justify-content: flex-start; }
+[class*="st-key-ui_chatopen_"] button p {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: inherit !important;
+}
+[class*="st-key-ui_chatopen_"] button [data-testid="stIconMaterial"] { color: var(--ui-subtle); font-size: 1rem; }
+.st-key-ui_chatrow_current [class*="st-key-ui_chatopen_"] button { color: var(--ui-text); }
+.st-key-ui_chatrow_current [class*="st-key-ui_chatopen_"] button [data-testid="stIconMaterial"] { color: var(--ui-gold); }
+/* The x: its text ("Remove chat: ...") is kept for screen readers and replaced on screen by an x, as on the file chips */
+[class*="st-key-ui_chatremove_"] { flex: none; width: auto; }
+[class*="st-key-ui_chatremove_"] button {
+  position: relative; width: 2rem; min-width: 2rem; height: 2rem; min-height: 2rem; padding: 0; border-radius: 50%;
+  color: var(--ui-subtle); transition: background .2s, color .2s;
+}
+[class*="st-key-ui_chatremove_"] button:hover, [class*="st-key-ui_chatremove_"] button:focus-visible { background: var(--ui-surface); color: var(--ui-text); }
+[class*="st-key-ui_chatremove_"] button [data-testid="stMarkdownContainer"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+[class*="st-key-ui_chatremove_"] button::before {
+  content: "×"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.15rem; line-height: 1;
+}
+.st-key-ui_recent_chats [data-testid="stCaptionContainer"] { padding: .2rem .6rem 0; }
+@media (max-width: 640px), (pointer: coarse) {        /* phones: 44 px touch targets */
+  [class*="st-key-ui_chatopen_"] button { min-height: 2.75rem; }
+  [class*="st-key-ui_chatremove_"] button { width: 2.75rem; min-width: 2.75rem; height: 2.75rem; min-height: 2.75rem; }
+}
+
 /* The files of a sent message, inside the student's bubble */
 ul.ui-sent-files { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 !important; padding: 0 !important; list-style: none; }
 ul.ui-sent-files > li { margin: 0 !important; padding: 0 !important; }
@@ -513,3 +554,22 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
   border: 1px solid var(--ui-gold) !important; border-radius: 999px !important; padding: .3rem .95rem !important;
   box-shadow: var(--ui-shadow); backdrop-filter: blur(6px); }
 .st-key-ui_plan_back button p, .st-key-ui_plan_back button span { color: var(--ui-gold) !important; font-weight: 600; }
+
+/* Plan card, "Ask the chatbot" questions (2026-12-08): a question that wraps onto two lines stays left-aligned like the others */
+[class*="st-key-ui_planq_"] [data-testid="stButton"] button { justify-content: flex-start; text-align: left; border-radius: 1.15rem; height: auto; }
+[class*="st-key-ui_planq_"] [data-testid="stButton"] button > div { justify-content: flex-start; }
+[class*="st-key-ui_planq_"] [data-testid="stButton"] button p { text-align: left; }
+@media (max-width: 640px), (pointer: coarse) { [class*="st-key-ui_planq_"] [data-testid="stButton"] button { min-height: 2.75rem; } }
+
+/* A Mermaid diagram the browser cannot draw (src/app/excerpts.py catches the known cases first): instead of Streamlit's
+   "Mermaid diagram error" box, a quiet note, the same as for a diagram cut off by the chunking. */
+[data-testid="stMermaidChart"]:has([data-testid="stMermaidError"]) { border: 0; background: none; min-height: 0; height: auto; }
+[data-testid="stMermaidError"] { font-size: 0; padding: 0; background: none; border: 0; color: transparent; }
+[data-testid="stMermaidError"] * { display: none; }
+[data-testid="stMermaidError"]::before {
+  content: var(--ui-diagram-note); font-size: .9rem; font-style: italic; color: var(--ui-muted);
+}
+
+/* A wide Markdown table inside an excerpt (Sources list, "Read this part") scrolls sideways on a phone instead of spilling out of
+   its box. Answers' tables are left as they are. */
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] table { display: block; max-width: 100%; overflow-x: auto; }

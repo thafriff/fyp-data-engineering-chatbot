@@ -139,7 +139,10 @@ class ChatPage(unittest.TestCase):
         listed = message["citations"]["cited_ids"] + message["citations"]["diagram_ids"]
         self.assertTrue(listed[int(number.group(1)) - 1].startswith("S"))
         self.assertIn("```mermaid", message["raw_answer"])                   # the model's own text is kept as written
-        self.assertEqual(sum("Diagram from the course material" in m.value for m in at.chat_message[-1].markdown), 1)
+        captioned = [m.value for m in at.chat_message[-1].markdown if "Diagram from the course material" in m.value]
+        # one in the answer, and one in the Sources list, where the excerpt itself now draws its diagram (src/app/excerpts.py)
+        in_sources = sum("Diagram from the course material" in m.value for e in at.chat_message[-1].expander for m in e.markdown)
+        self.assertEqual((len(captioned), in_sources), (2, 1))
 
     def test_invented_diagram_is_shown_as_code(self):
         at = self.run_chat(invent=True)

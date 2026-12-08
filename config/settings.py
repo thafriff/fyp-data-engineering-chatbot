@@ -926,6 +926,20 @@ DEV_UI_HISTORY_CAPTION = ("Follow-up questions are understood from the last {n} 
                           "only from the course materials. New chat clears the conversation.")
 DEV_UI_FOLLOWUP_NOTE = "Follow-up: searched together with your earlier question."
 
+# SESSION-ONLY CHAT HISTORY (author, 2026-12-08; src/app/chat_history.py). "New chat" keeps the chat being left (if it has a message)
+# in st.session_state and lists it in the Chat page's sidebar, newest first, titled by its first question; a click reopens it exactly
+# as it was (messages, sources, quiz and plan cards, and the follow-up memory the model sees) and it can be continued. Nothing is
+# written to disk, a database or the browser's storage: a page reload or closing the tab clears every chat. Uploaded files are not
+# part of a chat: they stay the session's files (New chat still clears them, as before; opening a chat does not touch them).
+CHAT_HISTORY_ENABLED = True
+CHAT_HISTORY_MAX = 10                          # the oldest chat is dropped when an 11th is kept (never the one being opened)
+CHAT_HISTORY_TITLE_CHARS = 40                  # a longer first question is cut at a word and ends in "…"
+CHAT_HISTORY_LABEL = "Recent chats (this session)"
+CHAT_HISTORY_NOTE = "Chats are kept only until you reload or close this page."
+CHAT_HISTORY_REMOVE_LABEL = "Remove chat: {title}"     # the x's text, kept for screen readers (shown as an x on screen)
+CHAT_HISTORY_FILES_TITLE = "Files: {names}"           # a chat that started with files and no question
+CHAT_HISTORY_UNTITLED = "Untitled chat"
+
 # MALAY / MANGLISH STRESS WORDS (author, 2026-12-02): these get the emotional reply by RULE, with no classifier call (the local classifier
 # is unreliable on Malay). Checked after the obvious-question check and before the classifier; the course-similarity override and the
 # topic offer still apply exactly as for a classifier label. First match wins. Cases: evaluation/nudge_cases.json (hashed first).
@@ -1308,6 +1322,19 @@ DIAGRAM_CAPTION = "*Diagram from the course material [{n}]*"
 DIAGRAM_CAPTION_UPLOAD = "*Diagram from your file [{n}]*"
 DIAGRAM_MATCH_MIN_SHARE = 0.8
 DIAGRAM_MATCH_MIN_LINES = 2
+
+# EXCERPT DISPLAY (author, 2026-12-08; display only, src/app/excerpts.py). In the Sources list and the study plan's "Read this part",
+# text from a Markdown file is drawn as formatted Markdown (headings as bold lines, never bigger than the answer text). A Mermaid
+# block is drawn with DIAGRAM_CAPTION under it; one that is cut off or does not start with one of these diagram types (after %%
+# lines) is replaced by EXCERPT_DIAGRAM_NOTE, and theme.css shows the same note if the browser still cannot draw one. Images
+# (their files are not in the knowledge base) become EXCERPT_IMAGE_NOTE. PDF/TXT text and code chunks are shown as before.
+EXCERPT_DIAGRAM_NOTE = "(diagram in the original source)"
+EXCERPT_IMAGE_NOTE = "*(image in the original source)*"
+EXCERPT_MERMAID_TYPES = (
+    "graph", "flowchart", "sequencediagram", "classdiagram", "classdiagram-v2", "statediagram", "statediagram-v2",
+    "erdiagram", "journey", "gantt", "pie", "quadrantchart", "requirementdiagram", "gitgraph", "mindmap", "timeline",
+    "sankey-beta", "xychart-beta", "block-beta", "packet-beta", "architecture-beta", "kanban",
+)
 
 # ---------------------------------------------------------------------------
 # NOTEBOOK 04: JUDGING (plan sections 2 and 4), used by evaluation/notebook04/run_judging.py
@@ -1771,6 +1798,25 @@ PLAN_FORM_STEPS = {"minutes": 5, "hours": 0.5, "days": 1}
 PLAN_FORM_HOURS_PER_DAY_LABEL = "Hours a day"
 PLAN_FORM_DAYS_TOTAL = "{days} × {per_day} a day = {total} in total"
 PLAN_PAGE_TITLE = "Study plan"
+# Plan card, where to read each sub-topic (display only, author 2026-12-08; src/app/plan_view.where_to_read): source + page range, or the
+# section for sources without pages, or compact citation runs "[1-14]" when there is neither. The numbered Sources list stays.
+PLAN_WHERE_MAX_PAGE_RUNS = 3          # "pp. 410-412, 430, 433-435"; more runs collapse to "pp. 410-435"
+PLAN_WHERE_MAX_SOURCES = 2            # a sub-topic drawn from more sources shows "+N more"
+PLAN_WHERE_MAX_SECTION_LEVELS = 2     # a source without pages: its section path (minus the title itself), at most 2 levels
+PLAN_WHERE_MAX_LEVEL_CHARS = 40       # each level cut at a word and ending in "…"
+# Plan card, READING INSIDE THE APP (display only, author 2026-12-08; plan_view._read_this_part): under each sub-topic a collapsed
+# "Read this part" with the excerpts it was built from (its own chunk IDs, in citation order), each with source, section/page, and one
+# licence line per source; the source name in the sub-topic line links to the free online source (TOPICS_SOURCE_INFO url). Uploads:
+# the student's own text, no link. LICENCE GATE: excerpt text is shown only for the sources listed here. S01 CC BY 4.0, S02/S04/S07
+# CC BY-NC-SA 4.0 and S05 CC0 allow sharing with attribution (licence proofs in data/raw/<source>/license proof/, 2026-10-06).
+# S03 (CC BY-NC-SA 4.0 per its mooc.fi credits page) and S06 (no licence file; README "free and open-source"; supervisor approval)
+# WAIT FOR THE AUTHOR'S CONFIRMATION before their text is shown here: until then only the link.
+PLAN_READ_TEXT_SOURCES = ("S01", "S02", "S04", "S05", "S07")
+PLAN_READ_LABEL = "Read:"
+PLAN_READ_EXPANDER = "Read this part"
+PLAN_READ_HIDDEN_NOTE = "The text of this source is not shown in the app. Read it free online: {link}."
+PLAN_READ_LICENCE = "{attribution} Excerpts as extracted for this chatbot; the layout may differ from the original."
+PLAN_READ_UPLOAD_NOTE = "From your file {file}. Shown for this session only."
 # STUDY PLAN FROM YOUR FILE (author, 2026-12-08; Study plan page only; src/core/file_plan.py; cases evaluation/file_plan_cases.json,
 # hashed before the code). The file's own structure (Markdown headings, PDF bookmarks, else "Part N: pages a-b"), the course
 # planner's time rules, questions and checkpoints from that file only. No large-font heading detection (author: too risky for slides).

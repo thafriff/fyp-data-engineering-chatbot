@@ -4,6 +4,7 @@ Values live in config/settings.py (DEV_UI_*, UI_*); the rules live in src/app/th
 (redesign, 2026-11-28).
 """
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -45,6 +46,7 @@ def token_css(mode: str = "dark") -> str:
     lines.append(f"--ui-emblem: {assets.data_uri(assets.emblem_svg())};")
     lines.append(f"--ui-mic: {assets.data_uri(assets.MIC_SVG)};")
     lines.append(f"--ui-file: {assets.data_uri(assets.FILE_SVG)};")
+    lines.append(f"--ui-diagram-note: {json.dumps(settings.EXCERPT_DIAGRAM_NOTE)};")   # shown when Mermaid cannot draw one
     return ":root { " + " ".join(lines) + " }"
 
 
