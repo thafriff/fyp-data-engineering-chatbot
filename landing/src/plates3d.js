@@ -143,8 +143,12 @@ export function initIntro({ reduced }) {
   window.addEventListener("resize", () => { resize(); draw(0); });
   window.addEventListener("pointermove", (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }, { passive: true });
 
-  let qs = 0;
+  let qs = 0, spin = 0, lastT = null;
   function draw(t) {
+    // the idle turn grows by the time since the last frame (capped), never by the time since the page opened:
+    // multiplying the page's age by (1 - qs) made scrolling sweep the camera faster the longer the page sat open
+    const dt = lastT === null ? 0 : Math.min(0.05, Math.max(0, t - lastT));
+    lastT = t;
     const q = progress();
     qs = reduced ? q : qs + (q - qs) * 0.14;
     updateCopy(qs);
@@ -153,7 +157,8 @@ export function initIntro({ reduced }) {
 
     // camera: a three-quarter view that tilts to straight down
     const elev = lerp(0.42, Math.PI / 2 - 0.001, smooth(0.05, 0.9, qs)) - smy * 0.15 * (1 - qs);
-    const azim = Math.PI * 0.12 + (reduced ? 0 : t * 0.12) * (1 - qs) + smx * 0.35 * (1 - qs);
+    if (!reduced) spin += dt * 0.12 * (1 - qs);
+    const azim = Math.PI * 0.12 + spin + smx * 0.35 * (1 - qs);
     const dist = lerp(mobile ? 16 : 10, mobile ? 17 : 12, qs);
     camera.position.set(Math.cos(elev) * Math.sin(azim) * dist, Math.sin(elev) * dist, Math.cos(elev) * Math.cos(azim) * dist);
     camera.lookAt(0, 0, 0);
