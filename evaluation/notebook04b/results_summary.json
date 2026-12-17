@@ -1,0 +1,740 @@
+{
+  "meta": {
+    "ratings": 480,
+    "questions": 30,
+    "raters": 16,
+    "rater_models": [
+      "llama3.2:3b",
+      "ministral-3:3b",
+      "phi4-mini:3.8b",
+      "qwen3.5:4b"
+    ],
+    "personas": [
+      "weak",
+      "average",
+      "strong",
+      "non_native"
+    ],
+    "bad_replies": 0,
+    "attempts": 480,
+    "bad_reply_rate": 0.0,
+    "best_is_top_share": 0.9917,
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 42,
+      "interval": 0.95,
+      "unit": "question"
+    }
+  },
+  "models": {
+    "deepseek-flash": {
+      "mean": 3.9458,
+      "ci_low": 3.85,
+      "ci_high": 4.0417,
+      "wins": 7.5
+    },
+    "gemini-3.8-flash": {
+      "mean": 3.8,
+      "ci_low": 3.6958,
+      "ci_high": 3.9,
+      "wins": 2.0
+    },
+    "gpt-4o": {
+      "mean": 3.7479,
+      "ci_low": 3.6292,
+      "ci_high": 3.8646,
+      "wins": 3.5
+    },
+    "claude-sonnet-5-5": {
+      "mean": 4.1125,
+      "ci_low": 4.0167,
+      "ci_high": 4.2104,
+      "wins": 17.0
+    },
+    "gemma-4-31b-it": {
+      "mean": 3.4083,
+      "ci_low": 3.2729,
+      "ci_high": 3.5375,
+      "wins": 0.0
+    }
+  },
+  "winners_per_question": {
+    "Q05": [
+      "deepseek-flash",
+      "gemini-3.8-flash"
+    ],
+    "Q13": [
+      "claude-sonnet-5-5"
+    ],
+    "Q14": [
+      "deepseek-flash"
+    ],
+    "Q16": [
+      "claude-sonnet-5-5"
+    ],
+    "Q17": [
+      "claude-sonnet-5-5"
+    ],
+    "Q29": [
+      "gemini-3.8-flash",
+      "gpt-4o"
+    ],
+    "Q38": [
+      "claude-sonnet-5-5"
+    ],
+    "Q41": [
+      "claude-sonnet-5-5"
+    ],
+    "Q83": [
+      "claude-sonnet-5-5"
+    ],
+    "Q92": [
+      "gpt-4o"
+    ],
+    "Q02": [
+      "claude-sonnet-5-5"
+    ],
+    "Q04": [
+      "gpt-4o"
+    ],
+    "Q10": [
+      "claude-sonnet-5-5"
+    ],
+    "Q31": [
+      "deepseek-flash"
+    ],
+    "Q32": [
+      "claude-sonnet-5-5"
+    ],
+    "Q34": [
+      "claude-sonnet-5-5"
+    ],
+    "Q61": [
+      "claude-sonnet-5-5"
+    ],
+    "Q69": [
+      "deepseek-flash"
+    ],
+    "Q91": [
+      "claude-sonnet-5-5"
+    ],
+    "Q97": [
+      "deepseek-flash"
+    ],
+    "Q06": [
+      "claude-sonnet-5-5"
+    ],
+    "Q15": [
+      "claude-sonnet-5-5"
+    ],
+    "Q22": [
+      "claude-sonnet-5-5"
+    ],
+    "Q33": [
+      "deepseek-flash"
+    ],
+    "Q47": [
+      "claude-sonnet-5-5"
+    ],
+    "Q55": [
+      "gemini-3.8-flash"
+    ],
+    "Q64": [
+      "deepseek-flash"
+    ],
+    "Q75": [
+      "gpt-4o"
+    ],
+    "Q78": [
+      "deepseek-flash"
+    ],
+    "Q82": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "mean_by_type": {
+    "definitional": {
+      "deepseek-flash": 3.8875,
+      "gemini-3.8-flash": 3.675,
+      "gpt-4o": 3.8562,
+      "claude-sonnet-5-5": 4.1312,
+      "gemma-4-31b-it": 3.2438
+    },
+    "conceptual": {
+      "deepseek-flash": 3.9625,
+      "gemini-3.8-flash": 3.8812,
+      "gpt-4o": 3.6688,
+      "claude-sonnet-5-5": 4.2062,
+      "gemma-4-31b-it": 3.6
+    },
+    "procedural": {
+      "deepseek-flash": 3.9875,
+      "gemini-3.8-flash": 3.8438,
+      "gpt-4o": 3.7188,
+      "claude-sonnet-5-5": 4.0,
+      "gemma-4-31b-it": 3.3812
+    }
+  },
+  "mean_by_persona": {
+    "weak": {
+      "deepseek-flash": 3.7417,
+      "gemini-3.8-flash": 3.6333,
+      "gpt-4o": 3.625,
+      "claude-sonnet-5-5": 4.05,
+      "gemma-4-31b-it": 3.0833
+    },
+    "average": {
+      "deepseek-flash": 4.1083,
+      "gemini-3.8-flash": 4.0583,
+      "gpt-4o": 4.025,
+      "claude-sonnet-5-5": 4.2167,
+      "gemma-4-31b-it": 3.625
+    },
+    "strong": {
+      "deepseek-flash": 4.1583,
+      "gemini-3.8-flash": 3.9417,
+      "gpt-4o": 3.7333,
+      "claude-sonnet-5-5": 4.1333,
+      "gemma-4-31b-it": 3.3917
+    },
+    "non_native": {
+      "deepseek-flash": 3.775,
+      "gemini-3.8-flash": 3.5667,
+      "gpt-4o": 3.6083,
+      "claude-sonnet-5-5": 4.05,
+      "gemma-4-31b-it": 3.5333
+    }
+  },
+  "mean_by_rater_model": {
+    "llama3.2:3b": {
+      "deepseek-flash": 3.8833,
+      "gemini-3.8-flash": 4.1417,
+      "gpt-4o": 4.0167,
+      "claude-sonnet-5-5": 3.8417,
+      "gemma-4-31b-it": 3.6833
+    },
+    "ministral-3:3b": {
+      "deepseek-flash": 4.0333,
+      "gemini-3.8-flash": 3.6417,
+      "gpt-4o": 3.5917,
+      "claude-sonnet-5-5": 4.2333,
+      "gemma-4-31b-it": 3.25
+    },
+    "phi4-mini:3.8b": {
+      "deepseek-flash": 3.9583,
+      "gemini-3.8-flash": 4.0167,
+      "gpt-4o": 4.025,
+      "claude-sonnet-5-5": 3.8917,
+      "gemma-4-31b-it": 3.625
+    },
+    "qwen3.5:4b": {
+      "deepseek-flash": 3.9083,
+      "gemini-3.8-flash": 3.4,
+      "gpt-4o": 3.3583,
+      "claude-sonnet-5-5": 4.4833,
+      "gemma-4-31b-it": 3.075
+    }
+  },
+  "mean_by_rater": {
+    "llama3.2:3b|weak": {
+      "deepseek-flash": 3.5333,
+      "gemini-3.8-flash": 4.1667,
+      "gpt-4o": 3.9333,
+      "claude-sonnet-5-5": 4.0,
+      "gemma-4-31b-it": 3.4333
+    },
+    "llama3.2:3b|average": {
+      "deepseek-flash": 4.0333,
+      "gemini-3.8-flash": 4.2667,
+      "gpt-4o": 4.4,
+      "claude-sonnet-5-5": 3.7667,
+      "gemma-4-31b-it": 3.9333
+    },
+    "llama3.2:3b|strong": {
+      "deepseek-flash": 4.0333,
+      "gemini-3.8-flash": 4.1333,
+      "gpt-4o": 3.9,
+      "claude-sonnet-5-5": 3.7,
+      "gemma-4-31b-it": 3.3
+    },
+    "llama3.2:3b|non_native": {
+      "deepseek-flash": 3.9333,
+      "gemini-3.8-flash": 4.0,
+      "gpt-4o": 3.8333,
+      "claude-sonnet-5-5": 3.9,
+      "gemma-4-31b-it": 4.0667
+    },
+    "ministral-3:3b|weak": {
+      "deepseek-flash": 3.9333,
+      "gemini-3.8-flash": 3.5333,
+      "gpt-4o": 3.4667,
+      "claude-sonnet-5-5": 3.9333,
+      "gemma-4-31b-it": 3.1667
+    },
+    "ministral-3:3b|average": {
+      "deepseek-flash": 4.1667,
+      "gemini-3.8-flash": 3.9333,
+      "gpt-4o": 4.0,
+      "claude-sonnet-5-5": 4.4667,
+      "gemma-4-31b-it": 3.3
+    },
+    "ministral-3:3b|strong": {
+      "deepseek-flash": 4.2,
+      "gemini-3.8-flash": 3.9333,
+      "gpt-4o": 3.6333,
+      "claude-sonnet-5-5": 4.4333,
+      "gemma-4-31b-it": 3.3667
+    },
+    "ministral-3:3b|non_native": {
+      "deepseek-flash": 3.8333,
+      "gemini-3.8-flash": 3.1667,
+      "gpt-4o": 3.2667,
+      "claude-sonnet-5-5": 4.1,
+      "gemma-4-31b-it": 3.1667
+    },
+    "phi4-mini:3.8b|weak": {
+      "deepseek-flash": 3.8333,
+      "gemini-3.8-flash": 3.9,
+      "gpt-4o": 4.1,
+      "claude-sonnet-5-5": 3.6667,
+      "gemma-4-31b-it": 3.3
+    },
+    "phi4-mini:3.8b|average": {
+      "deepseek-flash": 3.9333,
+      "gemini-3.8-flash": 4.2,
+      "gpt-4o": 4.0,
+      "claude-sonnet-5-5": 4.1,
+      "gemma-4-31b-it": 3.8667
+    },
+    "phi4-mini:3.8b|strong": {
+      "deepseek-flash": 4.1667,
+      "gemini-3.8-flash": 3.9333,
+      "gpt-4o": 3.9333,
+      "claude-sonnet-5-5": 3.8,
+      "gemma-4-31b-it": 3.6667
+    },
+    "phi4-mini:3.8b|non_native": {
+      "deepseek-flash": 3.9,
+      "gemini-3.8-flash": 4.0333,
+      "gpt-4o": 4.0667,
+      "claude-sonnet-5-5": 4.0,
+      "gemma-4-31b-it": 3.6667
+    },
+    "qwen3.5:4b|weak": {
+      "deepseek-flash": 3.6667,
+      "gemini-3.8-flash": 2.9333,
+      "gpt-4o": 3.0,
+      "claude-sonnet-5-5": 4.6,
+      "gemma-4-31b-it": 2.4333
+    },
+    "qwen3.5:4b|average": {
+      "deepseek-flash": 4.3,
+      "gemini-3.8-flash": 3.8333,
+      "gpt-4o": 3.7,
+      "claude-sonnet-5-5": 4.5333,
+      "gemma-4-31b-it": 3.4
+    },
+    "qwen3.5:4b|strong": {
+      "deepseek-flash": 4.2333,
+      "gemini-3.8-flash": 3.7667,
+      "gpt-4o": 3.4667,
+      "claude-sonnet-5-5": 4.6,
+      "gemma-4-31b-it": 3.2333
+    },
+    "qwen3.5:4b|non_native": {
+      "deepseek-flash": 3.4333,
+      "gemini-3.8-flash": 3.0667,
+      "gpt-4o": 3.2667,
+      "claude-sonnet-5-5": 4.2,
+      "gemma-4-31b-it": 3.2333
+    }
+  },
+  "kendall_w": {
+    "per_question": {
+      "Q05": 0.0545,
+      "Q13": 0.1823,
+      "Q14": 0.2855,
+      "Q16": 0.3326,
+      "Q17": 0.1313,
+      "Q29": 0.0179,
+      "Q38": 0.171,
+      "Q41": 0.1334,
+      "Q83": 0.4234,
+      "Q92": 0.1676,
+      "Q02": 0.0906,
+      "Q04": 0.3319,
+      "Q10": 0.0371,
+      "Q31": 0.1293,
+      "Q32": 0.1261,
+      "Q34": 0.0601,
+      "Q61": 0.3081,
+      "Q69": 0.0497,
+      "Q91": 0.1424,
+      "Q97": 0.2842,
+      "Q06": 0.069,
+      "Q15": 0.3042,
+      "Q22": 0.1773,
+      "Q33": 0.1661,
+      "Q47": 0.2076,
+      "Q55": 0.1411,
+      "Q64": 0.1385,
+      "Q75": 0.3229,
+      "Q78": 0.2261,
+      "Q82": 0.0807
+    },
+    "mean": 0.1764,
+    "median": 0.1542,
+    "min": 0.0179,
+    "max": 0.4234
+  },
+  "position": {
+    "A": {
+      "mean": 3.8645833333333335,
+      "n": 480
+    },
+    "B": {
+      "mean": 3.9875,
+      "n": 480
+    },
+    "C": {
+      "mean": 3.81875,
+      "n": 480
+    },
+    "D": {
+      "mean": 3.7895833333333333,
+      "n": 480
+    },
+    "E": {
+      "mean": 3.5541666666666667,
+      "n": 480
+    }
+  },
+  "rater_subsets": {
+    "all four (full panel)": {
+      "kept": [
+        "llama3.2:3b",
+        "ministral-3:3b",
+        "phi4-mini:3.8b",
+        "qwen3.5:4b"
+      ],
+      "ratings": 480,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9458,
+          "ci_low": 3.85,
+          "ci_high": 4.0417,
+          "wins": 7.5
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.8,
+          "ci_low": 3.6958,
+          "ci_high": 3.9,
+          "wins": 2.0
+        },
+        "gpt-4o": {
+          "mean": 3.7479,
+          "ci_low": 3.6292,
+          "ci_high": 3.8646,
+          "wins": 3.5
+        },
+        "claude-sonnet-5-5": {
+          "mean": 4.1125,
+          "ci_low": 4.0167,
+          "ci_high": 4.2104,
+          "wins": 17.0
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.4083,
+          "ci_low": 3.2729,
+          "ci_high": 3.5375,
+          "wins": 0.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.1667,
+      "top_overlaps_next": true
+    },
+    "without llama3.2:3b": {
+      "kept": [
+        "ministral-3:3b",
+        "phi4-mini:3.8b",
+        "qwen3.5:4b"
+      ],
+      "ratings": 360,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9667,
+          "ci_low": 3.8667,
+          "ci_high": 4.0667,
+          "wins": 7.0
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.6861,
+          "ci_low": 3.5917,
+          "ci_high": 3.7806,
+          "wins": 1.0
+        },
+        "gpt-4o": {
+          "mean": 3.6583,
+          "ci_low": 3.5417,
+          "ci_high": 3.7722,
+          "wins": 2.0
+        },
+        "claude-sonnet-5-5": {
+          "mean": 4.2028,
+          "ci_low": 4.0944,
+          "ci_high": 4.3028,
+          "wins": 20.0
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.3167,
+          "ci_low": 3.1972,
+          "ci_high": 3.4333,
+          "wins": 0.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.2361,
+      "top_overlaps_next": false
+    },
+    "without ministral-3:3b": {
+      "kept": [
+        "llama3.2:3b",
+        "phi4-mini:3.8b",
+        "qwen3.5:4b"
+      ],
+      "ratings": 360,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9167,
+          "ci_low": 3.8027,
+          "ci_high": 4.0278,
+          "wins": 8.5
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.8528,
+          "ci_low": 3.7361,
+          "ci_high": 3.9639,
+          "wins": 4.0
+        },
+        "gpt-4o": {
+          "mean": 3.8,
+          "ci_low": 3.6639,
+          "ci_high": 3.9306,
+          "wins": 5.0
+        },
+        "claude-sonnet-5-5": {
+          "mean": 4.0722,
+          "ci_low": 3.9722,
+          "ci_high": 4.1778,
+          "wins": 11.5
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.4611,
+          "ci_low": 3.3083,
+          "ci_high": 3.6083,
+          "wins": 1.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.1556,
+      "top_overlaps_next": true
+    },
+    "without phi4-mini:3.8b": {
+      "kept": [
+        "llama3.2:3b",
+        "ministral-3:3b",
+        "qwen3.5:4b"
+      ],
+      "ratings": 360,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9417,
+          "ci_low": 3.8333,
+          "ci_high": 4.0528,
+          "wins": 7.0
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.7278,
+          "ci_low": 3.6111,
+          "ci_high": 3.8417,
+          "wins": 1.0
+        },
+        "gpt-4o": {
+          "mean": 3.6556,
+          "ci_low": 3.5194,
+          "ci_high": 3.7917,
+          "wins": 3.0
+        },
+        "claude-sonnet-5-5": {
+          "mean": 4.1861,
+          "ci_low": 4.0722,
+          "ci_high": 4.3,
+          "wins": 19.0
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.3361,
+          "ci_low": 3.1944,
+          "ci_high": 3.475,
+          "wins": 0.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.2444,
+      "top_overlaps_next": false
+    },
+    "without qwen3.5:4b": {
+      "kept": [
+        "llama3.2:3b",
+        "ministral-3:3b",
+        "phi4-mini:3.8b"
+      ],
+      "ratings": 360,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9583,
+          "ci_low": 3.85,
+          "ci_high": 4.0611,
+          "wins": 6.333
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.9333,
+          "ci_low": 3.8167,
+          "ci_high": 4.0472,
+          "wins": 6.833
+        },
+        "gpt-4o": {
+          "mean": 3.8778,
+          "ci_low": 3.7583,
+          "ci_high": 3.9944,
+          "wins": 8.5
+        },
+        "claude-sonnet-5-5": {
+          "mean": 3.9889,
+          "ci_low": 3.8889,
+          "ci_high": 4.0972,
+          "wins": 6.333
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.5194,
+          "ci_low": 3.3611,
+          "ci_high": 3.6722,
+          "wins": 2.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.0306,
+      "top_overlaps_next": true
+    },
+    "only ministral-3:3b + qwen3.5:4b": {
+      "kept": [
+        "ministral-3:3b",
+        "qwen3.5:4b"
+      ],
+      "ratings": 240,
+      "models": {
+        "deepseek-flash": {
+          "mean": 3.9708,
+          "ci_low": 3.8375,
+          "ci_high": 4.1,
+          "wins": 6.5
+        },
+        "gemini-3.8-flash": {
+          "mean": 3.5208,
+          "ci_low": 3.4,
+          "ci_high": 3.6376,
+          "wins": 0.0
+        },
+        "gpt-4o": {
+          "mean": 3.475,
+          "ci_low": 3.3417,
+          "ci_high": 3.6043,
+          "wins": 1.0
+        },
+        "claude-sonnet-5-5": {
+          "mean": 4.3583,
+          "ci_low": 4.225,
+          "ci_high": 4.4792,
+          "wins": 22.5
+        },
+        "gemma-4-31b-it": {
+          "mean": 3.1625,
+          "ci_low": 3.025,
+          "ci_high": 3.2917,
+          "wins": 0.0
+        }
+      },
+      "top_model": "claude-sonnet-5-5",
+      "runner_up": "deepseek-flash",
+      "top_lead": 0.3875,
+      "top_overlaps_next": false
+    }
+  },
+  "author_vs_panel": {
+    "questions_compared": 30,
+    "missing_best_pick": [],
+    "agreement_strict": 10,
+    "agreement_strict_share": 0.3333,
+    "agreement": 10,
+    "agreement_share": 0.3333,
+    "panel_ties": 2,
+    "author_wins": {
+      "deepseek-flash": 7,
+      "gemini-3.8-flash": 1,
+      "gpt-4o": 6,
+      "claude-sonnet-5-5": 12,
+      "gemma-4-31b-it": 4
+    },
+    "matrix": [
+      [
+        1.0,
+        1.5,
+        0.5,
+        4.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.5,
+        0.5,
+        1.0,
+        4.0,
+        0.0
+      ],
+      [
+        3.0,
+        0.0,
+        1.0,
+        8.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "matrix_rows": "author's best",
+    "matrix_columns": "panel's best",
+    "author_mean_score": {
+      "claude-sonnet-5-5": 3.8667,
+      "gemini-3.8-flash": 3.5333,
+      "gpt-4o": 3.4,
+      "gemma-4-31b-it": 3.5333,
+      "deepseek-flash": 3.7333
+    }
+  }
+}

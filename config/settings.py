@@ -1442,6 +1442,89 @@ NB04_RESPONSE_TIME_WORST_SECONDS = 15 # normalised 0 at or above this mean
 NB04_COST_WORST_USD = 5.00            # per 100 questions at list price: 1.0 at $0, 0 at or above this
 NB04_TIE_MARGIN = 0.02                # if the top two are within this, the higher Accuracy wins
 NB04_SENSITIVITY_EXCLUSIONS = ["response_time", "cost"]   # the two pre-registered analyses
+# Report figures (author, 2026-12-15). evaluation/notebook04/make_figures.py draws them from the saved files above; no model call.
+# The EXPECTED values are the numbers already in the report: the script stops instead of saving if the files give anything else.
+NB04_FIGURES_DIR = NB04_DIR / "figures"
+NB04_FIGURE_DPI = 220
+NB04_FIGURE_FONT = "DejaVu Sans"
+NB04_FIGURE_BLUE_LIGHT, NB04_FIGURE_BLUE_DARK = "#f2f7fd", "#0e3d7e"
+NB04_FIGURE_HEATMAP_MIN = 0.50                     # criteria heatmap: colour starts here (lower values print their real value)
+NB04_FIGURE_MODEL_ORDER = ["deepseek-flash", "gemini-3.8-flash", "gpt-4o", "claude-sonnet-5-5", "gemma-4-31b-it"]
+NB04_FIGURE_CRITERIA = [("accuracy", "Accuracy"), ("alignment", "Alignment"), ("faithfulness", "RAG Compat."),
+                        ("relevance", "Relevance"), ("clarity", "Clarity"), ("response_time", "Time"), ("cost", "Cost"),
+                        ("ease", "Ease")]
+NB04_FIGURE_EXPECTED_AGREEMENT = {"exact": 94, "within_1": 100, "n": 100}
+NB04_FIGURE_EXPECTED_TOTALS = [0.9597, 0.9346, 0.9316, 0.9128, 0.8523]   # in NB04_FIGURE_MODEL_ORDER
+
+# ------------------------------------------------------------------------------------------------------------------------------
+# NOTEBOOK 04b: ANSWER PREFERENCE BY A SIMULATED STUDENT PANEL (supervisor approved, author brief 2026-12-15)
+# ------------------------------------------------------------------------------------------------------------------------------
+# Small local models (Ollama, free) play students and rate the 5 candidates' SAVED notebook 04 answers for how much each would
+# help them learn. Read only: NB04_RAW_DIR, the answer key and the test questions; no notebook 04 file is written. The answers
+# quote licensed course text, so the sheet, the samples with answer text and the ratings (reasons may quote answers) are Git
+# ignored; only aggregate results, figures and code are committable.
+NB04B_DIR = EVALUATION_DIR / "notebook04b"
+NB04B_SAMPLE_FILE = NB04B_DIR / "question_sample.json"            # the 30 question ids and their types (no answer text)
+NB04B_AUTHOR_KEY_FILE = NB04B_DIR / "author_key_DO_NOT_OPEN.json"  # letter -> model for the author's sheet
+NB04B_AUTHOR_SHEET_FILE = NB04B_DIR / "author_sheet.xlsx"          # the author's blind sheet (Git ignored: answer text)
+NB04B_RATINGS_FILE = NB04B_DIR / "ratings.jsonl"                   # full run, one line per rating (Git ignored: reasons)
+NB04B_FAILURES_FILE = NB04B_DIR / "failures.jsonl"                 # every bad reply, with the attempt number
+NB04B_PILOT_DIR = NB04B_DIR / "pilot"                              # the pilot's own ratings and failures
+NB04B_SUMMARY_FILE = NB04B_DIR / "results_summary.json"            # aggregate numbers only (committable)
+NB04B_RATER_INFO_FILE = NB04B_DIR / "rater_models.json"             # family, size, quantisation (so the notebook runs without Ollama)
+NB04B_FIGURES_DIR = NB04B_DIR / "figures"
+NB04B_SEED = 42
+NB04B_SAMPLE_PER_TYPE = {"definitional": 10, "conceptual": 10, "procedural": 10}   # from answer_key.json question_type
+NB04B_PILOT_QUESTIONS = 2                    # the first 2 questions of the sample
+NB04B_CANDIDATES = NB04_FIGURE_MODEL_ORDER   # the 5 notebook 04 candidates whose saved answers are rated
+NB04B_LETTERS = ["A", "B", "C", "D", "E"]
+# Rater models: one small instruct model from each of 4 families that are not a notebook 04 candidate or judge (no OpenAI,
+# Google, Anthropic or DeepSeek). The largest tag of each family that runs on the 4 GB GTX 1650, all 3-4B parameters.
+NB04B_RATER_MODELS = ["llama3.2:3b", "ministral-3:3b", "phi4-mini:3.8b", "qwen3.5:4b"]
+NB04B_THINK_OFF_MODELS = {"qwen3.5:4b"}      # thinking is on by default in Ollama for these; every request sends "think": false
+NB04B_TEMPERATURE = 0
+NB04B_NUM_CTX = 6144                         # persona + question + 5 answers is about 2,500-3,500 tokens
+NB04B_MAX_OUTPUT_TOKENS = 700                # 5 one-line reasons + scores + best letter
+NB04B_MAX_RETRIES = 2                        # a bad reply is asked again up to this many times, then logged as a failure
+NB04B_TIMEOUT_SECONDS = 600
+NB04B_KEEP_ALIVE = "10m"
+NB04B_REASON_MAX_CHARS = 400                 # a "one-line" reason longer than this counts as a bad reply
+# Full run (author's go, 2026-12-15): one conceptual and one procedural question with all 16 raters first, then the rest.
+# The run stops when more than 5% of the attempts so far were bad replies, judged from 20 attempts on (one bad reply in
+# the first few would otherwise stop it).
+NB04B_FULL_RUN_FIRST = ["Q02", "Q06"]
+NB04B_FAILURE_STOP_RATE = 0.05
+NB04B_FAILURE_STOP_MIN_ATTEMPTS = 20
+# Personas from the learning difficulties in the report (Chapter 2/3): weak, average, strong, and a non-native English speaker.
+NB04B_PERSONAS = {
+    "weak": "You are a weak student in a university Data Engineering course. You struggle with SQL joins and with handling "
+            "data in Python. You learn best from step-by-step explanations and worked examples, and long or abstract answers "
+            "lose you.",
+    "average": "You are an average student in a university Data Engineering course. You follow most lectures and want an "
+               "answer that is clear, correct and easy to revise from.",
+    "strong": "You are a strong student in a university Data Engineering course. You already know the basics and want short, "
+              "precise answers without padding or repetition.",
+    "non_native": "You are a student in a university Data Engineering course whose first language is not English. Long "
+                  "sentences, idioms and rare words are hard for you; you learn best from simple, plain wording.",
+}
+NB04B_SYSTEM_PROMPT = ("{persona}\n\nA study chatbot gave five different answers (A to E) to a question from your course. You "
+                       "judge them only from your own point of view as this student.")
+NB04B_USER_PROMPT = ("Question: {question}\n\n{answers}\n\nRate each answer from 1 to 5 for how much it would help you learn "
+                     "this topic (1 = not helpful, 5 = very helpful). For each answer give a one-line reason that refers to "
+                     "what the answer says or how it says it. Then pick your best answer.\n\nReply with JSON only, in this "
+                     "form: {{\"A\": {{\"reason\": \"...\", \"score\": 1-5}}, \"B\": ..., \"C\": ..., \"D\": ..., \"E\": ..., "
+                     "\"best\": \"A\"-\"E\"}}")
+NB04B_ANSWER_BLOCK = "Answer {letter}:\n<<<\n{text}\n>>>"
+# Analysis (STEP 5): bootstrap over questions, as notebook 04.
+NB04B_BOOTSTRAP_RESAMPLES = 10_000
+NB04B_BOOTSTRAP_INTERVAL = 0.95
+# Rater-subset check (2026-12-17, author's request after the full run): recompute the per-model means, intervals and wins
+# with some rater models removed. Each entry: label -> the rater models KEPT. Mistral + Qwen = the two that followed the
+# personas best in the pilot persona check.
+NB04B_RATER_SUBSETS = {
+    **{f"without {m}": [x for x in NB04B_RATER_MODELS if x != m] for m in NB04B_RATER_MODELS},
+    "only ministral-3:3b + qwen3.5:4b": ["ministral-3:3b", "qwen3.5:4b"],
+}
 
 # Verbatim from plan section 4. test_run_judging.py fails if these differ from the plan.
 NB04_RUBRIC_JUDGE_PROMPT = """You are grading one answer from a course chatbot for undergraduate Data Engineering students.

@@ -1,0 +1,130 @@
+{
+  "seed": 42,
+  "per_type": {
+    "definitional": 10,
+    "conceptual": 10,
+    "procedural": 10
+  },
+  "questions": [
+    {
+      "id": "Q05",
+      "type": "definitional"
+    },
+    {
+      "id": "Q13",
+      "type": "definitional"
+    },
+    {
+      "id": "Q14",
+      "type": "definitional"
+    },
+    {
+      "id": "Q16",
+      "type": "definitional"
+    },
+    {
+      "id": "Q17",
+      "type": "definitional"
+    },
+    {
+      "id": "Q29",
+      "type": "definitional"
+    },
+    {
+      "id": "Q38",
+      "type": "definitional"
+    },
+    {
+      "id": "Q41",
+      "type": "definitional"
+    },
+    {
+      "id": "Q83",
+      "type": "definitional"
+    },
+    {
+      "id": "Q92",
+      "type": "definitional"
+    },
+    {
+      "id": "Q02",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q04",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q10",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q31",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q32",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q34",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q61",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q69",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q91",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q97",
+      "type": "conceptual"
+    },
+    {
+      "id": "Q06",
+      "type": "procedural"
+    },
+    {
+      "id": "Q15",
+      "type": "procedural"
+    },
+    {
+      "id": "Q22",
+      "type": "procedural"
+    },
+    {
+      "id": "Q33",
+      "type": "procedural"
+    },
+    {
+      "id": "Q47",
+      "type": "procedural"
+    },
+    {
+      "id": "Q55",
+      "type": "procedural"
+    },
+    {
+      "id": "Q64",
+      "type": "procedural"
+    },
+    {
+      "id": "Q75",
+      "type": "procedural"
+    },
+    {
+      "id": "Q78",
+      "type": "procedural"
+    },
+    {
+      "id": "Q82",
+      "type": "procedural"
+    }
+  ]
+}
