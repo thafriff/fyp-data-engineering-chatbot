@@ -246,11 +246,13 @@ class Reading(unittest.TestCase):
         at = self._card(plan, [a, b, c])
         reads = [e for e in at.expander if e.label == settings.PLAN_READ_EXPANDER]
         self.assertEqual(len(reads), 2, "one per sub-topic")
-        first = [t.value for t in reads[0].text]
+        # PDF text is reflowed into Markdown since 2026-12-15 (excerpts.pdf_markdown), so the bodies are the Markdown
+        # elements that are not the "**[n]** source" heads.
+        first = [m.value for m in reads[0].markdown if not m.value.startswith("**[")]
         self.assertEqual(first, ["BETA text of the second excerpt", "ALPHA text of the first excerpt"],
                          "the item's own chunks, numbered [1], [2] in order of first citation")
         self.assertNotIn("GAMMA wiki", first)
-        heads = [m.value for m in reads[0].markdown]
+        heads = [m.value for m in reads[0].markdown if m.value.startswith("**[")]
         self.assertTrue(heads[0].startswith("**[1]** ") and "page 411" in heads[0], heads)
         notes = " ".join(c.value for c in reads[0].caption)
         self.assertIn("CC BY-NC-SA 4.0", notes)

@@ -1327,7 +1327,8 @@ DIAGRAM_MATCH_MIN_LINES = 2
 # text from a Markdown file is drawn as formatted Markdown (headings as bold lines, never bigger than the answer text). A Mermaid
 # block is drawn with DIAGRAM_CAPTION under it; one that is cut off or does not start with one of these diagram types (after %%
 # lines) is replaced by EXCERPT_DIAGRAM_NOTE, and theme.css shows the same note if the browser still cannot draw one. Images
-# (their files are not in the knowledge base) become EXCERPT_IMAGE_NOTE. PDF/TXT text and code chunks are shown as before.
+# (their files are not in the knowledge base) become EXCERPT_IMAGE_NOTE. Code chunks and .txt uploads are shown as before; PDF
+# text is reflowed (EXCERPT_REFLOW_*, below the Mermaid types).
 EXCERPT_DIAGRAM_NOTE = "(diagram in the original source)"
 EXCERPT_IMAGE_NOTE = "*(image in the original source)*"
 EXCERPT_MERMAID_TYPES = (
@@ -1335,6 +1336,26 @@ EXCERPT_MERMAID_TYPES = (
     "erdiagram", "journey", "gantt", "pie", "quadrantchart", "requirementdiagram", "gitgraph", "mindmap", "timeline",
     "sankey-beta", "xychart-beta", "block-beta", "packet-beta", "architecture-beta", "kanban",
 )
+# PDF EXCERPT REFLOW (author, 2026-12-15; display only, src/app/excerpts.py). Text extracted from a PDF (these course sources and a
+# student's .pdf upload) keeps the PDF's line ends. For display, a full-width line (the PDF wrapped it) runs on into the next; a
+# shorter line runs on only when it does not end a sentence, the next line starts in lower case, and it is at least
+# EXCERPT_REFLOW_MIN_JOIN_SHARE of the wrap length; otherwise (a heading, a table row, a slide line, "map(func)") the break stays.
+# A next line that starts a definition ("column: see attribute") or is a lone call keeps its own line. Wrap length = the larger of
+# EXCERPT_REFLOW_MIN_WRAP_CHARS and EXCERPT_REFLOW_WRAP_SHARE x the excerpt's longest line. A word split by a hyphen at a line end
+# is joined; the hyphen goes only if
+# the joined word appears in the course text ("impor-tant" -> "important", "object-oriented" stays). Bullets stay list items; runs
+# of SQL (a line starting with one of EXCERPT_SQL_KEYWORDS, in capitals) and {...} formula lines become code blocks, not reflowed.
+# The chunk, the index, retrieval, the prompt and what the model receives are unchanged.
+EXCERPT_REFLOW_SOURCES = ("S01", "S02", "S03", "S04", "S07")
+EXCERPT_REFLOW_MIN_WRAP_CHARS = 60
+EXCERPT_REFLOW_WRAP_SHARE = 0.7
+EXCERPT_REFLOW_MIN_JOIN_SHARE = 0.5
+EXCERPT_SQL_KEYWORDS = ("CREATE", "SELECT", "INSERT", "ALTER", "DROP", "FROM", "WHERE", "UPDATE", "DELETE", "VALUES", "GROUP",
+                        "ORDER", "HAVING", "JOIN", "INNER", "LEFT", "RIGHT", "FULL", "UNION", "SET", "WITH", "GRANT", "REVOKE",
+                        "TRUNCATE", "LIMIT", "USE", "GO", "ADD")
+# Lower-case words that SQL itself uses: two other lower-case words in a row make an SQL-looking line prose instead.
+EXCERPT_SQL_LOWER_WORDS = frozenset({"and", "or", "not", "in", "is", "null", "like", "between", "as", "on", "by", "asc", "desc",
+                                     "distinct", "all", "any", "exists", "int", "varchar", "char", "date"})
 
 # ---------------------------------------------------------------------------
 # NOTEBOOK 04: JUDGING (plan sections 2 and 4), used by evaluation/notebook04/run_judging.py
@@ -1421,27 +1442,6 @@ NB04_RESULTS_SUMMARY_FILE = NB04_DIR / "results_summary.json"
 NB04_BOOTSTRAP_RESAMPLES = 10_000
 NB04_BOOTSTRAP_SEED = 42
 NB04_BOOTSTRAP_INTERVAL = 0.95
-# One colour per candidate on the "Model comparison" page, in line-up order and never by rank: slots 1-5 of the dataviz reference
-# palette, light and dark steps. Validated 2026-11-28 (validate_palette.js): light on #ffffff and dark on #0e1117 (Streamlit's
-# surfaces) pass every hard check (worst adjacent CVD dE 11.8 / 11.1); four light hues are below 3:1 on white, so the page always
-# names the models on the axis and gives a table view.
-MODEL_COMPARISON_PAGE_TITLE = "Model comparison"
-MODEL_COMPARISON_RECOMPUTE_LABEL = "Recompute scores from saved results"   # the page's only button (author, 2026-11-27)
-NB04_MODEL_COLOURS = {
-    "light": {"gpt-4o": "#257de0", "gemini-3.8-flash": "#f47230", "claude-sonnet-5-5": "#00b894", "deepseek-flash": "#f2a600",
-              "gemma-4-31b-it": "#ee7fac"},
-    "dark": {"gpt-4o": "#338ced", "gemini-3.8-flash": "#e76624", "claude-sonnet-5-5": "#00a888", "deepseek-flash": "#d28e05",
-             "gemma-4-31b-it": "#e24d8b"},
-}
-
-# Frozen weights and anchors (plan section 3). They must not change after any result is seen.
-NB04_WEIGHTS = {"accuracy": 0.25, "alignment": 0.15, "faithfulness": 0.15, "relevance": 0.10, "clarity": 0.10,
-                "response_time": 0.10, "cost": 0.10, "ease": 0.05}
-NB04_RESPONSE_TIME_BEST_SECONDS = 3   # normalised 1.0 at or below this mean
-NB04_RESPONSE_TIME_WORST_SECONDS = 15 # normalised 0 at or above this mean
-NB04_COST_WORST_USD = 5.00            # per 100 questions at list price: 1.0 at $0, 0 at or above this
-NB04_TIE_MARGIN = 0.02                # if the top two are within this, the higher Accuracy wins
-NB04_SENSITIVITY_EXCLUSIONS = ["response_time", "cost"]   # the two pre-registered analyses
 # Report figures (author, 2026-12-15). evaluation/notebook04/make_figures.py draws them from the saved files above; no model call.
 # The EXPECTED values are the numbers already in the report: the script stops instead of saving if the files give anything else.
 NB04_FIGURES_DIR = NB04_DIR / "figures"
@@ -1525,6 +1525,27 @@ NB04B_RATER_SUBSETS = {
     **{f"without {m}": [x for x in NB04B_RATER_MODELS if x != m] for m in NB04B_RATER_MODELS},
     "only ministral-3:3b + qwen3.5:4b": ["ministral-3:3b", "qwen3.5:4b"],
 }
+# One colour per candidate on the "Model comparison" page, in line-up order and never by rank: slots 1-5 of the dataviz reference
+# palette, light and dark steps. Validated 2026-11-28 (validate_palette.js): light on #ffffff and dark on #0e1117 (Streamlit's
+# surfaces) pass every hard check (worst adjacent CVD dE 11.8 / 11.1); four light hues are below 3:1 on white, so the page always
+# names the models on the axis and gives a table view.
+MODEL_COMPARISON_PAGE_TITLE = "Model comparison"
+MODEL_COMPARISON_RECOMPUTE_LABEL = "Recompute scores from saved results"   # the page's only button (author, 2026-11-27)
+NB04_MODEL_COLOURS = {
+    "light": {"gpt-4o": "#257de0", "gemini-3.8-flash": "#f47230", "claude-sonnet-5-5": "#00b894", "deepseek-flash": "#f2a600",
+              "gemma-4-31b-it": "#ee7fac"},
+    "dark": {"gpt-4o": "#338ced", "gemini-3.8-flash": "#e76624", "claude-sonnet-5-5": "#00a888", "deepseek-flash": "#d28e05",
+             "gemma-4-31b-it": "#e24d8b"},
+}
+
+# Frozen weights and anchors (plan section 3). They must not change after any result is seen.
+NB04_WEIGHTS = {"accuracy": 0.25, "alignment": 0.15, "faithfulness": 0.15, "relevance": 0.10, "clarity": 0.10,
+                "response_time": 0.10, "cost": 0.10, "ease": 0.05}
+NB04_RESPONSE_TIME_BEST_SECONDS = 3   # normalised 1.0 at or below this mean
+NB04_RESPONSE_TIME_WORST_SECONDS = 15 # normalised 0 at or above this mean
+NB04_COST_WORST_USD = 5.00            # per 100 questions at list price: 1.0 at $0, 0 at or above this
+NB04_TIE_MARGIN = 0.02                # if the top two are within this, the higher Accuracy wins
+NB04_SENSITIVITY_EXCLUSIONS = ["response_time", "cost"]   # the two pre-registered analyses
 
 # Verbatim from plan section 4. test_run_judging.py fails if these differ from the plan.
 NB04_RUBRIC_JUDGE_PROMPT = """You are grading one answer from a course chatbot for undergraduate Data Engineering students.

@@ -15,7 +15,10 @@
 :is([data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"]) a { color: var(--ui-gold) !important; }
 button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { color: var(--ui-subtle) !important; }
 [data-testid="stMarkdownContainer"] a:hover { color: var(--ui-gold-hi); }
-[data-testid="stMarkdownContainer"] :not(pre) > code { background: var(--ui-raised); color: var(--ui-text); }
+/* Inline code only: Streamlit puts a div between the pre and the code element, so the old rule (code whose parent is not a pre)
+ * also hit code blocks and gave them a light box on the dark block (2026-12-15). Never write an HTML tag in a comment here:
+ * st.html then drops the whole style block. */
+[data-testid="stMarkdownContainer"] code:not(pre code) { background: var(--ui-raised); color: var(--ui-text); }
 [data-testid="stMarkdownContainer"] :is(th, td) { border-color: var(--ui-border) !important; }
 [data-testid="stMarkdownContainer"] th { background: var(--ui-raised); }
 [data-testid="stMarkdownContainer"] hr { border-color: var(--ui-border); }
