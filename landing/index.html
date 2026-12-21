@@ -41,7 +41,7 @@
   </header>
 
   <main id="main">
-    <!-- ============================== INTRO: 3D LOGO THAT TILTS INTO THE RING ============================== -->
+    <!-- ============================== INTRO: 3D LOGO THAT TILTS INTO THE FEATURES ============================== -->
     <section class="intro" id="intro" aria-label="Introduction">
       <div class="stage">
         <canvas class="gl" id="introGl" aria-hidden="true"></canvas>
@@ -64,16 +64,15 @@
       </div>
     </section>
 
-    <!-- ============================== HERO: THE KNOWLEDGE RING ============================== -->
+    <!-- ============================== FEATURES: THE PIPELINE ============================== -->
     <section class="hero" id="hero" aria-label="DECA features">
-      <div class="stage" id="ringStage">
-        <canvas class="disc" id="disc" aria-hidden="true"></canvas>
-        <canvas class="ring" id="ring" aria-hidden="true"></canvas>
+      <div class="stage" id="featureStage">
+        <canvas class="flow" id="lines" aria-hidden="true"></canvas>
+        <canvas class="flow" id="records" aria-hidden="true"></canvas>
         <div class="items" id="items"></div>
         <div class="shade" aria-hidden="true"></div>
 
-        <div class="index-mark" aria-hidden="true">
-          <svg viewBox="0 0 20 12"><path d="M0 0 H20 L10 12 Z" /></svg>
+        <div class="caption" aria-hidden="true">
           <span id="readout">TOP 5 PASSAGES</span>
         </div>
 
@@ -90,7 +89,7 @@
         </div>
 
         <ol class="pager" id="pager" aria-label="Choose a feature"></ol>
-        <p class="hint" id="hint" aria-hidden="true"><span>⟷</span> Scroll or drag to turn the ring</p>
+        <p class="hint" id="hint" aria-hidden="true"><span>⟷</span> Scroll or drag to explore</p>
       </div>
     </section>
 

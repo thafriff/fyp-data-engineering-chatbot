@@ -22,7 +22,7 @@ ENTERED = "ui_entered"           # session flag: the student has gone past the l
 _CSS = """<style>
 section[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], header[data-testid="stHeader"],
 [data-testid="stBottom"] { display: none !important; }
-[data-testid="stMain"] iframe { position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; border: 0;
+[data-testid="stMain"] iframe { position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; height: 100dvh !important; border: 0;
   z-index: 999990; background: #0C0B09; }
 [class*="st-key-landing_go_"] { display: none !important; }
 </style>"""

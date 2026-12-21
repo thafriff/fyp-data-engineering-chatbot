@@ -5,7 +5,7 @@
 // Where "Open DECA" points: the Streamlit app (venv\Scripts\streamlit run src\app\app.py).
 export const APP_URL = "http://localhost:8501";
 
-// The five features on the Knowledge Ring, in ring order. `path` is the Streamlit page (file name without its number).
+// The five features on the pipeline, in order. `path` is the Streamlit page (file name without its number).
 export const FEATURES = [
   {
     key: "chat",
@@ -20,7 +20,7 @@ export const FEATURES = [
       "The five closest passages go to the AI model, which may answer only from them.",
       "If nothing relevant scores above the threshold, DECA says so instead of guessing.",
     ],
-    bits: [["[1]", -0.62, -0.14, -12, "chip"], ["[2]", 0.64, 0.16, 8, "chip"], ["DE Wiki", -0.5, 0.46, 10, "tag"], ["", 0.56, -0.44, 0, "cube"]],
+    bits: [["[1]", -0.62, -0.14, "chip"], ["[2]", 0.64, 0.16, "chip"], ["DE Wiki", -0.5, 0.52, "tag"]],
   },
   {
     key: "plan",
@@ -35,7 +35,7 @@ export const FEATURES = [
       "Each session is capped at 45 minutes, with breaks between them.",
       "Every session ends with suggested questions and an optional checkpoint quiz.",
     ],
-    bits: [["45 min", -0.64, -0.18, -10, "chip"], ["Break · 10 min", 0.6, 0.12, 6, "tag"], ["Session 2", -0.48, 0.46, 8, "tag"], ["", 0.58, -0.44, 0, "cube"]],
+    bits: [["45 min", -0.64, -0.18, "chip"], ["Break · 10 min", 0.6, 0.12, "tag"], ["Session 2", -0.48, 0.52, "tag"]],
   },
   {
     key: "quiz",
@@ -50,7 +50,7 @@ export const FEATURES = [
       "Each question must point back to the passage it came from, or it is dropped.",
       "Answers come with an explanation and the source to read next.",
     ],
-    bits: [["A", -0.62, -0.12, -14, "chip"], ["Correct", 0.62, 0.18, 6, "tag"], ["2 of 3", -0.5, 0.44, 0, "tag"], ["", 0.56, -0.44, 0, "cube"]],
+    bits: [["A", -0.62, -0.12, "chip"], ["Correct", 0.62, 0.18, "tag"], ["2 of 3", -0.5, 0.52, "tag"]],
   },
   {
     key: "topics",
@@ -65,7 +65,7 @@ export const FEATURES = [
       "Every source shows its licence and which part of it was used.",
       "Browse any section and read the exact passages DECA can draw on.",
     ],
-    bits: [["SQL", -0.62, -0.16, -8, "chip"], ["CC0", 0.62, 0.14, 10, "tag"], ["Big Data", -0.5, 0.46, -6, "tag"], ["", 0.56, -0.44, 0, "cube"]],
+    bits: [["SQL", -0.62, -0.16, "chip"], ["CC0", 0.62, 0.14, "tag"], ["Big Data", -0.5, 0.52, "tag"]],
   },
   {
     key: "models",
@@ -80,7 +80,7 @@ export const FEATURES = [
       "Answers were scored on accuracy, relevance, clarity, alignment and faithfulness, plus speed, cost and ease.",
       "DeepSeek stays first even when speed or cost is left out.",
     ],
-    bits: [["0.960", -0.62, -0.14, -10, "chip"], ["8 criteria", 0.62, 0.16, 8, "tag"], ["100 Qs", -0.5, 0.46, 6, "tag"], ["", 0.56, -0.44, 0, "cube"]],
+    bits: [["0.960", -0.62, -0.14, "chip"], ["8 criteria", 0.62, 0.16, "tag"], ["100 Qs", -0.5, 0.52, "tag"]],
   },
 ];
 
@@ -123,7 +123,3 @@ export const SOURCES = [
   ["DE Zoomcamp (DataTalks.Club)", "Free course materials, used with the supervisor's approval"],
   ["Data Analytics for Public Policy", "CC BY-NC-SA 4.0"],
 ];
-
-// Text engraved on the ring.
-export const RING_TEXT = "DECA · DATA ENGINEERING COURSE ASSISTANT · ANSWERS FROM YOUR COURSE MATERIALS · ";
-export const RING_SCALE = "SOURCES · PASSAGES · SEARCH · ANSWER · CITED · ";

@@ -1,10 +1,11 @@
 // The DECA mark in 3D: three stacked metal plates (bronze, champagne, pale gold) and a four-point star.
-// Two scenes use it: the intro, where the logo tilts to a top-down view as you scroll and fades into the ring, and
+// Two scenes use it: the intro, where the logo tilts to a top-down view as you scroll and fades into the features, and
 // "How DECA answers", where the plates separate into the three layers (sources, search, answer).
 // Each scene renders only while it is on screen. If WebGL is unavailable the page shows the logo image instead.
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { isStacked, panelCentre, HEAD } from "./layout.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -12,6 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const PLATE_COLOURS = ["#8a6a44", "#c9a86a", "#e6cd94"];   // bottom to top, as in the flat logo
 const GAP = 0.42;
+const LOGO = 0.58;              // the intro logo's size as a share of the screen's height when the camera is 10 units away
 
 function roundedSquare(size, radius) {
   const s = size / 2, r = radius, shape = new THREE.Shape();
@@ -115,8 +117,7 @@ export function initIntro({ reduced }) {
   };
   const updateCopy = (q) => {
     copy.style.opacity = String(1 - smooth(0.04, 0.42, q));
-    copy.style.transform = `translateY(calc(-46% - ${(q * 120).toFixed(1)}px))`;
-    if (window.innerWidth < 861) copy.style.transform = `translateY(${(-q * 120).toFixed(1)}px)`;
+    copy.style.transform = `translateY(${(-q * 120).toFixed(1)}px)`;
     cue.style.opacity = String(1 - smooth(0, 0.06, q));
     veil.style.opacity = String(smooth(0.78, 1, q));
   };
@@ -132,14 +133,37 @@ export function initIntro({ reduced }) {
   scene.add(group);
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 
+  // Where the logo rests (fractions of the screen) and how far the camera stands, so the logo fits the space the text leaves free.
+  let restX = 0.72, restY = 0.5, restDist = 10, stacked = false;
+  function place() {
+    stacked = isStacked();
+    const copyBox = copy.firstElementChild;
+    if (stacked) {
+      const from = HEAD, to = copy.offsetTop + copyBox.offsetTop;                   // between the header and the first line of text
+      const size = Math.min((to - from) * 0.8, W * 0.62);
+      restX = 0.5;
+      restY = (from + to) / 2 / H;
+      restDist = clamp(10 * (LOGO * H) / Math.max(60, size), 8.5, 60);
+    } else {
+      const left = Math.max(...[...copy.children].map((c) => c.offsetLeft + c.offsetWidth)) + copy.offsetLeft;
+      const free = W - left;                                                       // from the text's right edge to the screen's
+      restX = clamp((left + free * 0.5) / W, 0.7, 0.78);
+      restY = H < 560 ? (HEAD + H) / 2 / H : 0.5;
+      restDist = clamp(10 * (LOGO * H) / Math.max(60, Math.min(LOGO * H, 2 * (1 - restX) * W * 0.9)), 10, 60);
+      if (H < 560) restDist *= 1.15;
+    }
+  }
+
   let W = 0, H = 0, mx = 0, my = 0, smx = 0, smy = 0;
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight;
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
+    place();
   }
   resize();
+  document.fonts?.ready.then(place);
   window.addEventListener("resize", () => { resize(); draw(0); });
   window.addEventListener("pointermove", (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }, { passive: true });
 
@@ -153,18 +177,17 @@ export function initIntro({ reduced }) {
     qs = reduced ? q : qs + (q - qs) * 0.14;
     updateCopy(qs);
     smx += (mx - smx) * 0.06; smy += (my - smy) * 0.06;
-    const mobile = W < 861;
 
     // camera: a three-quarter view that tilts to straight down
     const elev = lerp(0.42, Math.PI / 2 - 0.001, smooth(0.05, 0.9, qs)) - smy * 0.15 * (1 - qs);
     if (!reduced) spin += dt * 0.12 * (1 - qs);
     const azim = Math.PI * 0.12 + spin + smx * 0.35 * (1 - qs);
-    const dist = lerp(mobile ? 16 : 10, mobile ? 17 : 12, qs);
+    const dist = lerp(restDist, Math.max(stacked ? 17 : 12, restDist), qs);
     camera.position.set(Math.cos(elev) * Math.sin(azim) * dist, Math.sin(elev) * dist, Math.cos(elev) * Math.cos(azim) * dist);
     camera.lookAt(0, 0, 0);
-    // place the logo on the right on wide screens, top-centre on phones, then bring it to the ring's centre line
-    const fx = lerp(mobile ? 0.5 : 0.72, mobile ? 0.5 : 0.6, smooth(0.2, 1, qs));
-    const fy = lerp(mobile ? 0.24 : 0.5, 0.5, smooth(0.2, 1, qs));
+    // place the logo on the right on wide screens, above the text on upright phones and tablets, then bring it to the feature screen's place
+    const fx = lerp(restX, panelCentre(W), smooth(0.2, 1, qs));
+    const fy = lerp(restY, 0.5, smooth(0.2, 1, qs));
     camera.setViewOffset(W, H, -(fx - 0.5) * W, -(fy - 0.5) * H, W, H);
 
     // the plates gently breathe apart, then close flat as it turns top-down

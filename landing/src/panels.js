@@ -1,4 +1,4 @@
-// The small mock screens shown on each glass panel of the ring and in the feature drawer.
+// The small mock screens shown on each screen of the pipeline and in the feature drawer.
 // They are drawn at a fixed design size (PANEL_W x PANEL_H) and zoomed to fit, so they look the same at every screen size.
 // Every label here describes a real DECA feature; none of it is a real answer from the chatbot.
 
@@ -50,7 +50,7 @@ const MOCKS = {
       <span style="left:132px;top:126px">Big Data</span>
     </div>`,
   models: () => `
-    <div class="mm">
+    <div class="mm mm-models">
       ${MODELS.map((m) => `
         <div class="mm-bar${m.selected ? " mm-best" : ""}">
           <span>${m.name.split(" (")[0].replace("Claude ", "").replace(" 3.8 Flash", "").replace(" 4 31B", "")}</span>

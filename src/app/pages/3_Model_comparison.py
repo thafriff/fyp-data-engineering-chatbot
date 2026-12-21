@@ -9,6 +9,7 @@ reads files only). UI only: the scoring lives in evaluation/notebook04/results_s
 
 import json
 import sys
+from html import escape
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -98,6 +99,13 @@ def ranking_chart(summary: dict, models: list[str]) -> alt.Chart:
     return styled((rule + point).properties(height=40 * len(rows) + 30))
 
 
+def model_legend(models: list[str]) -> str:
+    """The colour of each model as a line of text that wraps on a phone (the chart's own legend cannot, and ran off the screen)."""
+    colours = theme_colours()
+    return ('<ul class="ui-diff-legend" aria-label="Model colours">'
+            + "".join(f'<li><i style="background:{colours[m]}"></i>{escape(m)}</li>' for m in models) + "</ul>")
+
+
 def criteria_chart(summary: dict, models: list[str]) -> alt.Chart:
     """Grouped bars: the eight normalised criterion scores, one bar per model inside each criterion."""
     rows = []
@@ -111,7 +119,7 @@ def criteria_chart(summary: dict, models: list[str]) -> alt.Chart:
         x=alt.X("criterion:N", sort=order, title=None, axis=alt.Axis(labelAngle=-30, labelLimit=180)),
         xOffset=alt.XOffset("model:N", sort=models),
         y=alt.Y("score:Q", scale=alt.Scale(domain=[0, 1]), title="Normalised score (0 to 1)"),
-        color=alt.Color("model:N", scale=colour_scale(models), sort=models, legend=alt.Legend(title="Model", orient="top")),
+        color=alt.Color("model:N", scale=colour_scale(models), sort=models, legend=None),   # model_legend() names the colours
         tooltip=[alt.Tooltip("model:N", title="Model"), alt.Tooltip("criterion:N", title="Criterion (weight)"),
                  alt.Tooltip("score:Q", title="Normalised", format=".3f"), alt.Tooltip("raw:Q", title="Raw value", format=".3f"),
                  alt.Tooltip("interval:N", title="95% interval (normalised)")],
@@ -182,6 +190,7 @@ def main() -> None:
 
     with st.container(border=True, key="ui_section_the_eight_criterion_scores"):
         st.subheader("The eight criterion scores")
+        st.html(model_legend(models))
         st.altair_chart(criteria_chart(summary, models), width="stretch", theme=None)
 
     with st.container(border=True, key="ui_section_accuracy_primary_and_secondary"):

@@ -1,8 +1,8 @@
-// DECA landing page: wires the sections together. The ring (ring.js) and the 3D logo (plates3d.js) have their own files;
+// DECA landing page: wires the sections together. The feature pipeline (pipeline.js) and the 3D logo (plates3d.js) have their own files;
 // everything else (header, numbers, topics, model bars, example chat, feature drawer) is set up here from data.js.
 
 import { APP_URL, STATS, TOPICS, MODELS, SOURCES } from "./data.js";
-import { initRing } from "./ring.js";
+import { initPipeline } from "./pipeline.js";
 import { initIntro, initHow } from "./plates3d.js";
 import { panelHTML, fitPanel } from "./panels.js";
 
@@ -146,12 +146,12 @@ function openDrawer(f, from) {
   $("dLink").href = APP_URL + f.path;
   $("dLink").dataset.go = f.key;
   plate.innerHTML = `<div class="panel">${panelHTML(f)}</div>`;
+  fitPanel(plate.firstElementChild, plate.firstElementChild.clientWidth);
   scrim.hidden = false;
   drawer.setAttribute("aria-hidden", "false");
   drawer.inert = false;
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => {
-    fitPanel(plate.firstElementChild, plate.firstElementChild.clientWidth);
     scrim.classList.add("on");
     drawer.classList.add("on");
     $("dClose").focus({ preventScroll: true });
@@ -193,6 +193,6 @@ if (!reduced)
   });
 
 // ---------------------------------------------------------------- the moving parts
-initRing({ onOpen: openDrawer, reduced });
+initPipeline({ onOpen: openDrawer, reduced });
 initIntro({ reduced });
 initHow({ reduced });
