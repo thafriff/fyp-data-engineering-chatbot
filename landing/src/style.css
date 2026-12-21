@@ -294,9 +294,9 @@ section.demo, section.topics, section.models, section.principles { padding: 120p
 /* ------------------------------------------------------------------ models */
 .bars { display: grid; gap: 14px; max-width: 980px; margin-bottom: 26px; }
 .bar { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 70px; gap: 18px; align-items: center; }
-.bar-name { font-size: 15px; color: #ddd4c3; }
+.bar-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; color: #ddd4c3; }
 .bar.sel .bar-name { color: var(--ink); font-weight: 650; }
-.bar-name small { display: inline-block; margin-left: 8px; font: 600 10px var(--mono); letter-spacing: .14em; color: var(--on-gold); background: var(--gold); border-radius: 999px; padding: 3px 8px; vertical-align: 2px; }
+.bar-name small { display: inline-block; font: 600 10px var(--mono); letter-spacing: .14em; color: var(--on-gold); background: var(--gold); border-radius: 999px; padding: 3px 8px; }
 .bar-track { position: relative; height: 14px; border-radius: 8px; background: rgba(242, 234, 219, .06); }
 .bar-fill { position: absolute; inset: 0; border-radius: 8px; background: rgba(242, 234, 219, .3); transform-origin: left; transform: scaleX(0); transition: transform 1.4s var(--out); }
 .bar.sel .bar-fill { background: linear-gradient(90deg, var(--bronze), var(--gold), var(--gold2)); box-shadow: 0 0 24px rgba(216,180,96,.35); }
@@ -462,6 +462,32 @@ section.demo, section.topics, section.models, section.principles { padding: 120p
   .copy .desc { font-size: 13px; }
 }
 @media (max-height: 640px) and (min-width: 561px) and (max-width: 860px) { .idx { display: none; } }
+
+/* LARGE (big monitors; the same query is in layout.js): the small text grows with the title instead of stopping at laptop size,
+   and the intro sits a little above the middle, because an exactly centred block looks low on a tall screen. */
+@media (min-width: 1700px) and (min-height: 860px) and (min-aspect-ratio: 1/1) {
+  .lead { font-size: clamp(19px, min(.95vw, 1.9vh), 28px); }
+  .desc, .steps p { font-size: clamp(17px, min(.84vw, 1.7vh), 24px); }
+  .steps h3 { font-size: clamp(20px, min(1vw, 2vh), 28px); }
+  .label, .eyebrow, .kicker { font-size: clamp(13px, min(.6vw, 1.2vh), 17px); }
+  .caption span, .idx { font-size: clamp(13px, min(.6vw, 1.2vh), 17px); }
+  .chips li { height: 2.5em; padding: 0 1.1em; font-size: clamp(14px, min(.62vw, 1.25vh), 18px); }
+  .btn { height: 3.2em; padding: 0 1.6em; font-size: clamp(16px, min(.7vw, 1.4vh), 21px); }
+  .btn-sm { height: 44px; font-size: clamp(15px, min(.64vw, 1.3vh), 17px); }
+  .btn-lg { font-size: clamp(18px, min(.8vw, 1.6vh), 24px); }
+  .nav { gap: clamp(30px, 1.6vw, 48px); }
+  .nav a { font-size: clamp(15px, min(.64vw, 1.3vh), 18px); }
+  .topic p, .card p, .bubble, .bar-name, .bar-val, .d-desc, .d-how li { font-size: clamp(16px, min(.76vw, 1.55vh), 22px); }
+  .topic h3, .card h3 { font-size: clamp(21px, min(1.02vw, 2.1vh), 30px); }
+  .topic .ask, .topic-n, .topic-count, .card-n, .cite, .demo-note, .fine, .stat-grid span { font-size: clamp(13px, min(.6vw, 1.2vh), 18px); }
+  .foot-sources ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18vw), 1fr)); font-size: clamp(15px, min(.64vw, 1.3vh), 19px); }
+  .foot-sources li span, .foot-row, .layer-tags span { font-size: clamp(12px, min(.54vw, 1.1vh), 16px); }
+  .steps { max-width: clamp(520px, 27vw, 760px); }
+  .sec-head { max-width: clamp(760px, 42vw, 1200px); }
+  .bars { max-width: clamp(980px, 58vw, 1700px); }
+  .bar { grid-template-columns: max(230px, min(15vw, 420px)) 1fr 90px; }
+  .intro-copy { bottom: calc(96px + 8vh); }      /* centred in the space above, so the text rises by 4vh */
+}
 
 /* ------------------------------------------------------------------ reduced motion: every section in its final readable state */
 @media (prefers-reduced-motion: reduce) {

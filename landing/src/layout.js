@@ -10,3 +10,7 @@ export const HEAD = 68;
 
 // Where the feature screen stands, as a fraction of the width. The 3D logo of the intro glides to the same place.
 export const panelCentre = (width) => (isStacked() ? 0.5 : width < 861 ? 0.72 : 0.64);
+
+// Big monitors: the intro stands a little above the middle. The same query is written in style.css (search for LARGE).
+const LARGE = "(min-width: 1700px) and (min-height: 860px) and (min-aspect-ratio: 1/1)";
+export const isLarge = () => window.matchMedia(LARGE).matches;

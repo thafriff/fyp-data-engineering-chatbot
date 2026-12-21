@@ -5,7 +5,7 @@
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { isStacked, panelCentre, HEAD } from "./layout.js";
+import { isStacked, isLarge, panelCentre, HEAD } from "./layout.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -148,7 +148,7 @@ export function initIntro({ reduced }) {
       const left = Math.max(...[...copy.children].map((c) => c.offsetLeft + c.offsetWidth)) + copy.offsetLeft;
       const free = W - left;                                                       // from the text's right edge to the screen's
       restX = clamp((left + free * 0.5) / W, 0.7, 0.78);
-      restY = H < 560 ? (HEAD + H) / 2 / H : 0.5;
+      restY = H < 560 ? (HEAD + H) / 2 / H : isLarge() ? 0.46 : 0.5;
       restDist = clamp(10 * (LOGO * H) / Math.max(60, Math.min(LOGO * H, 2 * (1 - restX) * W * 0.9)), 10, 60);
       if (H < 560) restDist *= 1.15;
     }
