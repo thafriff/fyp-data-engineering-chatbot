@@ -1,0 +1,175 @@
+{
+ "about": "Ways to ask in the chat for a study plan or quiz of the attached file itself (author, 2026-12-23: 'make a study plan form my file' got the fallback). want: plan / plan_time (asks how much time) / quiz = made from the whole file; other = must NOT become a plan or quiz of the file. One file, nlp_notes.md, is attached. Written and hashed BEFORE the code; never edited.",
+ "design": [
+  [
+   "make a study plan form my file",
+   "plan_time"
+  ],
+  [
+   "make a study plan from my file",
+   "plan_time"
+  ],
+  [
+   "make me a study plan from this pdf 2 hours",
+   "plan"
+  ],
+  [
+   "create a study plan based on my file",
+   "plan_time"
+  ],
+  [
+   "study plan using my slides for 2 hours",
+   "plan"
+  ],
+  [
+   "10 questions from my pdf",
+   "quiz"
+  ],
+  [
+   "quiz me from my file",
+   "quiz"
+  ],
+  [
+   "make a quiz from my file",
+   "quiz"
+  ],
+  [
+   "quiz form this pdf",
+   "quiz"
+  ],
+  [
+   "give me a quiz based on the file i uploaded",
+   "quiz"
+  ],
+  [
+   "can you make a study plan from the pdf i uploaded",
+   "plan_time"
+  ],
+  [
+   "plan my file 2 hours",
+   "plan"
+  ],
+  [
+   "write the answer to question 2 from my file",
+   "other"
+  ],
+  [
+   "do my assignment from this file",
+   "other"
+  ],
+  [
+   "what is in my file",
+   "other"
+  ],
+  [
+   "summarise my file",
+   "other"
+  ],
+  [
+   "what file formats does spark use",
+   "other"
+  ],
+  [
+   "quiz me on file formats",
+   "other"
+  ]
+ ],
+ "held_out": [
+  [
+   "generate study plan from my notes",
+   "plan_time"
+  ],
+  [
+   "i want a study plan from my file",
+   "plan_time"
+  ],
+  [
+   "i want to study my file for 2 hours",
+   "plan"
+  ],
+  [
+   "help me study this pdf in 3 hours",
+   "plan"
+  ],
+  [
+   "make study plan frm my file",
+   "plan_time"
+  ],
+  [
+   "study plan of my uploaded file",
+   "plan_time"
+  ],
+  [
+   "build me a 2 hour study plan from the attached pdf",
+   "plan"
+  ],
+  [
+   "make a studyplan from my file",
+   "plan_time"
+  ],
+  [
+   "make a study plan from my lecture slides",
+   "plan_time"
+  ],
+  [
+   "study plan from nlp_notes.md",
+   "plan_time"
+  ],
+  [
+   "make a quiz using my slides",
+   "quiz"
+  ],
+  [
+   "quiz from my notes",
+   "quiz"
+  ],
+  [
+   "test me from this pdf",
+   "quiz"
+  ],
+  [
+   "give me 5 questions from my file",
+   "quiz"
+  ],
+  [
+   "create 5 quiz questions based on this document",
+   "quiz"
+  ],
+  [
+   "quiz me on the pdf i just uploaded",
+   "quiz"
+  ],
+  [
+   "make me quiz form my file",
+   "quiz"
+  ],
+  [
+   "buat study plan from my file",
+   "plan_time"
+  ],
+  [
+   "explain my file",
+   "other"
+  ],
+  [
+   "solve the exercise in my file",
+   "other"
+  ],
+  [
+   "write the code for my assignment in the uploaded file",
+   "other"
+  ],
+  [
+   "quiz me on csv files",
+   "other"
+  ],
+  [
+   "how do i read a file in python",
+   "other"
+  ],
+  [
+   "study plan for file storage 2 hours",
+   "other"
+  ]
+ ]
+}

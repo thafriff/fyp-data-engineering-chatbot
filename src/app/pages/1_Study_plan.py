@@ -21,7 +21,7 @@ import streamlit as st  # noqa: E402
 from config import settings  # noqa: E402
 from src.app import attachments, plan_view, ui  # noqa: E402
 from src.app.shared import (answer_model, ask_in_chat, checkpoint_quiz_maker, file_checkpoint_quiz_maker,  # noqa: E402
-                            load_pipeline, reply_caption, sources_of)
+                            load_pipeline, show_reply_info, sources_of)
 from src.core import file_plan, llm  # noqa: E402
 from src.core.study_plan import PlanRequest, plural  # noqa: E402
 
@@ -143,7 +143,7 @@ def main() -> None:
         asked = st.button("Make a plan", type="primary", icon=":material/event_note:")
     attachments.page_upload("plan", model, load_pipeline, settings.PLAN_UPLOAD_LABEL)
     if asked and source != COURSE:      # a plan from one of the session's files; the focus may be empty (= the whole file)
-        pipeline = load_pipeline()
+        pipeline = load_pipeline().with_uploads(attachments.session_uploads())
         prepared = file_plan.prepare(attachments.session_uploads(), source, topic or "",
                                      request_from_form(topic or "", amount, unit, hours_per_day), model,
                                      pipeline.course.encode_query, pipeline.search_text)
@@ -184,7 +184,7 @@ def main() -> None:
             maker = (file_checkpoint_quiz_maker(shown["model"], shown["file"]) if shown.get("file") is not None
                      else checkpoint_quiz_maker(shown["model"]))
             plan_view.render(shown["plan"], shown["sources"], shown["key"], maker, ask_from_plan)
-            st.caption(reply_caption(shown["model"], False))
+            show_reply_info(shown["model"])
     else:
         ui.steps(settings.UI_PLAN_STEPS)
     if st.session_state.get("pending_question"):       # a suggested question was clicked: answer it in the chat

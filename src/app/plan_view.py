@@ -9,6 +9,7 @@ Markdown download and the Sources list. The card's state lives in st.session_sta
 (the ui-plan-head block and the st-key-ui_plan_sessions* timeline).
 """
 
+import html
 import re
 from collections.abc import Callable
 
@@ -20,6 +21,8 @@ from src.app.shared import show_cited_sources, source_label
 from src.core import study_plan
 
 MORE_TIME_SHOWN = 10
+ASKED = "plan_asked"             # session state: (card key, session number, question) of a click not answered yet
+JUMP = "plan_jump"               # session state: the chat message to scroll to (an asked question clicked on the Study plan page)
 SPOT = "plan_spot"               # session state: (card key, session number) of the last question clicked in a plan
 
 
@@ -164,8 +167,11 @@ def _read_this_part(item: dict, by_id: dict, numbers: dict) -> None:
         for c in ids:
             src = {**by_id[c], "chunk_id": c}
             number = f"[{numbers[c]}] " if c in numbers else ""
-            box.markdown(f"**{number.strip()}** {_md(source_label(src))}" if number else _md(source_label(src)))
             info = source_info(src)
+            label = _md(source_label(src))
+            if info:                          # the source name leads to the original, on every passage
+                label = label.replace(_md(src["source_name"]), _linked(src["source_name"], src), 1)
+            box.markdown(f"**{number.strip()}** {label}" if number else label)
             if not text_allowed(src):
                 hidden.append(info)
                 continue
@@ -202,15 +208,67 @@ def anchor(key: str, session: int) -> str:
 def _ask_from(ask: Callable[[str], None], question: str, key: str, session: int) -> None:
     """A clicked question: remember which session it came from, then send it."""
     st.session_state[SPOT] = (key, session)
+    st.session_state[ASKED] = (key, session, question)
     ask(question)
+
+
+def message_anchor(index: int) -> str:
+    """The page anchor of a chat message that asked a plan's question."""
+    return f"plan-answer-{index}"
+
+
+def asked_at(messages: list[dict], key: str, question: str) -> int | None:
+    """Where this plan's question was asked in the chat: the index of the student's message (the answer follows it), or None when it was
+    not asked yet, its answer failed, or its chat is not the open one. A question clicked just now counts already, so its colour does
+    not wait for the next click."""
+    for index, message in enumerate(messages):
+        step = message.get("plan_step")
+        if step and not message.get("failed") and (step[0], step[2]) == (key, question) and index:
+            return index - 1
+    clicked = st.session_state.get(ASKED)
+    return len(messages) if clicked and (clicked[0], clicked[2]) == (key, question) else None
+
+
+def message_spot(messages: list[dict], index: int) -> None:
+    """Inside the student's message: the place an asked question leads to, and the scroll itself when it was clicked on the Study plan
+    page."""
+    if index + 1 < len(messages) and messages[index + 1].get("plan_step"):
+        st.html(f'<span id="{message_anchor(index)}" class="ui-plan-spot ui-msg-spot"></span>')
+    if st.session_state.get(JUMP) == index:
+        del st.session_state[JUMP]
+        st.session_state["plan_jumps"] = st.session_state.get("plan_jumps", 0) + 1
+        ui.open_here(f"plan-jump-{st.session_state['plan_jumps']}")
+
+
+def _question(question: str, key: str, session: int, number: int, ask: Callable[[str], None], messages: list[dict]) -> None:
+    """One "Ask the chatbot" question. Not asked yet: a button that asks it. Already asked in this chat (author, 2026-12-23): coloured
+    with a tick, and it leads to the question and its answer instead of asking again."""
+    index, widget = asked_at(messages, key, question), f"{key}_s{session}_q{number}"
+    if index is None:
+        st.button(question, key=widget, on_click=_ask_from, args=(ask, question, key, session), icon=":material/forum:")
+    elif _plan_of((key,), messages)[1]:        # the plan is in the chat too: a plain page link, no rerun
+        st.html(f'<a class="ui-plan-asked" href="#{message_anchor(index)}" target="_self" title="{settings.UI_PLAN_ASKED_HELP}">'
+                f'<span aria-hidden="true">✓</span><span>{html.escape(question)}</span></a>')
+    else:                                      # the Study plan page: open the chat at that message
+        with st.container(key=f"ui_plan_asked_{widget}"):
+            if st.button(question, key=f"{widget}_asked", icon=":material/check:", help=settings.UI_PLAN_ASKED_HELP):
+                st.session_state[JUMP] = index
+                st.session_state[SPOT] = (key, session)
+                st.session_state["plan_return"] = True
+                st.switch_page("app.py")
+
+
+def _way_back(key: str, session: int) -> str:
+    """The link to a session of a plan in this chat."""
+    return f'<a class="ui-plan-link" href="#{anchor(key, session)}" target="_self">↑ {settings.UI_PLAN_BACK_LABEL}</a>'
 
 
 def back_link(messages: list[dict]) -> str | None:
     """The link back to the study plan in this chat (author, 2026-12-22: a clicked question goes to the bottom, and a long plan had to be
-    scrolled back to), or None when the chat has no plan. It leads to the session whose question was clicked last, else to the first
+    scrolled back to), or None when the chat has no plan or ends with it. It leads to the session whose question was clicked last, else to the first
     session with questions of the newest plan. A plain page link: it works without a rerun, also while an answer is being written."""
     plans = {m["plan_key"]: m["plan"] for m in messages if m.get("plan")}
-    if not plans:
+    if not plans or messages[-1].get("plan"):      # just made: the student is at the plan (author, 2026-12-23)
         return None
     key, session = st.session_state.get(SPOT) or (None, None)
     if key not in plans:
@@ -219,7 +277,64 @@ def back_link(messages: list[dict]) -> str | None:
         session = next((s["n"] for s in plans[key]["sessions"] if asked[s["n"]]), None)
     if session is None:
         return None
-    return f'<a class="ui-plan-link" href="#{anchor(key, session)}" target="_self">↑ {settings.UI_PLAN_BACK_LABEL}</a>'
+    return _way_back(key, session)
+
+
+def take_step(question: str | None) -> tuple | None:
+    """The plan step (card key, session, question) that this message answers, or None when it was not clicked in a plan."""
+    asked = st.session_state.pop(ASKED, None)
+    return asked if asked and question == asked[2] else None
+
+
+def _plan_of(step: tuple, messages: list[dict]) -> tuple[dict | None, bool]:
+    """(the plan a step belongs to, True when it is in this chat): a plan card in the chat, or the Study plan page's current plan."""
+    for message in messages:
+        if message.get("plan") and message["plan_key"] == step[0]:
+            return message["plan"], True
+    page = st.session_state.get("plan_page") or {}
+    return (page["plan"], False) if page.get("plan") and page.get("key") == step[0] else (None, False)
+
+
+def next_question(plan: dict, question: str, asked: Callable[[str], bool] = lambda q: False) -> tuple[int, str] | None:
+    """(session, question) after this one, in the order the plan shows them, also into the next session, leaving out the ones already
+    asked; None after the last."""
+    ordered = [(n, q) for n, questions in study_plan.distinct_questions(plan).items() for q in questions]
+    place = next((i for i, (_, q) in enumerate(ordered) if q == question), None)
+    return next((step for step in ordered[place + 1:] if not asked(step[1])), None) if place is not None else None
+
+
+def has_step(messages: list[dict]) -> bool:
+    """True when the newest message shows the plan buttons (show_step), so the pinned way back is not needed."""
+    step = messages[-1].get("plan_step") if messages else None
+    return bool(step) and _plan_of(step, messages)[0] is not None
+
+
+def leave_step(slot, step: tuple, messages: list[dict]) -> None:
+    """A new question arrives: the answer that was the newest gives up its "Next question" button and keeps the way back."""
+    slot.empty()
+    if _plan_of(step, messages)[1]:
+        slot.html(_way_back(step[0], step[1]))
+
+
+def show_step(step: tuple | None, messages: list[dict], index: int, ask: Callable[[str], None], newest: bool = True) -> None:
+    """Under the answer to a plan's question (author, 2026-12-22): the plan's next question as a button, and the way back to the plan.
+    An older answer (newest False) has the way back only: an asked question in the plan leads there. Nothing when the plan is gone (a
+    new plan was made, or the chat was removed)."""
+    plan, in_chat = _plan_of(step, messages) if step else (None, False)
+    if plan is None:
+        return
+    key, session, question = step
+    with st.container(key=f"ui_planq_step_{index}"):
+        following = next_question(plan, question, lambda q: asked_at(messages, key, q) is not None) if newest else None
+        if following:
+            st.button(settings.UI_PLAN_NEXT_LABEL.format(question=following[1]), key=f"plan_next_{index}", icon=":material/arrow_forward:",
+                      on_click=_ask_from, args=(ask, following[1], key, following[0]))
+        elif newest:
+            st.caption(settings.UI_PLAN_LAST_NOTE)
+        if in_chat:                            # the plan is higher up on this page: a plain page link, no rerun
+            st.html(_way_back(key, session))
+        elif st.button(settings.UI_PLAN_BACK_LABEL, key=f"plan_back_{index}", icon=":material/arrow_back:"):
+            st.switch_page(settings.UI_PLAN_BACK_PAGE)
 
 
 def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, list[str]], dict],
@@ -252,8 +367,7 @@ def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, 
                 st.caption(f'<span id="{anchor(key, s["n"])}" class="ui-plan-spot"></span>Ask the chatbot:', unsafe_allow_html=True)
                 with st.container(key=f"ui_planq_{key}_s{s['n']}"):       # left-aligned, also when a question wraps
                     for i, question in enumerate(questions[s["n"]]):
-                        st.button(question, key=f"{key}_s{s['n']}_q{i}", on_click=_ask_from, args=(ask, question, key, s["n"]),
-                                  icon=":material/forum:")
+                        _question(question, key, s["n"], i, ask, st.session_state.get("messages", []))
             if s["checkpoint"]:
                 _checkpoint(plan, s["n"], key, make_quiz)
             if s["break_after"]:
@@ -284,6 +398,6 @@ def _checkpoint(plan: dict, n: int, key: str, make_quiz: Callable[[str, list[str
             st.rerun()
         return
     if made.get("error"):
-        st.error(made["error"])
+        st.error(ui.plain(made["error"]))
     else:
         quiz_view.render(made["quiz"], made["sources"], f"{state_key}_quiz")

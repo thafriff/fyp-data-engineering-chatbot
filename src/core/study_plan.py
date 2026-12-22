@@ -25,7 +25,7 @@ import json
 import re
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from config import settings
 from src.core import llm
@@ -63,6 +63,7 @@ class PlanRequest:
     days: int | None = None
     minutes_per_day: int | None = None
     per_day_given: bool = False
+    from_file: int | None = None            # the attached file the plan was asked from (file_request.py), else None
 
 
 # ---------------------------------------------------------------------------
@@ -74,17 +75,25 @@ def _number(text: str) -> float:
     return float(settings.PLAN_NUMBER_WORDS[text]) if text in settings.PLAN_NUMBER_WORDS else float(text)
 
 
+_REPLY_WORDS = [re.compile(rf"\b{re.escape(w)}\b", re.IGNORECASE) for w in sorted(settings.PLAN_REPLY_WORDS, key=len, reverse=True)]
+_GIVE_ME = re.compile(settings.PLAN_GIVE_ME_PATTERN, re.IGNORECASE)
+
+
 def detect(text: str) -> PlanRequest | None:
     """The parsed request when the (cleaned) message asks for a study plan, otherwise None."""
-    t = re.sub(r"[\s.?!]+$", "", text.strip())
-    explicit = any(p.search(t) for p in _EXPLICIT)
+    t = _GIVE_ME.sub("give me", re.sub(r"[\s.?!]+$", "", text.strip()))
     if _QUESTION_START.match(t) and not re.search(r"\bplan\b", t, re.IGNORECASE):
         return None
+    if not (any(p.search(t) for p in _EXPLICIT) or (_REQUEST_WORDS.search(t) and _DURATION.search(_PER_DAY.sub(" ", t, count=1)))):
+        return None
+    return _parse_request(t)
+
+
+def _parse_request(t: str) -> PlanRequest:
+    """The time budget and the topic (what is left without the time and the filler words) of a plan message."""
     per_day = _PER_DAY.search(t)
     rest = (t[:per_day.start()] + " " + t[per_day.end():]) if per_day else t
     durations = list(_DURATION.finditer(rest))
-    if not (explicit or (_REQUEST_WORDS.search(t) and durations)):
-        return None
     minutes_per_day = round(_number(per_day.group("n")) * 60) if per_day else None
     total, mode, days = None, "hours", None
     if durations:
@@ -107,6 +116,30 @@ def detect(text: str) -> PlanRequest | None:
     return PlanRequest(topic=topic, minutes=None if total is None else round(total), mode=mode, days=days,
                        minutes_per_day=(minutes_per_day or settings.PLAN_HOURS_PER_DAY * 60) if mode == "days" else None,
                        per_day_given=per_day is not None)
+
+
+def missing(request: PlanRequest, kind: str) -> PlanRequest | None:
+    """What is known of a plan that was answered with a fixed reply (problem's kind): the request without its time, or without its
+    topic, whichever the student is asked for. complete() fills it in from the next message."""
+    if kind in ("ask_time", "too_short", "too_long"):
+        return replace(request, minutes=None)
+    return replace(request, topic="") if kind in ("ask_topic", "broad") and request.minutes is not None else None
+
+
+def complete(waiting: PlanRequest, reply: str) -> PlanRequest | None:
+    """The full request when a message is only the missing part of the waiting plan ("2 hours", "maybe 3 days", or a topic: "spark"),
+    otherwise None. The caller has checked that the message is not a request of another kind."""
+    t = re.sub(r"[\s.!]+$", "", reply.strip())
+    if "?" in t or _QUESTION_START.match(t):
+        return None
+    parsed = _parse_request(t)
+    rest = parsed.topic
+    for word in _REPLY_WORDS:
+        rest = word.sub(" ", rest)
+    rest = " ".join(rest.split())
+    if waiting.minutes is None:
+        return replace(parsed, topic=waiting.topic, from_file=waiting.from_file) if parsed.minutes is not None and not rest else None
+    return replace(waiting, topic=rest) if parsed.minutes is None and 0 < len(rest.split()) <= settings.PLAN_REPLY_MAX_WORDS else None
 
 
 def problem(request: PlanRequest) -> tuple[str, str] | None:
@@ -449,7 +482,7 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
         for attempt in range(1 + settings.PLAN_UNUSABLE_REPLY_RETRIES):
             try:
                 if cloud:
-                    reply = llm.cloud_complete(model, messages, settings.PLAN_MAX_OUTPUT_TOKENS, json_output=True,
+                    reply = llm.cloud_complete(model, messages, settings.PLAN_MAX_OUTPUT_TOKENS, json_output=settings.PLAN_JSON_SCHEMA,
                                                on_status=on_status)
                     text = reply.text
                     part = {"input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,

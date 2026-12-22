@@ -1,0 +1,231 @@
+{
+ "about": "The reply after a study plan request was answered with a question back (how much time / which topic), or with a time outside the limits (author, 2026-12-23: 'study plan from my file' -> asked the time -> '2 hours' got the fallback). plan: the reply must be read as the missing part of that plan, with this topic and these minutes. file: notes are attached. Written and hashed BEFORE the code; never edited.",
+ "design": [
+  {
+   "id": "D01",
+   "first": "study plan from my file",
+   "reply": "2 hours",
+   "plan": true,
+   "topic": "from file",
+   "minutes": 120,
+   "file": true
+  },
+  {
+   "id": "D02",
+   "first": "study plan for spark",
+   "reply": "2 hours",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 120
+  },
+  {
+   "id": "D03",
+   "first": "make me a study plan on kafka",
+   "reply": "i have 3 hours",
+   "plan": true,
+   "topic": "kafka",
+   "minutes": 180
+  },
+  {
+   "id": "D04",
+   "first": "study plan for sql",
+   "reply": "3 days",
+   "plan": true,
+   "topic": "sql",
+   "minutes": 360,
+   "days": 3
+  },
+  {
+   "id": "D05",
+   "first": "study plan for sql",
+   "reply": "about 90 minutes",
+   "plan": true,
+   "topic": "sql",
+   "minutes": 90
+  },
+  {
+   "id": "D06",
+   "first": "study plan 2 hours",
+   "reply": "spark",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 120
+  },
+  {
+   "id": "D07",
+   "first": "plan 5 minutes for spark",
+   "reply": "ok 1 hour",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 60
+  },
+  {
+   "id": "D08",
+   "first": "study plan for spark",
+   "reply": "what is spark",
+   "plan": false
+  },
+  {
+   "id": "D09",
+   "first": "study plan for spark",
+   "reply": "hello",
+   "plan": false
+  },
+  {
+   "id": "D10",
+   "first": "study plan for spark",
+   "reply": "quiz me on kafka",
+   "plan": false
+  },
+  {
+   "id": "D11",
+   "first": "study plan 2 hours",
+   "reply": "what is kafka",
+   "plan": false
+  },
+  {
+   "id": "D12",
+   "first": "what is spark",
+   "reply": "2 hours",
+   "plan": false
+  }
+ ],
+ "held_out": [
+  {
+   "id": "H01",
+   "first": "gimme a study plan for data warehousing",
+   "reply": "2 hrs",
+   "plan": true,
+   "topic": "data warehousing",
+   "minutes": 120
+  },
+  {
+   "id": "H02",
+   "first": "study plan for etl",
+   "reply": "maybe 1 hour",
+   "plan": true,
+   "topic": "etl",
+   "minutes": 60
+  },
+  {
+   "id": "H03",
+   "first": "study plan for spark",
+   "reply": "half an hour",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 30
+  },
+  {
+   "id": "H04",
+   "first": "study plan for spark",
+   "reply": "2 days 3 hours a day",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 360,
+   "days": 2
+  },
+  {
+   "id": "H05",
+   "first": "study plan for kafka",
+   "reply": "just 45 min pls",
+   "plan": true,
+   "topic": "kafka",
+   "minutes": 45
+  },
+  {
+   "id": "H06",
+   "first": "study plan for kafka",
+   "reply": "2 jam",
+   "plan": true,
+   "topic": "kafka",
+   "minutes": 120
+  },
+  {
+   "id": "H07",
+   "first": "study plan for kafka",
+   "reply": "2 huors",
+   "plan": true,
+   "topic": "kafka",
+   "minutes": 120
+  },
+  {
+   "id": "H08",
+   "first": "study plan for spark",
+   "reply": "2h",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 120
+  },
+  {
+   "id": "H09",
+   "first": "make me a study plan 3 hours",
+   "reply": "data cleaning",
+   "plan": true,
+   "topic": "data cleaning",
+   "minutes": 180
+  },
+  {
+   "id": "H10",
+   "first": "study plan 1 hour",
+   "reply": "on star schema please",
+   "plan": true,
+   "topic": "star schema",
+   "minutes": 60
+  },
+  {
+   "id": "H11",
+   "first": "study plan from my slides",
+   "reply": "1 hour",
+   "plan": true,
+   "topic": "from slides",
+   "minutes": 60,
+   "file": true
+  },
+  {
+   "id": "H12",
+   "first": "study plan for spark",
+   "reply": "i only have two hours tonight",
+   "plan": true,
+   "topic": "spark",
+   "minutes": 120
+  },
+  {
+   "id": "H13",
+   "first": "study plan for spark",
+   "reply": "thanks",
+   "plan": false
+  },
+  {
+   "id": "H14",
+   "first": "study plan for spark",
+   "reply": "never mind",
+   "plan": false
+  },
+  {
+   "id": "H15",
+   "first": "study plan for spark",
+   "reply": "how long does a spark job take, 2 hours?",
+   "plan": false
+  },
+  {
+   "id": "H16",
+   "first": "study plan 2 hours",
+   "reply": "thanks",
+   "plan": false
+  },
+  {
+   "id": "H17",
+   "first": "study plan 2 hours",
+   "reply": "explain star schema",
+   "plan": false
+  },
+  {
+   "id": "H18",
+   "first": "study plan for spark",
+   "reply": "plan 2 hours for sql",
+   "plan": true,
+   "topic": "sql",
+   "minutes": 120
+  }
+ ]
+}

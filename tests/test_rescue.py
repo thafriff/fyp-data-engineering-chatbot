@@ -48,6 +48,7 @@ class Rescue(unittest.TestCase):
 
     def test_the_model_is_told_what_was_assumed(self):
         with mock.patch("src.core.llm.cloud_generate") as generate:
+            generate.return_value.text = "An answer."
             self.ask("what is str chem").cloud_call()
         self.assertEqual(generate.call_args.kwargs["corrections"], [("str chem", "star schema")])
 

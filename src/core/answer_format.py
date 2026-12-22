@@ -11,7 +11,7 @@ byte-identical. The rules and the instructions live in config/settings.py (COMPA
 """
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 
 from config import settings
 from src.core import conversation as conversation_rules
@@ -64,6 +64,34 @@ def detect_simplify(*texts: str) -> bool:
 def simplify_messages(messages: list[dict]) -> list[dict]:
     """The messages with the simplify line appended to the user message."""
     return _append(messages, settings.SIMPLIFY_INSTRUCTION)
+
+
+# The end of a sentence that is followed by another one: . ! or ? (not in "e.g.", "i.e.", "vs." or a list number), any citations after
+# it, then a new sentence or list item; or the end of a line without a full stop (a list item, but not an intro ending in a colon).
+_NEXT = r"(?=[*\-\"'(\s]*[A-Za-z0-9])"
+_SENTENCE_END = re.compile(r"(?m)(?:(?<!^\d)(?<!e\.g)(?<!i\.e)(?<!\bvs)[.!?][\"')*]*(?:\s*\[[^\]]*\])*(?=\s+[*\-\"'(\s]*[A-Z0-9])"
+                           r"|[^\s:.!?](?=[ \t]*\n" + _NEXT + r"))")
+
+
+def first_sentences(stream: Iterable[str], limit: int) -> Iterator[str]:
+    """The stream, stopped after this many sentences. Closing the stream also stops the model, so the student waits less. Spaces and
+    list marks are held back until more text follows, so a cut answer never ends in an empty bullet."""
+    text, shown = "", 0
+    for piece in stream:
+        text += piece
+        ends = [m.end() for m in _SENTENCE_END.finditer(text)]
+        if len(ends) >= limit:
+            if ends[limit - 1] > shown:
+                yield text[shown:ends[limit - 1]]
+            if hasattr(stream, "close"):
+                stream.close()
+            return
+        safe = len(text.rstrip(" \t\r\n*-\"'(["))
+        if safe > shown:
+            yield text[shown:safe]
+            shown = safe
+    if len(text) > shown:
+        yield text[shown:]
 
 
 def app_transform(coach: bool = False, comparison: bool = False, history: list | None = None,

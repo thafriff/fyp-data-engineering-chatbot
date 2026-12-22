@@ -94,6 +94,8 @@ class BackToChatPlan(unittest.TestCase):
         state = {}
         with mock.patch.object(plan_view.st, "session_state", state):
             self.assertIsNone(plan_view.back_link([{"role": "user", "content": "hi"}]))
+            self.assertIsNone(plan_view.back_link(messages), "the plan was just made")
+            messages.append({"role": "user", "content": "hi"})
             self.assertIn('href="#plan-plan-c1-1-s1"', plan_view.back_link(messages))
             asked = []
             plan_view._ask_from(asked.append, "What is ETL?", "plan_c1_1", 1)
@@ -108,6 +110,118 @@ class BackToChatPlan(unittest.TestCase):
         at.run()
         self.assertFalse(at.exception, at.exception)
         self.assertTrue(any('id="plan-plan-c1-1-s1"' in c.value for c in at.caption))
+
+
+TWO = {**PLAN, "sessions": [{**PLAN["sessions"][0], "questions": ["thanks", "hello"]},
+                            {**PLAN["sessions"][0], "n": 2, "questions": ["thanks", "bye"]}]}      # small talk: no model call
+
+
+class ButtonsUnderTheAnswer(unittest.TestCase):
+    """Author, 2026-12-22: the plan's next question and the way back are easier to find under the answer."""
+
+    def labels(self, at):
+        self.assertFalse(at.exception, at.exception)
+        return [b.label for b in at.button if b.label.startswith("Next question") or b.label == settings.UI_PLAN_BACK_LABEL]
+
+    def links(self, at):
+        """The way-back links on the page: the pinned one and the one under the answer."""
+        return [h.proto.body for h in at.get("html") if 'class="ui-plan-link"' in h.proto.body]
+
+    def test_order_goes_on_into_the_next_session_and_skips_repeats(self):
+        from src.app import plan_view
+        self.assertEqual(plan_view.next_question(TWO, "thanks"), (1, "hello"))
+        self.assertEqual(plan_view.next_question(TWO, "hello"), (2, "bye"))
+        self.assertIsNone(plan_view.next_question(TWO, "bye"))
+        self.assertIsNone(plan_view.next_question(TWO, "not in the plan"))
+
+    def test_a_plan_in_the_chat_can_be_worked_through_from_under_the_answers(self):
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["messages"] = [{"role": "assistant", "content": "", "plan": TWO, "plan_key": "plan_c1_1", "sources": [],
+                                         "model": "deepseek-flash"}]
+        at.run()
+        self.assertEqual((self.labels(at), len(self.links(at))), ([], 0))              # just made: nothing to go back to
+        next(b for b in at.button if b.label == "thanks").click().run()
+        self.assertEqual((self.labels(at), len(self.links(at))), (["Next question: hello"], 1))
+        next(b for b in at.button if b.label == "Next question: hello").click().run()
+        self.assertEqual(self.labels(at), ["Next question: bye"])
+        next(b for b in at.button if b.label == "Next question: bye").click().run()
+        self.assertEqual(self.labels(at), [])
+        self.assertIn(settings.UI_PLAN_LAST_NOTE, [c.value for c in at.caption])
+        self.assertIn("-s2", self.links(at)[-1])                                       # the newest; older answers keep theirs
+        self.assertEqual([m["content"] for m in at.session_state["messages"] if m["role"] == "user"], ["thanks", "hello", "bye"])
+        at.chat_input[0].set_value("thanks").run()                                     # typed: an ordinary message
+        at.run()
+        self.assertEqual((self.labels(at), len(self.links(at))), ([], 1 + 3))          # pinned + one under each plan answer
+
+    def test_the_pinned_way_back_appears_once_the_chat_goes_on(self):
+        """Author, 2026-12-23: it showed right after a plan was made, with the student already at the plan."""
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["messages"] = [{"role": "assistant", "content": "", "plan": TWO, "plan_key": "plan_c1_1", "sources": [],
+                                         "model": "deepseek-flash"}]
+        at.run()
+        self.assertEqual(self.links(at), [])
+        at.chat_input[0].set_value("thanks").run()                                     # in the same run already, and after it
+        self.assertEqual(len(self.links(at)), 1)
+        at.run()
+        self.assertEqual(len(self.links(at)), 1)
+
+    def asked(self, at):
+        """The questions shown as already asked: (page anchor, text)."""
+        import re
+        return [m.groups() for h in at.get("html")
+                if (m := re.search(r'class="ui-plan-asked" href="#([^"]+)".*<span>(.*)</span></a>', h.proto.body, re.S))]
+
+    def test_an_asked_question_leads_to_its_answer(self):
+        """Author, 2026-12-23: coloured once clicked; a second click goes to the answer instead of asking again."""
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["messages"] = [{"role": "assistant", "content": "", "plan": TWO, "plan_key": "plan_c1_1", "sources": [],
+                                         "model": "deepseek-flash"}]
+        at.run()
+        self.assertEqual(self.asked(at), [])
+        next(b for b in at.button if b.label == "hello").click().run()
+        for _ in range(2):                                                               # in the run of the click already, and after it
+            self.assertEqual(self.asked(at), [("plan-answer-1", "hello")])
+            self.assertEqual(sum('id="plan-answer-1"' in h.proto.body for h in at.get("html")), 1)
+            self.assertFalse([b for b in at.button if b.label == "hello"])
+            at.run()
+        next(b for b in at.button if b.label == "thanks").click().run()
+        self.assertEqual(self.labels(at), ["Next question: bye"], "an asked question is not offered again")
+        messages = at.session_state["messages"]
+        messages[2]["failed"] = True                                                     # no answer: it can be asked again
+        at.session_state["messages"] = messages
+        at.run()
+        self.assertTrue([b for b in at.button if b.label == "hello"])
+
+    def test_the_study_plan_page_opens_the_chat_at_the_answer(self):
+        from src.app import plan_view, ui
+        at = AppTest.from_file(PLAN_PAGE, default_timeout=120)
+        at.session_state["plan_page"] = {"plan": TWO, "sources": [], "key": "plan_page_1", "model": "deepseek-flash"}
+        at.session_state["messages"] = talk = [{"role": "user", "content": "thanks"},
+                                               {"role": "assistant", "content": "ok", "plan_step": ("plan_page_1", 1, "thanks")}]
+        at.run()
+        self.assertFalse(at.exception, at.exception)
+        self.assertEqual([b.key for b in at.button if b.label == "thanks"], ["plan_page_1_s1_q0_asked"])
+        with mock.patch.object(ui, "open_here") as scroll:
+            chat = AppTest.from_file(APP, default_timeout=120)
+            chat.session_state["messages"] = talk
+            chat.session_state[plan_view.JUMP] = 0
+            chat.run()
+            chat.run()
+        self.assertEqual((scroll.call_count, len(chat.session_state["messages"])), (1, 2))      # once, and nothing asked again
+
+    def test_a_plan_from_the_study_plan_page_goes_back_to_that_page(self):
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["plan_page"] = {"plan": TWO, "sources": [], "key": "plan_page_1", "model": "deepseek-flash"}
+        at.session_state["plan_return"] = True
+        at.session_state["plan_asked"] = ("plan_page_1", 1, "thanks")
+        at.session_state["pending_question"] = "thanks"
+        at.run()
+        self.assertEqual(self.labels(at), ["Next question: hello", settings.UI_PLAN_BACK_LABEL])
+        at.run()
+        self.assertEqual(self.labels(at), ["Next question: hello", settings.UI_PLAN_BACK_LABEL])
+        at.session_state["plan_page"] = {**at.session_state["plan_page"], "key": "plan_page_2"}       # a new plan replaced it
+        at.run()
+        self.assertEqual(self.labels(at), [settings.UI_PLAN_BACK_LABEL])                # the pinned button to the new plan
 
 
 class ScrollToTheQuestion(unittest.TestCase):

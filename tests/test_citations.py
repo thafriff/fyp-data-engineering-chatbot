@@ -117,7 +117,8 @@ class Interface(unittest.TestCase):
             text = self.template.format(*ids)
             for i in range(0, len(text), 7):
                 yield text[i:i + 7]
-        for p in (mock.patch.object(llm, "stream_generate", fake_stream),
+        for p in (mock.patch.object(settings, "SHOW_DEV_INFO", True),      # these tests read the technical lines (Developer mode)
+                  mock.patch.object(llm, "stream_generate", fake_stream),
                   mock.patch.object(llm, "check_backend", lambda model: (True, "fake backend")),
                   mock.patch.object(llm, "_send_openai", side_effect=AssertionError("no cloud call in this test")),
                   mock.patch.object(llm, "_send_google", side_effect=AssertionError("no cloud call in this test"))):

@@ -7,7 +7,7 @@ prompt logic lives here.
 import streamlit as st
 
 from config import settings
-from src.app import excerpts
+from src.app import excerpts, ui
 from src.core.rag import RagPipeline
 
 
@@ -29,8 +29,10 @@ def sources_of(chunks) -> list[dict]:
 
 
 def where(source: dict) -> str:
-    """The page number for a PDF chunk, otherwise the file it came from."""
-    return f"page {source['page']}" if source["page"] else (source["file"] or "")
+    """The page number for a PDF chunk, otherwise the file it came from (Developer mode only)."""
+    if source["page"]:
+        return f"page {source['page']}"
+    return (source["file"] or "") if ui.dev_info() else ""
 
 
 def source_label(source: dict) -> str:
@@ -38,12 +40,14 @@ def source_label(source: dict) -> str:
     upload (feature C) "Your file · notes.pdf · p. 4" (or the Markdown heading, or "part 2" of a text file)."""
     if source.get("source_type") == "upload":
         return " · ".join(part for part in (settings.UPLOAD_LABEL, source["file"], source["section"]) if part)
-    return f"{source['source_name']} · {source['section']} · {where(source)}"
+    return " · ".join(part for part in (source["source_name"], source["section"], where(source)) if part)
 
 
 def show_retrieved(sources: list[dict], used_fallback: bool) -> None:
     """All five retrieved chunks with their similarity scores, collapsed. Kept for transparency: it shows what the model
-    was given, whether or not the answer cited it."""
+    was given, whether or not the answer cited it. Developer mode only."""
+    if not ui.dev_info():
+        return
     label = ("All retrieved material (not used: below the relevance threshold)" if used_fallback
              else "All retrieved material given to the model")
     with st.expander(f"{label} · {len(sources)} chunks"):
@@ -71,14 +75,15 @@ def show_cited_sources(sources: list[dict], check: dict) -> None:
         for number, chunk_id in enumerate(listed, 1):
             s = by_id[chunk_id]
             with box.expander(f"[{number}] {source_label(s)}"):
-                st.caption(f"Chunk {chunk_id}")
+                if ui.dev_info():
+                    st.caption(f"Chunk {chunk_id}")
                 excerpts.show_excerpt(st, {**s, "chunk_id": chunk_id}, number)   # Markdown formatted, PDF text plain, code as code
     if not check["cited_ids"]:
         st.caption(f":orange[{settings.DEV_CITATION_MSG_NONE}]")
     if check["outside_set"]:
         st.caption(":orange[" + settings.DEV_CITATION_MSG_OUTSIDE.format(
             ids=", ".join(_plain(t) for t in check["outside_set"])) + "]")
-    if check["malformed"]:
+    if check["malformed"] and ui.dev_info():
         st.caption(":orange[" + settings.DEV_CITATION_MSG_MALFORMED.format(
             tokens=", ".join(_plain(t) for t in check["malformed"])) + "]")
 
@@ -99,6 +104,15 @@ def usage_caption(usage: dict) -> str:
     retries = f" · {usage['retries']} {plural}, {usage['retry_wait_seconds']:.0f} s waiting" if usage["retries"] else ""
     return (f"Input {usage['input_tokens']:,} tokens · output {usage['output_tokens']:,} tokens{reasoning} · "
             f"${usage['cost_usd_list']:.6f} at list price · {usage['latency_seconds']:.1f} s{retries}")
+
+
+def show_reply_info(model: str | None, used_fallback: bool = False, usage: dict | None = None) -> None:
+    """The lines under a reply that say which model wrote it, and its tokens, cost and time. Developer mode only."""
+    if not ui.dev_info():
+        return
+    st.caption(reply_caption(model, used_fallback))
+    if usage:
+        st.caption(usage_caption(usage))
 
 
 def checkpoint_quiz_maker(model: str):
@@ -123,7 +137,7 @@ def file_checkpoint_quiz_maker(model: str, number: int):
         uploads = session_uploads()
         if not any(f.number == number for f in uploads.files):
             return {"error": settings.FILE_PLAN_FILE_GONE}
-        pipeline = load_pipeline()
+        pipeline = load_pipeline().with_uploads(uploads)
         chunks, call = file_plan.checkpoint(uploads, number, titles, chunk_ids, model, pipeline.course.encode_query,
                                             pipeline.search_text)
         try:

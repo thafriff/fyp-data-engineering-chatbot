@@ -799,6 +799,9 @@ SIMPLIFY_PATTERN = (r"\b(?:simpl(?:er|est|ify|ified|y put)|in simple (?:terms|wo
 SIMPLIFY_INSTRUCTION = ("The student asked for a simpler answer. Answer in at most 3 short sentences in plain everyday words, "
                         "as if to a beginner: no list, no table and no extra points. Keep the chunk ID in square brackets "
                         "after each fact.")
+# The OFFLINE model is also stopped after this many sentences (author's bug, 2026-12-22): it followed the frozen prompt's "about 150
+# to 250 words" instead of the line above. Cloud answers are not cut.
+SIMPLIFY_LOCAL_MAX_SENTENCES = 3
 
 COMPARISON_FORMAT_INSTRUCTION = (
     "Format for this comparison question, in this order:\n"
@@ -828,6 +831,10 @@ ANSWER_OPENING_INSTRUCTION = (
     "IDs already show where each point comes from. State each fact directly and put its chunk ID in square brackets after it, "
     "instead of introducing it with \"The course materials highlight that\"."
 )
+# The rule above does not hold on the offline model, so the phrase is also taken out of the answer itself (author, 2026-12-22;
+# src/core/source_wording.py), for every model. While streaming, this many characters wait until a phrase can no longer change them.
+SOURCE_WORDING_ENABLED = True
+SOURCE_WORDING_HOLD_CHARS = 90
 # 2026-11-27 (author): the placeholder template "<fact> [<chunk ID>]" (2026-11-26) was copied literally by qwen3.5:2b in 2 of 105
 # multi-turn answers ("<fact>...</fact> [<S05-0097>]", malformed citations; H07 turn 3), so the rule is now described in words, with
 # no angle-bracket tags, no template, no course content and no chunk ID.
@@ -1312,9 +1319,19 @@ NB04_CANDIDATES = {
 # intent classifier. The default lives here, so it survives a restart. DeepSeek is reached through its OpenAI-compatible API with the
 # notebook 04 request (thinking disabled through extra_body). In the app, what the user types, with the retrieved open-licensed
 # excerpts, is sent to the chosen cloud provider (the sidebar says so).
-DEV_CLOUD_MODELS = {name: NB04_CANDIDATES[name] for name in ("deepseek-flash", "gemini-3.8-flash", "gemma-4-31b-it")}
+# 2026-12-22 (supervisor's decision): claude-sonnet-5-5 is the SECOND cloud model of the app, with its notebook 04 request (thinking
+# "between_tools", no temperature). Retrieval, prompts, routing, coach mode and every feature are the same; only the model changes.
+DEV_CLOUD_MODELS = {name: NB04_CANDIDATES[name]
+                    for name in ("deepseek-flash", "claude-sonnet-5-5", "gemini-3.8-flash", "gemma-4-31b-it")}
 DEV_DEFAULT_ANSWER_MODEL = "deepseek-flash"
-DEV_CLOUD_HOSTS = {"google": "Google", "deepseek": "DeepSeek"}     # provider names shown in the cloud messages, by API key
+# The answer models a student can choose, in plain words (author, 2026-12-22); Developer mode lists every model by its technical name.
+# DeepSeek is "best overall", not "most accurate": it won notebook 04 on the weighted total (0.9597), but its Accuracy score is 4.98 and
+# Claude's 5.00. "Student-preferred" rests on notebook 04b, whose raters were SIMULATED students (no human participants).
+DEV_STUDENT_MODELS = {"deepseek-flash": "Best overall (DeepSeek)", "claude-sonnet-5-5": "Student-preferred (Claude)",
+                      DEV_LLM_MODEL: "Offline (this computer)"}
+# Technical model name -> the name in waiting lines and error messages while Developer mode is off.
+DEV_STUDENT_MODEL_NAMES = {"deepseek-flash": "DeepSeek", "claude-sonnet-5-5": "Claude", DEV_LLM_MODEL: "the offline model"}
+DEV_CLOUD_HOSTS = {"google": "Google", "deepseek": "DeepSeek", "anthropic": "Anthropic"}     # provider names shown in the cloud messages, by API key
 DEV_MODEL_GROUP_LOCAL = "Local (Ollama)"
 DEV_MODEL_GROUP_CLOUD = "Cloud (API)"
 DEV_CLOUD_STATUS_TICK_SECONDS = 0.5   # how often the "waiting for <model>" line refreshes
@@ -1733,6 +1750,12 @@ QUIZ_MCQ_COUNT = 2                  # approved format: 2 multiple-choice + 1 sho
 QUIZ_SHORT_COUNT = 1
 QUIZ_MIN_ITEMS = 2                  # fewer items than this after QUIZ_MAX_ATTEMPTS -> no quiz (never invented filler)
 QUIZ_SUPPORT_MIN_SHARE = 0.5        # at least half of the correct answer's content words appear in its cited chunks
+# REPEATED QUESTIONS (author's bug, 2026-12-22: the offline model asked one question three times in other words). Compared by content
+# words: two questions are the same when they share this much of ALL their words, or, for two multiple-choice questions with the same
+# correct answer, this much of the SHORTER one's words. Questions with fewer content words than the minimum must match word for word.
+QUIZ_REPEAT_ALL_SHARE = 0.8
+QUIZ_REPEAT_SHORTER_SHARE = 0.8
+QUIZ_REPEAT_MIN_WORDS = 3
 QUIZ_MAX_OUTPUT_TOKENS = 1500       # size 3 (each size has its own limit in QUIZ_SIZES): three items need about 600-900 tokens
 # QUIZ SIZE (author, 2026-12-06): the student picks 3, 5 or 10 questions; 3 is the default and behaves exactly as before (2 + 1,
 # top 5 excerpts, 1,500 output tokens). Bigger quizzes get more excerpts and a bigger output limit; the threshold (on the top result),
@@ -1767,7 +1790,7 @@ QUIZ_FOLLOWUP_PATTERNS = [
 ]
 QUIZ_SIZE_LABEL = "Questions"
 QUIZ_SIZE_HELP = "3 is a quick check; 10 covers more of the topic and takes longer to make."
-QUIZ_LOCAL_SIZE_NOTE = "The offline model makes at most {max} questions, so this quiz has {max} instead of {asked}."
+QUIZ_LOCAL_SIZE_NOTE = "The offline model makes at most {max} questions, so it tried {max} instead of {asked}."
 QUIZ_SIZE_ROUNDED_NOTE = "Quizzes come in 3, 5 or 10 questions, so you get {size} for the {asked} you asked for."
 QUIZ_SYSTEM_PROMPT = (
     "You write short practice quizzes for undergraduate data engineering students. Use ONLY the course excerpts you are given: "
@@ -1824,8 +1847,8 @@ QUIZ_FAILED_MESSAGE = ("I couldn't make a reliable quiz from the course material
 QUIZ_FAILED_LOCAL_MESSAGE = ("The offline model couldn't make a reliable quiz on this topic (too few questions passed the checks). "
                              "Try again, or choose the cloud model in the sidebar.")
 QUIZ_INTRO = "**Quiz: {topic}.** {n} questions from the course materials. Answer them, then press *Check answers*."
-QUIZ_FEWER_NOTE = ("Only {n} questions could be made from the course material on this topic: the others did not pass the "
-                   "checks that every question is answered by the course text.")
+QUIZ_FEWER_NOTE = ("This quiz has {n} questions. The others the model wrote were left out because they did not pass the checks "
+                   "against the course text.")
 # QUIZ FROM YOUR FILE (author, 2026-12-07; Quiz page only, src/core/file_quiz.py; cases hashed before the code:
 # evaluation/file_quiz_cases.json, b3575c17...). A quiz from ONE of the session's uploaded files and nothing else: the excerpts and
 # the grounding search are that file's chunks only (never the course, never another file). An empty topic spreads the excerpts
@@ -1843,8 +1866,8 @@ QUIZ_FILE_EXCERPTS_HEADER ="Excerpts from the student's file:"
 QUIZ_FILE_WHOLE_TOPIC = "the main ideas of the student's file"     # the prompt's topic line when no topic is given
 QUIZ_FILE_INTRO = "**Quiz from your file: {name}.** {n} questions{on}. Answer them, then press *Check answers*."
 QUIZ_FILE_INTRO_ON = " on {topic}"
-QUIZ_FILE_FEWER_NOTE = ("Only {n} questions could be made from your file: the others did not pass the checks that every question "
-                        "is answered by the file's own text.")
+QUIZ_FILE_FEWER_NOTE = ("This quiz has {n} questions. The others the model wrote were left out because they did not pass the checks "
+                        "against the text of your file.")
 QUIZ_FILE_FAILED_MESSAGE = ("I couldn't make a reliable quiz from {name}: too few questions passed the checks that every question "
                             "is answered by the file's own text. Try a topic that the file explains in some detail.")
 QUIZ_FILE_NOT_FOUND = ("{name} doesn't seem to cover \"{topic}\", so there is no quiz. Try another topic from the file, or leave "
@@ -1869,6 +1892,32 @@ QUIZ_FILE_BRIEF_PATTERNS = {
 # A typed file-quiz topic that asks for a task to be done ("answer question 2 from my file") is refused, beside the chat's own
 # task-request check (guardrail.detect_task_request with the upload signals), which needs a production verb.
 QUIZ_FILE_TASK_PATTERNS = [r"\b(?:answer|solve|do|complete|finish|attempt)\b.*\b(?:question|exercise|task|problem|part)\s*\d"]
+# A quiz or plan asked for in the chat about the attached file itself (src/core/chat_files.py; author, 2026-12-22). The whole topic must
+# match; "from slides" is what a plan request leaves of "from my slides".
+CHAT_FILE_WHOLE_PATTERN = (r"(?:(?:from|on|about|in) )?(?:(?:my|this|the|that) )?(?:(?:uploaded|attached|whole|entire) )?"
+                           r"(?:files?|pdfs?|slides?|notes?|documents?|docs?|uploads?|attachments?)")
+# A plan or quiz FROM the attached file in any usual wording (src/core/file_request.py; author, 2026-12-23). The words that name the file:
+# a linking word (with the slips "form" / "frm") and "my / this / the ... file", or a linking word and the bare noun ("from pdf"). The
+# noun must end the phrase, so "the file formats" is not a file. Cases hashed before the code: evaluation/file_wording_cases.json.
+_FILE_NOUN = r"(?:files?|pdfs?|slides?|notes?|documents?|docs?|uploads?|attachments?|handouts?|powerpoints?|ppts?)"
+_FILE_LINK = r"(?:based (?:on|from)|out of|from|form|frm|fron|fromm|using|with|by using|of|in|on|about|for|dari)"
+FILE_REQUEST_FILE_PATTERN = (
+    rf"\b(?:(?:{_FILE_LINK}\s+)?(?:my|this|the|that|these|those)\s+(?:(?:own|uploaded|attached|whole|entire|lecture|class|course|pdf|new)\s+)*"
+    rf"{_FILE_NOUN}|(?:based on|from|form|frm|using)\s+(?:(?:uploaded|attached|lecture)\s+)?{_FILE_NOUN})"
+    r"(?:\s+(?:that |which )?(?:i|i've|i have)\s+(?:just\s+)?(?:uploaded|attached|added|sent|gave)(?:\s+(?:you|here|just now))*)?"
+    r"(?=\s*(?:$|[,.!?;])|\s+(?:for|in|within|to|with|on|about|please|pls|plz|now|and|\d|one|two|three|half)\b)")
+_FILE_QUIZ_COUNT = r"(?:(?:a|an|some|a few|another|\d+|three|five|ten)\s+)*"
+FILE_REQUEST_QUIZ_PATTERNS = [       # the whole of what is left without the file words
+    r"(?:(?:please|can you|could you|would you|help me|i want you to)\s+)*(?:quiz|test) me(?:\s+(?:on|about)\s+(?P<topic>.+))?(?:\s+(?:please|pls))?",
+    r"(?:(?:please|can you|could you|would you|help me|i want|i need|can i have|i want you to|to)\s+)*"
+    r"(?:(?:make|give|create|generate|build|write|set|do|prepare|buat|gimme)\s+)?(?:me\s+)?" + _FILE_QUIZ_COUNT +
+    r"(?:(?:quick|short|practice|mini|quiz|test|mcq)\s+)*(?:quiz|quizzes|questions?|qs|mcqs?|soalan)"
+    r"(?:\s+(?:on|about)\s+(?P<topic>.+))?(?:\s+(?:please|pls))?",
+]
+# Words of a plan request about a file that are no topic, besides PLAN_FILLER_WORDS.
+FILE_REQUEST_PLAN_EXTRA = ["generate", "i want", "i need", "want", "need", "would", "like", "buat", "gimme", "using", "based", "from", "form",
+                           "with", "help", "us", "i", "now"]
+CHAT_FILE_WHOLE_TOPIC = "my file"      # kept as the last quiz's topic, so "i want 5 questions" is about the file again
 QUIZ_FROM_LABEL = "Quiz from"
 QUIZ_FROM_COURSE = "Course materials"
 QUIZ_FILE_TOPIC_LABEL = "Topic in the file (optional)"
@@ -1921,6 +1970,8 @@ PLAN_CHUNK_CHARS_IN_PROMPT = 500       # each sub-topic's best chunk, cut to thi
 # starts with a question word is a plan request only if it says "plan" ("how do I schedule a dbt job every 3 days?" is a question).
 PLAN_EXPLICIT_PATTERNS = [r"\bstudy plan\b", r"\b(?:make|give|create|build|write|prepare) (?:me )?(?:a )?(?:study |revision )?plan\b",
                           r"^plan\b"]
+# "gimme a study plan for nlp 2 hours" was read as a plan on "gimme nlp" (author, 2026-12-22): read as "give me" in a plan request.
+PLAN_GIVE_ME_PATTERN = r"\b(?:gimme|gimmie|gimmi)\b"
 PLAN_REQUEST_WORDS = r"\b(?:plan|planning|study|studying|revise|revising|revision|learn|learning|prepare|schedule)\b"
 PLAN_QUESTION_START = r"^(?:how|what|why|when|which|who|where|is|are|does|do|can|could|should|explain|describe|define|tell)\b"
 # A sub-topic title that already starts like a question ("What is a data warehouse", "Why Docker?", "When to use Spark") is used as
@@ -1942,6 +1993,11 @@ PLAN_FILLER_WORDS = ["i have", "i've got", "i want to", "i would like to", "i'd 
 PLAN_BROAD_PATTERNS = [r"\ball\b", r"\beverything\b", r"\bwhole course\b", r"\bentire course\b", r"^data engineering$",
                        r"\ball (?:of )?(?:the )?topics\b"]
 PLAN_ASK_TIME = 'How much time do you have? For example: "plan 3 hours for SQL" or "plan 3 days for data warehousing".'
+# The reply to such a question ("2 hours"; author, 2026-12-23: it got the fallback). Words that may stand around the answer, besides
+# PLAN_FILLER_WORDS; a topic reply is at most PLAN_REPLY_MAX_WORDS words. study_plan.complete.
+PLAN_REPLY_WORDS = ["i only have", "i got", "maybe", "around", "roughly", "ok", "okay", "yes", "lah", "tonight", "today", "tomorrow", "now",
+                    "thanks", "i", "want", "have", "got"]
+PLAN_REPLY_MAX_WORDS = 6
 PLAN_ASK_TOPIC = 'Which topic should the plan cover? For example: "I have 3 hours to study data warehousing".'
 PLAN_TOO_SHORT = ("{minutes} minutes is too short for a plan. Start with one session on {topic}: ask \"What is {topic}?\" and then "
                   "\"quiz me on {topic}\".")
@@ -1990,9 +2046,9 @@ PLAN_WHERE_MAX_LEVEL_CHARS = 40       # each level cut at a word and ending in "
 # licence line per source; the source name in the sub-topic line links to the free online source (TOPICS_SOURCE_INFO url). Uploads:
 # the student's own text, no link. LICENCE GATE: excerpt text is shown only for the sources listed here. S01 CC BY 4.0, S02/S04/S07
 # CC BY-NC-SA 4.0 and S05 CC0 allow sharing with attribution (licence proofs in data/raw/<source>/license proof/, 2026-10-06).
-# S03 (CC BY-NC-SA 4.0 per its mooc.fi credits page) and S06 (no licence file; README "free and open-source"; supervisor approval)
-# WAIT FOR THE AUTHOR'S CONFIRMATION before their text is shown here: until then only the link.
-PLAN_READ_TEXT_SOURCES = ("S01", "S02", "S04", "S05", "S07")
+# S03 (CC BY-NC-SA 4.0 per its mooc.fi credits page) and S06 (no licence file; README "free and open-source") were added on 2026-12-22
+# (author): the supervisor approved all 7 sources. Each passage names its source, linked to the original.
+PLAN_READ_TEXT_SOURCES = ("S01", "S02", "S03", "S04", "S05", "S06", "S07")
 PLAN_READ_LABEL = "Read:"
 PLAN_READ_EXPANDER = "Read this part"
 PLAN_READ_HIDDEN_NOTE = "The text of this source is not shown in the app. Read it free online: {link}."
@@ -2092,6 +2148,14 @@ UI_ALERTS_LIGHT = {"info": ("#E6EEF7", "#23466A"), "success": ("#E4F1E7", "#1E56
                    "error": ("#FAE5E1", "#8B2A1E"), "orange": ("#FBEBDD", "#8A4310")}
 UI_THEME_TOGGLE_LABEL = "Dark mode"
 UI_THEME_TOGGLE_HELP = "Switch between the dark and the light design. Kept while you move between pages."
+# STUDENT VIEW (author, 2026-12-22; display only). Off = the student view: no model name, tokens, cost or time under a reply, no
+# technical notes, no "All retrieved material", no file paths in sources, and Model comparison sits under UI_ABOUT_LABEL. This is the
+# start value of the sidebar's Developer mode switch (src/app/ui.py dev_info); the switch lasts for the browser session.
+SHOW_DEV_INFO = False
+UI_DEV_TOGGLE_LABEL = "Developer mode"
+UI_DEV_TOGGLE_HELP = "Show technical details: model names, tokens, cost, retrieved material and file paths."
+UI_ABOUT_LABEL = "About this project"
+UI_ABOUT_PAGES = ("Model comparison",)      # labels from UI_NAV that move under UI_ABOUT_LABEL in the student view
 UI_BRAND_EYEBROW = "Data Engineering"
 UI_BRAND_NAME = "Course Assistant"
 UI_BRAND_BADGE = ""                 # no badge (author, 2026-12-01: "Prototype" removed); a text here shows one again
@@ -2137,6 +2201,10 @@ UI_TOPIC_MISSING = "Pick a topic above or type one."
 # Chat page: shown at the top when the student came from a study plan's "Ask the chatbot" question; the plan is kept as they left it
 UI_PLAN_BACK_LABEL = "Back to your study plan"
 UI_PLAN_BACK_PAGE = "pages/1_Study_plan.py"
+# Under the answer to a study plan's question (author, 2026-12-22): the plan's next question, and the way back
+UI_PLAN_NEXT_LABEL = "Next question: {question}"
+UI_PLAN_ASKED_HELP = "Already asked: go to the answer"      # a clicked question in the plan (author, 2026-12-23)
+UI_PLAN_LAST_NOTE = "That was the last question in your study plan."
 UI_PAGE_EYEBROWS = {"chat": "Ask", "plan": "Plan your study time", "quiz": "Practise", "comparison": "Notebook 04 · LLM selection"}
 # Placeholders for the features planned next (design approved 2026-11-28): they show where each will go and do nothing yet.
 # D read aloud (the disabled Listen button) and E voice input (the microphone slot, only if time allows). C uploads is BUILT

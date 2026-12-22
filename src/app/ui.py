@@ -47,13 +47,37 @@ def theme_toggle() -> None:
     st.toggle(settings.UI_THEME_TOGGLE_LABEL, key="ui_dark_switch", on_change=_remember_theme, help=settings.UI_THEME_TOGGLE_HELP)
 
 
+def dev_info() -> bool:
+    """True when technical details are shown (the sidebar's "Developer mode" switch; settings.SHOW_DEV_INFO until it is used)."""
+    return st.session_state.get("ui_dev", settings.SHOW_DEV_INFO)
+
+
+def _remember_dev() -> None:
+    st.session_state.ui_dev = st.session_state.ui_dev_switch
+
+
+def dev_toggle() -> None:
+    """The "Developer mode" switch, kept across pages in the same way as the Dark mode switch."""
+    st.session_state.ui_dev_switch = dev_info()
+    st.toggle(settings.UI_DEV_TOGGLE_LABEL, key="ui_dev_switch", on_change=_remember_dev, help=settings.UI_DEV_TOGGLE_HELP)
+
+
+def plain(text: str) -> str:
+    """A waiting line or an error message with the technical model names in plain words, unless Developer mode is on."""
+    if not dev_info():
+        for model, name in settings.DEV_STUDENT_MODEL_NAMES.items():
+            text = text.replace(model, name)
+    return text
+
+
 def _slug(label: str) -> str:
     return "".join(c if c.isalnum() else "_" for c in label.lower())
 
 
 def sidebar_nav(current: str) -> None:
     """The sidebar brand, the page links (st.page_link keeps the session, so the picked model and the chat survive a page
-    change) and the Dark mode switch. current is the label of the page being shown; it is highlighted. When a page file runs on its
+    change) and the Dark mode and Developer mode switches. In the student view the pages in settings.UI_ABOUT_PAGES come last, under
+    "About this project". current is the label of the page being shown; it is highlighted. When a page file runs on its
     own (the unit tests run each page directly), the other pages cannot be resolved and the links are left out.
     Drawing it also marks the session as past the landing page (src/app/landing.py), so "Chat" from another page opens the chat."""
     st.session_state["ui_entered"] = True
@@ -67,7 +91,10 @@ def sidebar_nav(current: str) -> None:
             + (f'<span class="ui-badge">{escape(settings.UI_BRAND_BADGE)}</span>' if settings.UI_BRAND_BADGE else "")
             +             "</span></div>")
         section("Navigate")
-        for page, label, icon in settings.UI_NAV:
+        about = () if dev_info() else settings.UI_ABOUT_PAGES
+        for page, label, icon in sorted(settings.UI_NAV, key=lambda entry: entry[1] in about):      # stable: the rest keep their order
+            if about and label == about[0]:
+                section(settings.UI_ABOUT_LABEL)
             key = "ui_nav_current" if label == current else f"ui_nav_{_slug(label)}"
             with st.container(key=key):
                 try:
@@ -76,6 +103,7 @@ def sidebar_nav(current: str) -> None:
                     break
         with st.container(key="ui_theme_switch"):
             theme_toggle()
+            dev_toggle()
 
 
 def section(label: str) -> None:
@@ -84,17 +112,21 @@ def section(label: str) -> None:
 
 
 def model_note(model: str) -> None:
-    """On the Quiz and Study plan pages: which answer model those pages use (it is picked on the Chat page)."""
+    """On the Quiz and Study plan pages: which answer model those pages use (it is picked on the Chat page). Developer mode only."""
+    if not dev_info():
+        return
     st.markdown(settings.UI_OTHER_PAGE_MODEL_NOTE.format(model=model))
 
 
 def status_line(ok: bool, message: str) -> None:
-    """The backend status under the model picker: a quiet line with a green dot when it works, a red error box when it does not."""
+    """The backend status under the model picker: a quiet line with a green dot when it works (Developer mode only), a red error box when it does not."""
+    if ok and not dev_info():
+        return
     if ok:
         st.html(f'<div class="ui-status" role="status"><span class="ui-dot" aria-hidden="true"></span>'
                 f"<span>{escape(message)}</span></div>")
     else:
-        st.error(message)
+        st.error(plain(message))
 
 
 def page_header(eyebrow: str, title: str, subtitle: str) -> None:
@@ -151,7 +183,7 @@ def typing_html(text: str) -> str:
 
 def typing(slot) -> Callable[[str], None]:
     """An on_status callback for the cloud calls: each status line replaces the previous one in slot as a typing indicator."""
-    return lambda text: slot.html(typing_html(text))
+    return lambda text: slot.html(typing_html(plain(text)))
 
 
 def listen_placeholder(key: str) -> None:
@@ -237,9 +269,21 @@ def kpis(tiles: Iterable[dict]) -> None:
     st.html(f'<div class="ui-kpis">{"".join(html)}</div>')
 
 
+def open_here(name: str) -> None:
+    """Open the page at this place: for the chat opened from the Study plan page at an earlier question (2026-12-23). Streamlit scrolls a
+    chat to its end while it loads, so the place is held for two seconds, or until the student scrolls. Fixed script text, as below."""
+    st.html(f'''<span id="{name}" class="ui-msg-spot"></span><script>(() => {{
+  const go = () => document.getElementById("{name}")?.closest("[data-testid=stChatMessage]")?.scrollIntoView({{block: "start"}});
+  const timer = setInterval(go, 100);
+  const stop = () => clearInterval(timer);
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach((kind) => window.addEventListener(kind, stop, {{once: true, passive: true}}));
+  setTimeout(stop, 2000);
+}})();</script>''', unsafe_allow_javascript=True)
+
+
 def scroll_here(name: str) -> None:
     """Scroll the page to this place, once. For a question that was CLICKED (author, 2026-12-22): Streamlit follows new messages only when
     the page is already at the bottom, and a study plan's question is clicked far above it. name must be new for every use, so the
     browser runs the script again. The script is fixed text; it never contains anything the student typed."""
-    st.html(f'<span id="{name}"></span><script>requestAnimationFrame(() => document.getElementById("{name}")'
+    st.html(f'<span id="{name}" class="ui-msg-spot"></span><script>requestAnimationFrame(() => document.getElementById("{name}")'
             f'?.closest("[data-testid=stChatMessage]")?.scrollIntoView({{block: "start"}}));</script>', unsafe_allow_javascript=True)

@@ -101,6 +101,14 @@ def detect(text: str) -> str | None:
     return loose[0] if loose else None
 
 
+_WHOLE_FILE = re.compile(settings.CHAT_FILE_WHOLE_PATTERN, re.IGNORECASE)
+
+
+def names_the_file(topic: str) -> bool:
+    """True when a quiz or plan topic is only the student's file itself ("this pdf", "my slides", "the uploaded file")."""
+    return bool(_WHOLE_FILE.fullmatch(topic.strip()))
+
+
 def requested_size(text: str) -> int | None:
     """The number of questions asked for in the message ("with 10 questions", "ten questions", "10 soalan"), or None."""
     match = _SIZE.search(text.lower())
@@ -286,8 +294,24 @@ def clean_item(item: dict) -> dict:
     return out
 
 
-def _same_question(a: str, b: str) -> bool:
+def _same_words(a: str, b: str) -> bool:
+    """Word for word the same text, ignoring case and punctuation."""
     return " ".join(_WORD.findall(a.lower())) == " ".join(_WORD.findall(b.lower()))
+
+
+def same_question(a: dict, b: dict) -> bool:
+    """True when two passed items ask the same thing, also in other words (settings.QUIZ_REPEAT_*). Two multiple-choice questions with
+    different correct answers are never repeats ("left table" / "right table"), unless they are word for word the same."""
+    if _same_words(str(a["question"]), str(b["question"])):
+        return True
+    words_a, words_b = content_words(str(a["question"])), content_words(str(b["question"]))
+    shorter = min(len(words_a), len(words_b))
+    if shorter < settings.QUIZ_REPEAT_MIN_WORDS:
+        return False
+    shared = len(words_a & words_b)
+    if a["type"] == b["type"] == "mcq":
+        return _same_words(correct_text(a), correct_text(b)) and shared / shorter >= settings.QUIZ_REPEAT_SHORTER_SHARE
+    return shared / len(words_a | words_b) >= settings.QUIZ_REPEAT_ALL_SHARE
 
 
 # ---------------------------------------------------------------------------
@@ -297,7 +321,7 @@ def _same_question(a: str, b: str) -> bool:
 def _generate(messages: list[dict], model: str, on_status, max_tokens: int = settings.QUIZ_MAX_OUTPUT_TOKENS) -> tuple[str, dict | None]:
     """One model call returning JSON: the cloud model in JSON mode, or Ollama structured output for a local model."""
     if llm.is_cloud_model(model):
-        reply = llm.cloud_complete(model, messages, max_tokens, json_output=True, on_status=on_status)
+        reply = llm.cloud_complete(model, messages, max_tokens, json_output=settings.QUIZ_JSON_SCHEMA, on_status=on_status)
         return reply.text, {"input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
                             "reasoning_tokens": reply.reasoning_tokens, "cost_usd_list": reply.cost_usd_list,
                             "latency_seconds": reply.latency_seconds, "retries": reply.retries,
@@ -347,8 +371,8 @@ def make_quiz(topic: str, chunks: list[RetrievedChunk], model: str, search: Call
         for item in items or []:
             reason = check_item(item, retrieved, search)
             kind = item.get("type") if isinstance(item, dict) else None
-            shown = [i["question"] for k in kept for i in kept[k]]
-            if reason is None and any(_same_question(str(item["question"]), q) for q in shown):
+            shown = [i for k in kept for i in kept[k]]
+            if reason is None and any(same_question(item, other) for other in shown):
                 reason = "repeats a question already kept"
             used = reason is None and len(kept[kind]) < want[kind]
             if used:

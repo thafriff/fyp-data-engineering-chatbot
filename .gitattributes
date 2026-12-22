@@ -29,3 +29,7 @@ evaluation/quiz_followup_cases.json -text
 evaluation/context_typo_cases.json -text
 evaluation/hard_typo_cases.json -text
 evaluation/quiz_wording_cases.json -text
+evaluation/chat_file_cases.json -text
+evaluation/fixtures/chat_file_nlp_notes.md -text
+evaluation/plan_reply_cases.json -text
+evaluation/file_wording_cases.json -text

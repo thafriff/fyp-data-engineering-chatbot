@@ -20,7 +20,7 @@ import streamlit as st  # noqa: E402
 
 from config import settings  # noqa: E402
 from src.app import attachments, quiz_view, ui  # noqa: E402
-from src.app.shared import answer_model, load_pipeline, reply_caption, sources_of, usage_caption  # noqa: E402
+from src.app.shared import answer_model, load_pipeline, show_reply_info, sources_of  # noqa: E402
 from src.core import file_quiz, llm, quiz  # noqa: E402
 
 COURSE = "course"
@@ -85,7 +85,7 @@ def main() -> None:
     attachments.page_upload("quiz", model, load_pipeline, settings.QUIZ_UPLOAD_LABEL)
     size = st.session_state.get("quiz_page_size") or settings.QUIZ_DEFAULT_SIZE    # deselected -> the default
     if asked and source != COURSE:      # a quiz from one of the session's files; the topic may be empty (= the whole file)
-        pipeline = load_pipeline()
+        pipeline = load_pipeline().with_uploads(attachments.session_uploads())
         prepared = file_quiz.prepare(attachments.session_uploads(), source, topic or "", model, size,
                                      pipeline.course.encode_query, pipeline.search_text)
         if prepared.quiz_call is None:                # a brief, a task or a topic the file does not cover: no model call
@@ -121,16 +121,14 @@ def main() -> None:
             st.button(settings.SUGGEST_LABEL.format(question=shown["suggestion"]), key="quiz_page_suggest",
                       icon=":material/lightbulb:", on_click=retry_with, args=(shown["suggestion"],))
     elif shown.get("error"):
-        st.error(shown["error"])
+        st.error(ui.plain(shown["error"]))
     else:
         if shown.get("assumed"):               # the topic's typo was fixed: "Assuming you mean kafka."
             st.markdown(shown["assumed"])
         if shown.get("size_note"):             # 10 asked of the offline model -> 5, said in one line
             st.markdown(shown["size_note"])
         quiz_view.render(shown["quiz"], shown["sources"], shown["key"])
-        st.caption(reply_caption(shown["model"], False))
-        if shown["quiz"].get("usage"):
-            st.caption(usage_caption(shown["quiz"]["usage"]))
+        show_reply_info(shown["model"], usage=shown["quiz"].get("usage"))
 
 
 if __name__ == "__main__":       # Streamlit runs a page as __main__

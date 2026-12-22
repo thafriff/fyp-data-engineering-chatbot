@@ -213,6 +213,7 @@ show_cited_sources(sources, {"cited_ids": [s["chunk_id"] for s in sources], "out
 
     def test_sources_list(self):
         at = AppTest.from_string(self.SCRIPT, default_timeout=60)
+        at.session_state["ui_dev"] = True                  # Developer mode: the chunk ID line is shown
         at.session_state["sources"] = [
             md("S05-0001", "## Data Lake\n\nA **lake**.\n\n" + Diagrams.DIAGRAM),
             {**md("S04-0042", "TECHNOLOGY IN EVERYDAY LIFE\n# not markdown", file="S04.txt", kind="textbook"), "page": 376},

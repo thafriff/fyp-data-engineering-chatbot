@@ -54,12 +54,16 @@ class Conversation:
     exchanges: list[Exchange] = field(default_factory=list)
     pending_offer: str | None = None    # starter question offered by the previous (emotional) reply, for one message only
     quiz_topic: str | None = None       # topic of the last quiz, until a question is answered or a study plan is made (2026-12-22)
+    quiz_file: int | None = None        # the attached file the last quiz was made from (chat_files.py), else None
+    pending_plan: object | None = None  # a study_plan.PlanRequest still missing its time or topic, for one message only (2026-12-23)
 
     def clear(self) -> None:
         """New chat: forget every exchange and any pending offer."""
         self.exchanges.clear()
         self.pending_offer = None
         self.quiz_topic = None
+        self.quiz_file = None
+        self.pending_plan = None
 
     def last(self) -> Exchange | None:
         """The most recent model-answered exchange, or None."""

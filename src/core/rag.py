@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from config import settings
 from src.core import answer_format, intent, llm, quiz, study_plan
 from src.core import conversation as conversation_rules
-from src.core import close_terms, command_typos, course_terms, rescue, suggest
+from src.core import close_terms, command_typos, course_terms, file_request, rescue, source_wording, suggest
 from src.core.conversation import Conversation
 from src.core.intent import Intent
 from src.core.retriever import RetrievedChunk, Retriever
@@ -105,7 +105,10 @@ class RagPipeline:
         return self.search_parts(question)[0]
 
     def _spell(self, text: str) -> str:
-        return self.speller.correct(text) if self.speller else text
+        """The text with its spelling corrected; a word that is in the student's own file is right as typed ("nlp", not "nap")."""
+        if not self.speller:
+            return text
+        return self.speller.correct(text, keep=self.uploads.words) if self.has_uploads else self.speller.correct(text)
 
     def search_parts(self, question: str) -> tuple[str, str, list[tuple[str, str]]]:
         """(search text, text before spelling correction, close-term pairs fixed). The close-term step (close_terms.apply_auto,
@@ -189,6 +192,9 @@ class RagPipeline:
         upload_flag = {"upload_present": True} if self.has_uploads else {}     # feature C; no upload: the same call as before
         if multi:
             pending, conversation.pending_offer = conversation.pending_offer, None    # an offer is valid for one message
+            waiting, conversation.pending_plan = conversation.pending_plan, None      # so is a plan that waits for its time or topic
+            if waiting and (planned := self._completed_plan(waiting, question, model, conversation)):
+                return planned
             if pending and conversation_rules.is_affirmative(question):
                 asked = pending                                   # "yes" after a topic offer -> its starter question
             elif pending and conversation_rules.is_negative(question):
@@ -203,6 +209,8 @@ class RagPipeline:
             elif intent.fixed_reply(question) is None and conversation_rules.stays_in_coach(
                     question, self.search_text(question), conversation):
                 routed = Intent("question", path="task_request_followup", task=conversation.last().task)
+        if routed is None and self.has_uploads:                   # "make a study plan from my file": a plan or quiz of the attached file
+            routed = file_request.detect(remove_leading(asked), self.uploads.files)
         if routed is None and multi:
             # A short, not clearly emotional follow-up inside a conversation skips the emotional classifier (path "followup").
             routed = intent.route(asked, top_score=self._top_score, clean=self.search_text,
@@ -214,12 +222,15 @@ class RagPipeline:
             request = command_typos.repair(remove_leading(asked))
             typed = quiz.detect(request)
             asked_n = quiz.requested_size(request)
-            return self._quiz(typed if typed else routed.quiz_topic, model, conversation if multi else None, routed, asked=asked,
+            return self._quiz(typed if typed and routed.from_file is None else routed.quiz_topic, model, conversation if multi else None, routed, asked=asked,
                               size=quiz.size_for(asked_n), asked_n=asked_n)
         if routed.kind == "study_plan":
             if multi:
                 conversation.quiz_topic = None                    # "make it 5" after a plan is not about the earlier quiz
-            return self.plan_for(routed.plan_request, model, routed, asked=asked)
+            result = self.plan_for(routed.plan_request, model, routed, asked=asked)
+            if multi:                                             # "How much time do you have?": the next message may say it
+                conversation.pending_plan = study_plan.missing(routed.plan_request, result.intent.removeprefix("plan_"))
+            return result
         if routed.kind != "question":
             return RagResult(chunks=[], answer_stream=iter([routed.reply]), used_fallback=False,
                              intent=routed.kind, routing=routed)
@@ -306,14 +317,29 @@ class RagPipeline:
                                **extra)
         else:
             result = RagResult(chunks=chunks,
-                               answer_stream=llm.stream_generate(asked, chunks, model=model, corrections=corrections,
-                                                                 transform=transform),
+                               answer_stream=self._local_answer(asked, chunks, model, corrections, transform, simplify),
                                used_fallback=False, routing=routed, model=model, search_query=search_query, coach_mode=coach,
                                comparison_format=comparison, **extra)
         if history:
             self._guard_history_answer(result, asked, chunks, model, corrections, history,
-                                       answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload, simplify=simplify))
+                                       answer_format.app_transform(coach=coach, comparison=comparison, uploads=from_upload, simplify=simplify),
+                                       simplify)
+        self._plain_sources(result)
         return result
+
+    @staticmethod
+    def _plain_sources(result: RagResult) -> None:
+        """Every model's answer without "the course materials highlight that ..." (source_wording.py): the last step, on the text only."""
+        if result.cloud_call is not None:
+            call = result.cloud_call
+
+            def cleaned_call(on_status=None):
+                reply = call(on_status)
+                reply.text = source_wording.clean(reply.text)
+                return reply
+            result.cloud_call = cleaned_call
+        else:
+            result.answer_stream = source_wording.clean_stream(result.answer_stream)
 
     def course_search(self, question: str) -> list[RetrievedChunk]:
         """The course-only grounding search: a question searched as a student message would be (same cleaning, top TOP_K), on the
@@ -377,6 +403,24 @@ class RagPipeline:
                          plan_call=lambda on_status=None: study_plan.write_session_text(
                              plan, model, self.course_search, lambda cid: self.course.chunks[cid]["text"], on_status))
 
+    def _completed_plan(self, waiting, reply: str, model: str | None, conversation: Conversation) -> RagResult | None:
+        """The plan when this message is the time or topic the student was just asked for (author, 2026-12-23: "study plan from my
+        file", then "2 hours", got the fallback), else None and the message is read as usual. Another kind of request always wins. A
+        topic the course does not have is read as usual too, unless a file is attached (chat_files.py looks there)."""
+        text = command_typos.repair(remove_leading(reply))
+        if (intent.fixed_reply(reply) or conversation_rules.is_negative(reply) or quiz.detect(text) is not None
+                or study_plan.detect(text) is not None):
+            return None
+        request = study_plan.complete(waiting, text)
+        if request is None:
+            return None
+        result = self.plan_for(request, model, asked=reply)
+        if result.used_fallback and waiting.minutes is not None and not self.has_uploads:
+            return None
+        conversation.quiz_topic = None
+        conversation.pending_plan = study_plan.missing(request, result.intent.removeprefix("plan_"))
+        return result
+
     def _topic_suggestion(self, topic: str, asked: str | None) -> str | None:
         """ "Did you mean ...?" for a quiz or plan topic that fell back: the topic with close-term rows fixed (suggest.did_you_mean,
         the same rule as a chat question). On a page (asked None) the fixed topic; in the chat the student's message with the topic
@@ -437,8 +481,15 @@ class RagPipeline:
         return found[:settings.TOP_K] + [c for c in found[settings.TOP_K:] if c.score >= settings.QUIZ_EXTRA_MIN_SCORE]
 
     @staticmethod
+    def _local_answer(asked: str, chunks: list, model: str, corrections, transform, simplify: bool):
+        """The offline model's answer stream; a request for a simpler answer is stopped after SIMPLIFY_LOCAL_MAX_SENTENCES, because
+        the small model does not keep to the simplify line by itself."""
+        stream = llm.stream_generate(asked, chunks, model=model, corrections=corrections, transform=transform)
+        return answer_format.first_sentences(stream, settings.SIMPLIFY_LOCAL_MAX_SENTENCES) if simplify else stream
+
+    @staticmethod
     def _guard_history_answer(result: RagResult, asked: str, chunks: list, model: str, corrections, history: list,
-                              without_history) -> None:
+                              without_history, simplify: bool = False) -> None:
         """Safety net for an answer made WITH history: it is checked when complete, and if it repeats an earlier answer or
         contains app-layer instruction text (conversation.history_answer_problem) it is generated ONCE more without history;
         result.regenerated records why. A local answer is therefore shown when complete instead of streamed."""
@@ -461,7 +512,6 @@ class RagPipeline:
             problem = conversation_rules.history_answer_problem(answer, history)
             if problem:
                 result.regenerated = problem
-                answer = "".join(llm.stream_generate(asked, chunks, model=model, corrections=corrections,
-                                                     transform=without_history))
+                answer = "".join(RagPipeline._local_answer(asked, chunks, model, corrections, without_history, simplify))
             yield answer
         result.answer_stream = guarded_stream()

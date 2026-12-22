@@ -28,6 +28,7 @@ import numpy as np
 
 from config import settings
 from src.core.retriever import RetrievedChunk, Retriever
+from src.core.spelling import WORD
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 
@@ -231,6 +232,7 @@ class UploadIndex:
         self._vectors: dict[str, np.ndarray] = {}
         self._ids: list[str] = []
         self._index = None
+        self.words: frozenset[str] = frozenset()      # every word of the files: the spelling correction leaves these alone
 
     def __len__(self) -> int:
         return len(self.chunks)
@@ -295,6 +297,7 @@ class UploadIndex:
 
     def _rebuild(self) -> None:
         self._ids = list(self.chunks)
+        self.words = frozenset(w.lower() for c in self.chunks.values() for w in WORD.findall(c["text"]))
         self._index = None
         if self._ids:
             matrix = np.vstack([self._vectors[i] for i in self._ids]).astype("float32")

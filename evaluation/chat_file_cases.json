@@ -1,0 +1,290 @@
+{
+ "about": "Quizzes and study plans asked for in the chat while a file is attached (author, 2026-12-22). Written and hashed BEFORE the code. made_from: file / course / refused (no quiz or plan is made). topic '' = the whole file. files: the attached files, by name. Never edited; misses are reported.",
+ "files": {
+  "nlp_notes.md": "fixtures/chat_file_nlp_notes.md",
+  "assignment.md": "# Assignment 2\n\nSubmit by Friday. Late submissions lose marks.\n\n## Question 1 (10 marks)\nExplain stemming with one example of your own.\n\n## Question 2 (15 marks)\nBuild a sentiment classifier and describe its results."
+ },
+ "design": [
+  {
+   "id": "D01",
+   "message": "gimme a study plan for nlp 2 hours",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "nlp"
+  },
+  {
+   "id": "D02",
+   "message": "give me a study plan for nlp 2 hours",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "nlp"
+  },
+  {
+   "id": "D03",
+   "message": "quiz me on nlp",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "nlp",
+   "size": 3
+  },
+  {
+   "id": "D04",
+   "message": "quiz me on stemming",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "stemming",
+   "size": 3
+  },
+  {
+   "id": "D05",
+   "message": "quiz me on this pdf",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "",
+   "size": 3
+  },
+  {
+   "id": "D06",
+   "message": "study plan for my file 1 hour",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": ""
+  },
+  {
+   "id": "D07",
+   "message": "give me 5 questions on sentiment analysis",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "sentiment analysis",
+   "size": 5
+  },
+  {
+   "id": "D08",
+   "message": "quiz me on spark",
+   "kind": "quiz",
+   "made_from": "course",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "D09",
+   "message": "gimme a study plan for spark 2 hours",
+   "kind": "plan",
+   "made_from": "course",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "D10",
+   "message": "quiz me on photosynthesis",
+   "kind": "quiz",
+   "made_from": "refused",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "D11",
+   "message": "plan 2 hours for cooking pasta",
+   "kind": "plan",
+   "made_from": "refused",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "D12",
+   "message": "quiz me on stemming",
+   "kind": "quiz",
+   "made_from": "refused",
+   "file": null,
+   "topic": null,
+   "files": [
+    "assignment.md"
+   ]
+  },
+  {
+   "id": "D13",
+   "message": "gimme a study plan for nlp 2 hours",
+   "kind": "plan",
+   "made_from": "refused",
+   "file": null,
+   "topic": null,
+   "files": []
+  },
+  {
+   "id": "D14",
+   "message": "quiz me on this pdf",
+   "kind": "quiz",
+   "made_from": "refused",
+   "file": null,
+   "topic": null,
+   "files": []
+  }
+ ],
+ "held_out": [
+  {
+   "id": "H01",
+   "message": "gimme study plan nlp 1 hour",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "nlp"
+  },
+  {
+   "id": "H02",
+   "message": "can you make me a study plan on natural language processing for 90 minutes",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "natural language processing"
+  },
+  {
+   "id": "H03",
+   "message": "i have 2 hours to study word embeddings and stop words",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": null
+  },
+  {
+   "id": "H04",
+   "message": "quiz me on named entity recognition",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "named entity recognition",
+   "size": 3
+  },
+  {
+   "id": "H05",
+   "message": "10 questions on machine translation",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "machine translation",
+   "size": 10
+  },
+  {
+   "id": "H06",
+   "message": "test me on stop words",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "stop words",
+   "size": 3
+  },
+  {
+   "id": "H07",
+   "message": "quiz me on my slides",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "",
+   "size": 3
+  },
+  {
+   "id": "H08",
+   "message": "make me a quiz about the uploaded file",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "",
+   "size": 3
+  },
+  {
+   "id": "H09",
+   "message": "gimme a study plan for my notes 2 hours",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": ""
+  },
+  {
+   "id": "H10",
+   "message": "study plan from this document 2 hours",
+   "kind": "plan",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": ""
+  },
+  {
+   "id": "H11",
+   "message": "gimme a plan for data warehousing 3 hours",
+   "kind": "plan",
+   "made_from": "course",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "H12",
+   "message": "quiz me on star schema",
+   "kind": "quiz",
+   "made_from": "course",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "H13",
+   "message": "quiz me on kafka",
+   "kind": "quiz",
+   "made_from": "course",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "H14",
+   "message": "quiz me on the french revolution",
+   "kind": "quiz",
+   "made_from": "refused",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "H15",
+   "message": "gimme a study plan for football 2 hours",
+   "kind": "plan",
+   "made_from": "refused",
+   "file": null,
+   "topic": null
+  },
+  {
+   "id": "H16",
+   "message": "gimme a study plan for my file 2 hours",
+   "kind": "plan",
+   "made_from": "refused",
+   "file": null,
+   "topic": null,
+   "files": [
+    "assignment.md"
+   ]
+  },
+  {
+   "id": "H17",
+   "message": "gimme a study plan for sql 2 hours",
+   "kind": "plan",
+   "made_from": "course",
+   "file": null,
+   "topic": null,
+   "files": []
+  },
+  {
+   "id": "H18",
+   "message": "quiz me on lemmatization",
+   "kind": "quiz",
+   "made_from": "file",
+   "file": "nlp_notes.md",
+   "topic": "lemmatization",
+   "files": [
+    "assignment.md",
+    "nlp_notes.md"
+   ],
+   "size": 3
+  }
+ ]
+}

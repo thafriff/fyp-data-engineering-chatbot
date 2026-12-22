@@ -261,7 +261,19 @@ class ChatPage(unittest.TestCase):
         for page in ("1_Study_plan.py", "2_Quiz.py", "3_Model_comparison.py", "4_Topics_and_sources.py"):
             at = AppTest.from_file(str(ROOT / "src" / "app" / "pages" / page), default_timeout=180).run()
             self.assertFalse(at.exception, (page, at.exception))
-            self.assertEqual([t.label for t in at.toggle], [settings.UI_THEME_TOGGLE_LABEL], page)
+            self.assertEqual([t.label for t in at.toggle], [settings.UI_THEME_TOGGLE_LABEL, settings.UI_DEV_TOGGLE_LABEL], page)
+
+    def test_model_comparison_moves_under_about_this_project(self):
+        drawn = []
+        with mock.patch.object(ui, "section", drawn.append), \
+                mock.patch.object(ui.st, "page_link", lambda page, label, icon: drawn.append(label)):
+            self.at.run()
+            student = drawn[:]
+            drawn.clear()
+            self.at.toggle(key="ui_dev_switch").set_value(True).run()
+        pages = [label for _, label, _ in settings.UI_NAV]
+        self.assertEqual(student[1:7], [p for p in pages if p != "Model comparison"] + [settings.UI_ABOUT_LABEL, "Model comparison"])
+        self.assertEqual(drawn[1:6], pages)
 
     def test_no_placeholders_when_switched_off(self):
         with mock.patch.object(settings, "UI_COMING_SOON", False):
@@ -298,7 +310,10 @@ class StageTwoPages(unittest.TestCase):
             at = self.page("2_Quiz.py")
             self.assertEqual(steps.call_args.args[0], settings.UI_QUIZ_STEPS)
             self.assertEqual(next(b for b in at.button if b.label == "Make a quiz").proto.type, "primary")
-            self.assertTrue(any(settings.UI_OTHER_PAGE_MODEL_NOTE.split("**")[0] in m.value for m in at.markdown))
+            note = settings.UI_OTHER_PAGE_MODEL_NOTE.split("**")[0]
+            self.assertFalse(any(note in m.value for m in at.markdown), "hidden in the student view")
+            at.toggle(key="ui_dev_switch").set_value(True).run()
+            self.assertTrue(any(note in m.value for m in at.markdown), "shown in Developer mode")
             steps.reset_mock()
             at.text_input[0].input("star schema")
             next(b for b in at.button if b.label == "Make a quiz").click().run()

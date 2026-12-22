@@ -57,9 +57,10 @@ class SpellCorrector:
             {w: n * settings.SPELL_COURSE_WORD_WEIGHT for w, n in course_counts.items()})
         self.checker.word_frequency.load_words(settings.SPELL_PROTECTED_TERMS)
 
-    def correct(self, text: str) -> str:
+    def correct(self, text: str, keep: frozenset[str] = frozenset()) -> str:
         """Return text with unknown words replaced by their most likely correction; known words, short words,
-        words typed in ALL CAPS (acronyms such as CSS, FIFA; not when the whole message is in capitals) and words with no good candidate are left unchanged."""
+        words typed in ALL CAPS (acronyms such as CSS, FIFA; not when the whole message is in capitals) and words with no good candidate are left unchanged.
+        keep: more words that are right as they are (lower case): those of the student's own file."""
         words = _WORD.findall(text)
         if len(words) >= settings.SPELL_SHOUT_MIN_WORDS and all(w.isupper() for w in words):
             text = text.lower()                    # "WHAT IS A SNOWFALKE SHCEMA": the whole message in capitals
@@ -70,7 +71,7 @@ class SpellCorrector:
             word = match.group(0)
             lower = word.lower()
             if (len(lower) < settings.SPELL_MIN_WORD_LENGTH or word.isupper() or lower in self.checker
-                    or lower in _SKIP):
+                    or lower in _SKIP or lower in keep):
                 return word
             from src.core import course_terms                # here: course_terms imports this module's WORD
             best = self.checker.correction(lower)

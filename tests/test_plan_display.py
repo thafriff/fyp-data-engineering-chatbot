@@ -213,12 +213,23 @@ class Card(unittest.TestCase):
 class Reading(unittest.TestCase):
     """Reading a sub-topic inside the app (display only, 2026-12-08)."""
 
-    def test_gate_lists_the_five_confirmed_sources(self):
-        self.assertEqual(set(settings.PLAN_READ_TEXT_SOURCES), {"S01", "S02", "S04", "S05", "S07"})
-        self.assertTrue(plan_view.text_allowed(src("S04-0001")))
-        self.assertFalse(plan_view.text_allowed(src("S03-0001", name="Big Data Platforms")))
-        self.assertFalse(plan_view.text_allowed(src("S06-0001", name="DE Zoomcamp")))
+    def test_gate_lists_all_seven_sources(self):
+        """Author, 2026-12-22: S03 and S06 added, every source is supervisor-approved."""
+        self.assertEqual(set(settings.PLAN_READ_TEXT_SOURCES), set(settings.SOURCES))
+        for sid in settings.SOURCES:
+            self.assertTrue(plan_view.text_allowed(src(f"{sid}-0001")), sid)
         self.assertTrue(plan_view.text_allowed(src("U1-0001", kind="upload", file="notes.md")))
+
+    def test_every_passage_names_and_links_its_source(self):
+        slides = {**src("S03-0001", name="Big Data Platforms", page=40, section="Spark"), "text": "SLIDE TEXT"}
+        notes = {**src("S06-0001", name="DE Zoomcamp", section="06-batch > Spark", kind="course_notes"), "text": "NOTES TEXT"}
+        at = self._card(plan_of(session(1, [], item("Spark", "S03-0001", "S06-0001"))), [slides, notes])
+        read = next(e for e in at.expander if e.label == settings.PLAN_READ_EXPANDER)
+        heads = [m.value for m in read.markdown if m.value.startswith("**[")]
+        for head, name, sid in zip(heads, ("Big Data Platforms", "DE Zoomcamp"), ("S03", "S06"), strict=True):
+            self.assertIn(f"[{name}]({settings.TOPICS_SOURCE_INFO[sid]['url']})", head)
+        shown = " ".join(m.value for m in [*read.markdown, *read.text])
+        self.assertTrue("SLIDE TEXT" in shown and "NOTES TEXT" in shown, shown)
 
     def test_every_source_has_a_free_link(self):
         for sid, info in settings.TOPICS_SOURCE_INFO.items():
@@ -259,6 +270,7 @@ class Reading(unittest.TestCase):
         self.assertIn("Excerpts as extracted", notes)
         self.assertIn(settings.PLAN_READ_LABEL, [c.value for c in at.caption])
 
+    @mock.patch.object(settings, "PLAN_READ_TEXT_SOURCES", ("S01", "S02", "S04", "S05", "S07"))
     def test_gated_sources_show_only_a_link(self):
         h = {**src("S03-0004", name="Big Data Platforms", page=12, section="Spark"), "text": "HELSINKI SECRET TEXT"}
         z = {**src("S06-0100", name="DE Zoomcamp", section="05-batch > Spark", kind="course_notes"), "text": "ZOOMCAMP TEXT"}

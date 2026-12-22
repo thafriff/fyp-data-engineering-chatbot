@@ -50,6 +50,7 @@ class Intent:
     offer_question: str | None = None   # starter question of a topic offer in an emotional reply ("What is SQL?")
     quiz_topic: str | None = None    # for kind "quiz": the topic named ("" for "quiz me"), see quiz.detect
     plan_request: object | None = None   # for kind "study_plan": the parsed study_plan.PlanRequest
+    from_file: int | None = None         # for kind "quiz": the attached file it was asked from (file_request.py); a plan's is in its request
 
 
 def _normalise(message: str) -> str:

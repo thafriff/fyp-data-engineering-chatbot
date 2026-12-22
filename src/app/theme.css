@@ -589,6 +589,21 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 .ui-plan-spot { scroll-margin-top: 6rem; }
 @media (max-width: 640px), (pointer: coarse) { .ui-plan-link { padding: .7rem 1rem; } }
 
+/* Plan card: a question already asked in this chat (2026-12-23). Filled gold with a tick; leads to its answer. The link (plan in the chat)
+   and the button (Study plan page) look the same. */
+.ui-plan-asked, [class*="st-key-ui_plan_asked_"] [data-testid="stButton"] button { background: color-mix(in srgb, var(--ui-gold) 20%, transparent) !important;
+  border: 1px solid var(--ui-gold) !important; color: var(--ui-gold) !important; }
+.ui-plan-asked { display: inline-flex; gap: .5rem; align-items: center; border-radius: 1.15rem; padding: .4rem .75rem; max-width: 100%;
+  box-sizing: border-box; font-size: .875rem; text-decoration: none !important; }
+[class*="st-key-ui_plan_asked_"] [data-testid="stButton"] button p { color: var(--ui-gold) !important; }
+.ui-plan-asked:hover { background: color-mix(in srgb, var(--ui-gold) 30%, transparent) !important; }
+.ui-plan-asked:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+@media (max-width: 640px), (pointer: coarse) { .ui-plan-asked { min-height: 2.75rem; } }
+/* the invisible place a link leads to takes no room in the message */
+[data-testid="stElementContainer"]:has(.ui-msg-spot) { position: absolute; }
+/* a question scrolled into view stays clear of the fade at the top of the page */
+[data-testid="stChatMessage"] { scroll-margin-top: 4.5rem; }
+
 /* Plan card, "Ask the chatbot" questions (2026-12-08): a question that wraps onto two lines stays left-aligned like the others */
 [class*="st-key-ui_planq_"] [data-testid="stButton"] button { justify-content: flex-start; text-align: left; border-radius: 1.15rem; height: auto; }
 [class*="st-key-ui_planq_"] [data-testid="stButton"] button > div { justify-content: flex-start; }

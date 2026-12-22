@@ -7,8 +7,8 @@ see the chatbot working end to end. The formal LLM is chosen in notebook 04 and 
 the prompt-building part stays the same.
 
 Cloud models (settings.DEV_CLOUD_MODELS) can be picked in the sidebar: deepseek-flash, the model selected in notebook 04 and the
-app's default (settings.DEV_DEFAULT_ANSWER_MODEL, 2026-11-28), through DeepSeek's OpenAI-compatible API, and gemini-3.8-flash and
-gemma-4-31b-it through the Google Gemini API. They get exactly the same prompt from build_messages(), through cloud_generate()
+app's default (settings.DEV_DEFAULT_ANSWER_MODEL, 2026-11-28), through DeepSeek's OpenAI-compatible API; claude-sonnet-5-5, the second
+cloud model (2026-12-22), through the Anthropic API; and gemini-3.8-flash and gemma-4-31b-it through the Google Gemini API. They get exactly the same prompt from build_messages(), through cloud_generate()
 below, with the notebook 04 request settings, and nothing they do touches the notebook 04 caches.
 """
 
@@ -130,7 +130,7 @@ def complete(messages: list[dict], max_tokens: int, timeout: float, temperature:
 
 
 # ---------------------------------------------------------------------------
-# Cloud generation: DeepSeek (OpenAI-compatible API) and the Google Gemini API
+# Cloud generation: DeepSeek (OpenAI-compatible API), Claude (Anthropic API) and the Google Gemini API
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -162,6 +162,7 @@ class _Reply:
 
 _google_clients: dict[str, object] = {}
 _openai_clients: dict[tuple[str, str], object] = {}
+_anthropic_clients: dict[str, object] = {}
 
 
 def is_cloud_model(model: str | None) -> bool:
@@ -223,11 +224,22 @@ def _google_contents(messages: list[dict]):
     return [{"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]} for m in turns]
 
 
-def _cloud_request(model: str, messages: list[dict], max_tokens: int | None = None, json_output: bool = False) -> dict:
+def _closed_schema(schema):
+    """A JSON schema as the Anthropic API needs it: every object says "additionalProperties": false. The input is not changed."""
+    if isinstance(schema, list):
+        return [_closed_schema(s) for s in schema]
+    if not isinstance(schema, dict):
+        return schema
+    closed = {k: _closed_schema(v) for k, v in schema.items()}
+    return {**closed, "additionalProperties": False} if schema.get("type") == "object" else closed
+
+
+def _cloud_request(model: str, messages: list[dict], max_tokens: int | None = None, json_output: bool | dict = False) -> dict:
     """The SDK call's arguments, built the same way as notebook 04's (providers.build_request; a test holds them equal for a
     single-turn prompt). A model that cannot turn thinking off gets a reasoning allowance on top of the answer cap, so that
-    reasoning cannot take answer tokens. max_tokens and json_output are for app features that need JSON (the quiz); with their
-    defaults the request is the chat request, unchanged."""
+    reasoning cannot take answer tokens. max_tokens and json_output are for app features that need JSON (the quiz, the study plan);
+    with their defaults the request is the chat request, unchanged. json_output may be the JSON schema of the reply: Claude has no
+    plain JSON mode and needs it (output_config, structured outputs); the other APIs only switch their JSON mode on."""
     config = settings.DEV_CLOUD_MODELS[model]
     budget = (max_tokens or settings.DEV_LLM_MAX_ANSWER_TOKENS) + config["reasoning_allowance_tokens"]
     if config["api"] == "openai_compatible":
@@ -238,6 +250,13 @@ def _cloud_request(model: str, messages: list[dict], max_tokens: int | None = No
         request.update(config["request_options"])          # DeepSeek: extra_body {"thinking": {"type": "disabled"}}
         if json_output:
             request["response_format"] = {"type": "json_object"}
+        return request
+    if config["api"] == "anthropic":                       # the system text is its own field; no temperature (a 400 on this model)
+        request = {"model": config["model_id"], "system": messages[0]["content"],
+                   "messages": [{"role": m["role"], "content": m["content"]} for m in messages[1:]], "max_tokens": budget,
+                   **config["request_options"]}            # thinking {"type": "between_tools"} = off
+        if isinstance(json_output, dict):
+            request["output_config"] = {"format": {"type": "json_schema", "schema": _closed_schema(json_output)}}
         return request
     request = {"model": config["model_id"], "contents": _google_contents(messages),
                "config": {"system_instruction": messages[0]["content"], "temperature": config["temperature"],
@@ -278,10 +297,28 @@ def _send_openai(model: str, key: str, request: dict) -> _Reply:
                   finish=_OPENAI_FINISH.get(choice.finish_reason, str(choice.finish_reason).upper()))
 
 
+_ANTHROPIC_FINISH = {"end_turn": "STOP", "max_tokens": "MAX_TOKENS", "refusal": "SAFETY"}
+
+
+def _send_anthropic(key: str, request: dict) -> _Reply:
+    """Make one call to the Anthropic API (Claude). The SDK's own retries stay off, as in the notebook 04 runner. Only text blocks are
+    read; thinking, if any, is billed inside output_tokens. A refusal is a normal reply with its own stop reason."""
+    if key not in _anthropic_clients:
+        from anthropic import Anthropic
+        _anthropic_clients[key] = Anthropic(api_key=key, max_retries=0, timeout=settings.NB04_REQUEST_TIMEOUT_SECONDS)
+    response = _anthropic_clients[key].messages.create(**request)
+    return _Reply(text="".join(b.text for b in response.content if b.type == "text"), input_tokens=response.usage.input_tokens or 0,
+                  output_tokens=response.usage.output_tokens or 0, reasoning_tokens=0,
+                  finish=_ANTHROPIC_FINISH.get(response.stop_reason, str(response.stop_reason).upper()))
+
+
 def _send(model: str, key: str, request: dict) -> _Reply:
     """One call to the model's own API."""
-    if settings.DEV_CLOUD_MODELS[model]["api"] == "openai_compatible":
+    api = settings.DEV_CLOUD_MODELS[model]["api"]
+    if api == "openai_compatible":
         return _send_openai(model, key, request)
+    if api == "anthropic":
+        return _send_anthropic(key, request)
     return _send_google(key, request)
 
 
@@ -433,10 +470,10 @@ def cloud_generate(question: str, chunks: list[RetrievedChunk], model: str,
                        retry_wait_seconds=waited, cost_usd_list=cost)
 
 
-def cloud_complete(model: str, messages: list[dict], max_tokens: int, json_output: bool = False,
+def cloud_complete(model: str, messages: list[dict], max_tokens: int, json_output: bool | dict = False,
                    on_status: Callable[[str], None] | None = None) -> CloudAnswer:
     """Send prepared messages to a cloud model and return the raw text, with the same key handling, retries, timeout and cost
-    as cloud_generate. No answer guards (cut notes would break JSON): the caller parses and checks the text. Raises CloudError."""
+    as cloud_generate. json_output: True, or the reply's JSON schema (see _cloud_request). No answer guards (cut notes would break JSON): the caller parses and checks the text. Raises CloudError."""
     key = _key_for(model)
     if not key:
         raise CloudError(settings.DEV_CLOUD_MSG_MISSING_KEY.format(model=model, key_name=_key_name(model)))
