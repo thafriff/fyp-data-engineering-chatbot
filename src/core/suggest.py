@@ -15,7 +15,7 @@ No model call: only a few embedding searches (settings.SUGGEST_MAX_SEARCHES at m
 from collections.abc import Callable
 
 from config import settings
-from src.core import close_terms
+from src.core import close_terms, phrases
 
 
 def options(typed: str, search_text: str) -> list[list[dict]]:
@@ -38,4 +38,10 @@ def did_you_mean(typed: str, search_text: str, top_score: Callable[[str], float]
         score = top_score(fixed)
         if score >= best_score:
             best, best_score = close_terms.replace(typed, chosen) or fixed, score
+    # A real-word slip in a course phrase ("fat table"; 2026-12-22). Not when the reviewed table knows a word of the message: its rows
+    # and guard words then decide alone ("how do I prevent a data leak" gets no suggestion).
+    if best is None and settings.PHRASE_CONTEXT_ENABLED and not close_terms.suggest_rows("", search_text):
+        fixed = phrases.fix_real_word(search_text)
+        if fixed and top_score(fixed) >= settings.SIMILARITY_THRESHOLD:
+            return fixed
     return best

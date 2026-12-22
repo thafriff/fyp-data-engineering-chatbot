@@ -235,3 +235,11 @@ def kpis(tiles: Iterable[dict]) -> None:
         html.append(f'<div class="ui-kpi{" ui-kpi-win" if t.get("win") else ""}"><div class="ui-kpi-label">{escape(t["label"])}</div>'
                     f'<div class="ui-kpi-value">{swatch}{escape(t["value"])}</div><div class="ui-kpi-note">{escape(t["note"])}</div></div>')
     st.html(f'<div class="ui-kpis">{"".join(html)}</div>')
+
+
+def scroll_here(name: str) -> None:
+    """Scroll the page to this place, once. For a question that was CLICKED (author, 2026-12-22): Streamlit follows new messages only when
+    the page is already at the bottom, and a study plan's question is clicked far above it. name must be new for every use, so the
+    browser runs the script again. The script is fixed text; it never contains anything the student typed."""
+    st.html(f'<span id="{name}"></span><script>requestAnimationFrame(() => document.getElementById("{name}")'
+            f'?.closest("[data-testid=stChatMessage]")?.scrollIntoView({{block: "start"}}));</script>', unsafe_allow_javascript=True)

@@ -339,6 +339,45 @@ class Pipeline(unittest.TestCase):
         ask = self.ask(CASES["follow_up"][1]["turns"][0], Conversation())
         self.assertEqual((ask.intent, "".join(ask.answer_stream)), ("quiz_ask", settings.QUIZ_ASK_TOPIC))
 
+    def test_any_wording_with_a_number_or_quiz_and_a_topic(self):
+        """Author, 2026-12-22: "10 questions on spark" got the fallback while "give me 10 questions on spark" made a quiz."""
+        for text, topic, size in (("10 questions on spark", "spark", 10), ("lets do ten questions on kafka", "kafka", 10),
+                                  ("10 spark questions", "spark", 10), ("spark quiz", "spark", None), ("how about 5 mcq on etl pls", "etl", 5)):
+            self.assertEqual((quiz.detect(text), quiz.requested_size(text)), (topic, size), text)
+        for text in ("i have 5 questions about kafka", "my assignment has 5 questions on sql", "what questions does a quality check answer?",
+                     "can i ask 3 questions about spark", "the exam has 10 questions on sql"):
+            self.assertIsNone(quiz.detect(text), text)
+
+    def test_a_one_word_topic_just_below_the_threshold_is_searched_as_a_question(self):
+        for topic in ("olap", "elt"):
+            result = self.ask(f"quiz me on {topic}")
+            self.assertEqual((result.quiz_topic, result.used_fallback), (topic, False))
+        for topic in ("football", "photosynthesis"):       # "photosynthesis" alone scores 0.713, but it is nowhere in the course
+            self.assertTrue(self.ask(f"quiz me on {topic}").used_fallback, topic)
+
+    def test_a_new_size_after_a_quiz_keeps_its_topic(self):
+        """Author, 2026-12-22: "i want 5 question" after a star schema quiz got the fallback."""
+        convo, sizes = Conversation(), []
+        self.ask("quiz me on star schema", convo)
+        with mock.patch.object(quiz, "make_quiz", lambda *a, size, **k: sizes.append(size)):
+            for message in ("i want 5 question", "make it 10"):
+                result = self.ask(message, convo)
+                self.assertEqual((result.intent, result.quiz_topic), ("quiz", "star schema"), message)
+                result.quiz_call()
+        self.assertEqual(sizes, [5, 10])
+        for message in ("i want 5 pizzas", "what are the 5 Vs of big data", "i have 5 questions about kafka"):
+            self.assertIsNone(quiz.follow_up_size(message), message)
+
+    def test_an_answer_or_a_new_chat_ends_the_quiz_topic(self):
+        convo = Conversation()
+        self.ask("quiz me on star schema", convo)
+        convo.record(self.ask("what is a data lake", convo), "An answer.")
+        self.assertIsNone(convo.quiz_topic)
+        self.assertIsNone(self.ask("make it 10", convo).quiz_call)
+        self.ask("quiz me on star schema", convo)
+        convo.clear()
+        self.assertIsNone(convo.quiz_topic)
+
     def test_quiz_for_topic_is_the_same_path(self):
         result = self.pipeline.quiz_for_topic("star schema", model="deepseek-flash")
         self.assertIsNotNone(result.quiz_call)

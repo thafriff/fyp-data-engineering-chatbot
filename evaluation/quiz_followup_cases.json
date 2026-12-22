@@ -1,0 +1,40 @@
+{
+ "meta": {
+  "purpose": "A new quiz size asked for right after a quiz (author, 2026-12-22: after a star schema quiz, 'i want 5 question' got the fallback). Written and hashed BEFORE the code; never edited; failures reported.",
+  "rule": "turns = earlier messages of the chat; want = [kind, topic, size]. kind 'other' = anything that is not a quiz."
+ },
+ "design": [
+  {"id": "D01", "turns": ["quz me on star chema"], "message": "i want 5 question", "want": ["quiz", "star schema", 5]},
+  {"id": "D02", "turns": ["quiz me on kafka"], "message": "give me 10 questions", "want": ["quiz", "kafka", 10]},
+  {"id": "D03", "turns": ["quiz me on kafka"], "message": "make it 10", "want": ["quiz", "kafka", 10]},
+  {"id": "D04", "turns": ["quiz me on kafka"], "message": "10 questions please", "want": ["quiz", "kafka", 10]},
+  {"id": "D05", "turns": ["quiz me on kafka", "thanks"], "message": "can i have five questions?", "want": ["quiz", "kafka", 5]},
+  {"id": "D06", "turns": ["what is a data lake", "quiz me on kafka"], "message": "i want 5 questions", "want": ["quiz", "kafka", 5]},
+  {"id": "D07", "turns": ["what is a data lake"], "message": "i want 5 questions", "want": ["quiz", "data lake", 5]},
+  {"id": "D08", "turns": [], "message": "i want 5 questions", "want": ["quiz_ask", "", 0]},
+  {"id": "D09", "turns": [], "message": "i want 5 questions on kafka", "want": ["quiz", "kafka", 5]},
+  {"id": "D10", "turns": ["quiz me on kafka"], "message": "i want 5 questions on spark", "want": ["quiz", "spark", 5]}
+ ],
+ "held_out": [
+  {"id": "H01", "turns": ["quiz me on etl"], "message": "i need 10 qestions", "want": ["quiz", "etl", 10]},
+  {"id": "H02", "turns": ["quiz me on etl"], "message": "can you make it 5 questions instead", "want": ["quiz", "etl", 5]},
+  {"id": "H03", "turns": ["quiz me on etl"], "message": "what about 10 questions?", "want": ["quiz", "etl", 10]},
+  {"id": "H04", "turns": ["quiz me on etl"], "message": "nak 5 soalan", "want": ["quiz", "etl", 5]},
+  {"id": "H05", "turns": ["quiz me on etl"], "message": "5 more questions", "want": ["quiz", "etl", 5]},
+  {"id": "H06", "turns": ["quiz me on etl"], "message": "i wan 5 questons pls", "want": ["quiz", "etl", 5]},
+  {"id": "H07", "turns": ["quiz me on etl"], "message": "i want 7 questions", "want": ["quiz", "etl", 10]},
+  {"id": "H08", "turns": ["what is olap", "quiz me on etl"], "message": "quiz me on that with 5 questions", "want": ["quiz", "etl", 5]},
+  {"id": "H09", "turns": ["quiz me on etl"], "message": "i'd like ten questions about data quality", "want": ["quiz", "data quality", 10]},
+  {"id": "H10", "turns": ["quiz me on etl"], "message": "i want 5 not 3", "want": ["quiz", "etl", 5]}
+ ],
+ "none": [
+  {"id": "N01", "turns": ["quiz me on kafka"], "message": "i have 5 questions about kafka", "want": ["other", "", 0]},
+  {"id": "N02", "turns": ["quiz me on kafka"], "message": "what are the 5 Vs of big data", "want": ["other", "", 0]},
+  {"id": "N03", "turns": ["quiz me on kafka"], "message": "give me 5 examples of nosql databases", "want": ["other", "", 0]},
+  {"id": "N04", "turns": ["quiz me on kafka"], "message": "i want 5 pizzas", "want": ["other", "", 0]},
+  {"id": "N05", "turns": ["quiz me on kafka", "what is a data lake"], "message": "make it 10", "want": ["other", "", 0]},
+  {"id": "N06", "turns": ["quiz me on kafka"], "message": "explain question 2", "want": ["other", "", 0]},
+  {"id": "N07", "turns": ["quiz me on kafka"], "message": "plan 5 hours for sql", "want": ["other", "", 0]},
+  {"id": "N08", "turns": [], "message": "i want to ask 5 questions", "want": ["other", "", 0]}
+ ]
+}

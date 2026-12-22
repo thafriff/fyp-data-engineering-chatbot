@@ -1,0 +1,488 @@
+{
+ "meta": {
+  "written": "2026-12-22, before the code",
+  "seeds": {
+   "design": 8,
+   "held_out": 88
+  }
+ },
+ "design": {
+  "typos": [
+   [
+    "hand",
+    "quiz me on str chem",
+    "quiz me on star schema"
+   ],
+   [
+    "hand",
+    "quiz me on starschema",
+    "quiz me on star schema"
+   ],
+   [
+    "hand",
+    "plan 2 hours for str chem",
+    "plan 2 hours for star schema"
+   ],
+   [
+    "every_word",
+    "quiz me on satr schhema",
+    "quiz me on star schema"
+   ],
+   [
+    "two_slips_each",
+    "what is sar shcem",
+    "what is star schema"
+   ],
+   [
+    "joined",
+    "what is starschea",
+    "what is star schema"
+   ],
+   [
+    "every_word",
+    "quiz me on datta lakee",
+    "quiz me on data lake"
+   ],
+   [
+    "two_slips_each",
+    "what is daaa laak",
+    "what is data lake"
+   ],
+   [
+    "joined",
+    "quiz me on datalakke",
+    "quiz me on data lake"
+   ],
+   [
+    "every_word",
+    "quiz me on fect tablee",
+    "quiz me on fact table"
+   ],
+   [
+    "two_slips_each",
+    "explain fat atbble",
+    "explain fact table"
+   ],
+   [
+    "joined",
+    "explain fcattable",
+    "explain fact table"
+   ],
+   [
+    "every_word",
+    "explain daa waerhouse",
+    "explain data warehouse"
+   ],
+   [
+    "two_slips_each",
+    "explain datsa wraehous",
+    "explain data warehouse"
+   ],
+   [
+    "joined",
+    "explain datawarehuse",
+    "explain data warehouse"
+   ],
+   [
+    "every_word",
+    "what is primarr keey",
+    "what is primary key"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on prmiar ke",
+    "quiz me on primary key"
+   ],
+   [
+    "joined",
+    "quiz me on primaryke",
+    "quiz me on primary key"
+   ],
+   [
+    "every_word",
+    "what is baach procesoing",
+    "what is batch processing"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on baatc proocessung",
+    "quiz me on batch processing"
+   ],
+   [
+    "joined",
+    "quiz me on batcprocessing",
+    "quiz me on batch processing"
+   ],
+   [
+    "every_word",
+    "quiz me on massage queuue",
+    "quiz me on message queue"
+   ],
+   [
+    "two_slips_each",
+    "what is messagg qeuuee",
+    "what is message queue"
+   ],
+   [
+    "joined",
+    "quiz me on messagequee",
+    "quiz me on message queue"
+   ],
+   [
+    "every_word",
+    "explain wandow fuctions",
+    "explain window functions"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on iwndo ufnctiosn",
+    "quiz me on window functions"
+   ],
+   [
+    "joined",
+    "quiz me on windowflnctions",
+    "quiz me on window functions"
+   ],
+   [
+    "every_word",
+    "quiz me on outrr jtin",
+    "quiz me on outer join"
+   ],
+   [
+    "two_slips_each",
+    "what is oetr joi",
+    "what is outer join"
+   ],
+   [
+    "joined",
+    "quiz me on outterjoin",
+    "quiz me on outer join"
+   ],
+   [
+    "every_word",
+    "what is reltaional databasee",
+    "what is relational database"
+   ],
+   [
+    "two_slips_each",
+    "what is relatinoa dtabaes",
+    "what is relational database"
+   ],
+   [
+    "joined",
+    "explain relationaldatabas",
+    "explain relational database"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on kafkoa",
+    "quiz me on kafka"
+   ],
+   [
+    "three_slips",
+    "explain akfka",
+    "explain kafka"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on normalizati",
+    "quiz me on normalization"
+   ],
+   [
+    "three_slips",
+    "explain normalinati",
+    "explain normalization"
+   ],
+   [
+    "two_slips_each",
+    "what is bigque",
+    "what is bigquery"
+   ],
+   [
+    "three_slips",
+    "what is ibgque",
+    "what is bigquery"
+   ],
+   [
+    "every_word",
+    "what is dat modelig",
+    "what is data modeling"
+   ],
+   [
+    "two_slips_each",
+    "explain daatta mndelung",
+    "explain data modeling"
+   ],
+   [
+    "joined",
+    "quiz me on datamedeling",
+    "quiz me on data modeling"
+   ]
+  ],
+  "off": [
+   "star wrs movie",
+   "chem lab reprt",
+   "best nasi lemk",
+   "how to cok pasta",
+   "footbal scores today",
+   "data plan for my phne",
+   "table tenis rules",
+   "car key replacment",
+   "who is the primeminister",
+   "cheap flihgt to japan",
+   "joint pain relif",
+   "str wars",
+   "chem exam tips",
+   "lake toba trp"
+  ]
+ },
+ "held_out": {
+  "typos": [
+   [
+    "hand",
+    "what is apache spar",
+    "what is apache spark"
+   ],
+   [
+    "hand",
+    "explain star scma",
+    "explain star schema"
+   ],
+   [
+    "hand",
+    "quiz me on forein ky",
+    "quiz me on foreign key"
+   ],
+   [
+    "hand",
+    "what is snwflk schma",
+    "what is snowflake schema"
+   ],
+   [
+    "hand",
+    "quiz me on dta wrhs",
+    "quiz me on data warehouse"
+   ],
+   [
+    "hand",
+    "i have 2 hours to study aprtitionng",
+    "i have 2 hours to study partitioning"
+   ],
+   [
+    "every_word",
+    "explain snowfflake scaema",
+    "explain snowflake schema"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on nsowflke schhmea",
+    "quiz me on snowflake schema"
+   ],
+   [
+    "joined",
+    "what is snowflakkeschema",
+    "what is snowflake schema"
+   ],
+   [
+    "every_word",
+    "what is dimeension taele",
+    "what is dimension table"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on dimnesion atbel",
+    "quiz me on dimension table"
+   ],
+   [
+    "joined",
+    "explain dimensiontabl",
+    "explain dimension table"
+   ],
+   [
+    "every_word",
+    "what is foregn keyy",
+    "what is foreign key"
+   ],
+   [
+    "two_slips_each",
+    "what is fooreig ekey",
+    "what is foreign key"
+   ],
+   [
+    "joined",
+    "quiz me on fireignkey",
+    "quiz me on foreign key"
+   ],
+   [
+    "every_word",
+    "what is strea processng",
+    "what is stream processing"
+   ],
+   [
+    "two_slips_each",
+    "explain stseeam processin",
+    "explain stream processing"
+   ],
+   [
+    "joined",
+    "what is streamprocessin",
+    "what is stream processing"
+   ],
+   [
+    "every_word",
+    "explain dtaa cleanisg",
+    "explain data cleaning"
+   ],
+   [
+    "two_slips_each",
+    "what is dat cleaning",
+    "what is data cleaning"
+   ],
+   [
+    "joined",
+    "what is dataclaening",
+    "what is data cleaning"
+   ],
+   [
+    "every_word",
+    "what is iner jnin",
+    "what is inner join"
+   ],
+   [
+    "two_slips_each",
+    "what is inaer joi",
+    "what is inner join"
+   ],
+   [
+    "joined",
+    "explain innerjoi",
+    "explain inner join"
+   ],
+   [
+    "every_word",
+    "what is daat lakehoue",
+    "what is data lakehouse"
+   ],
+   [
+    "two_slips_each",
+    "what is daa laakehosue",
+    "what is data lakehouse"
+   ],
+   [
+    "joined",
+    "what is datalakehous",
+    "what is data lakehouse"
+   ],
+   [
+    "every_word",
+    "what is consumr grouo",
+    "what is consumer group"
+   ],
+   [
+    "two_slips_each",
+    "explain cnsumeer gropu",
+    "explain consumer group"
+   ],
+   [
+    "joined",
+    "explain consumergrooup",
+    "explain consumer group"
+   ],
+   [
+    "every_word",
+    "what is misssing vales",
+    "what is missing values"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on missrnng valuss",
+    "quiz me on missing values"
+   ],
+   [
+    "joined",
+    "quiz me on missrngvalues",
+    "quiz me on missing values"
+   ],
+   [
+    "every_word",
+    "quiz me on apacre sparkk",
+    "quiz me on apache spark"
+   ],
+   [
+    "two_slips_each",
+    "explain paahe psarkk",
+    "explain apache spark"
+   ],
+   [
+    "joined",
+    "what is apacrespark",
+    "what is apache spark"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on arilfow",
+    "quiz me on airflow"
+   ],
+   [
+    "three_slips",
+    "quiz me on airlo",
+    "quiz me on airflow"
+   ],
+   [
+    "two_slips_each",
+    "explain parttioninn",
+    "explain partitioning"
+   ],
+   [
+    "three_slips",
+    "quiz me on partsttiioning",
+    "quiz me on partitioning"
+   ],
+   [
+    "every_word",
+    "what is dato ignestion",
+    "what is data ingestion"
+   ],
+   [
+    "two_slips_each",
+    "explain dat iogstion",
+    "explain data ingestion"
+   ],
+   [
+    "joined",
+    "explain dataingtstion",
+    "explain data ingestion"
+   ],
+   [
+    "two_slips_each",
+    "quiz me on terrforrm",
+    "quiz me on terraform"
+   ],
+   [
+    "three_slips",
+    "what is terrfaaform",
+    "what is terraform"
+   ]
+  ],
+  "off": [
+   "harry poter books",
+   "how to lose wieght",
+   "stream netflx free",
+   "group chat nmes",
+   "water qualty at home",
+   "missing cat postr",
+   "foreign polcy of france",
+   "spark plug replacment",
+   "airfryer recipes",
+   "house prces in kl",
+   "consumer rihgts malaysia",
+   "window cleanig service",
+   "k pop idls",
+   "gym membrship fee",
+   "taylor swft songs",
+   "snow in japn",
+   "inner peace meditaton",
+   "kitchen tble design"
+  ]
+ }
+}

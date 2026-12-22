@@ -48,6 +48,7 @@ class UploadedFile:
     seconds: float                 # extraction + chunking + embedding time
     note: str | None = None        # set when the file was indexed only up to the chunk cap
     outline: list[list] | None = None    # a PDF's bookmarks [level, title, page] (study plan from a file); IDs and sections unchanged
+    headings: list[str] | None = None    # a Markdown file's headings, also those with no text under them (brief check only)
 
 
 # ---------------------------------------------------------------- chunking (the knowledge base's sizes and split points)
@@ -103,8 +104,9 @@ def _merge(parts: list[str], size: int, overlap: int) -> list[str]:
     return chunks
 
 
-def markdown_sections(text: str) -> list[tuple[str, str]]:
-    """(heading, body) pairs, split at Markdown headings outside code fences; text before the first heading has the heading ""."""
+def _all_sections(text: str) -> list[tuple[str, str]]:
+    """(heading, body) pairs, split at Markdown headings outside code fences; text before the first heading has the heading "".
+    A heading with nothing under it is included, with an empty body."""
     sections, heading, lines, in_fence = [], "", [], False
     for line in text.splitlines():
         if line.strip().startswith("```"):
@@ -116,7 +118,18 @@ def markdown_sections(text: str) -> list[tuple[str, str]]:
         else:
             lines.append(line)
     sections.append((heading, "\n".join(lines)))
-    return [(h, body.strip()) for h, body in sections if body.strip()]
+    return [(h, body.strip()) for h, body in sections]
+
+
+def markdown_sections(text: str) -> list[tuple[str, str]]:
+    """The sections that have text under their heading: what is chunked and indexed."""
+    return [(h, body) for h, body in _all_sections(text) if body]
+
+
+def markdown_headings(text: str) -> list[str]:
+    """Every heading in file order, also one with no text under it (which is in no chunk). Used only by the assignment-brief check
+    (src/core/file_quiz.py file_signals); chunking ignores it."""
+    return [h for h, _ in _all_sections(text) if h]
 
 
 # ---------------------------------------------------------------- extraction
@@ -261,7 +274,8 @@ class UploadIndex:
             self._vectors[chunk_id] = vector
         record = UploadedFile(number=number, name=name, kind=kind, size_bytes=len(data), chunk_ids=ids, pages=pages,
                               seconds=round(time.perf_counter() - start, 2), note=note,
-                              outline=pdf_outline(data) if kind == "pdf" else None)
+                              outline=pdf_outline(data) if kind == "pdf" else None,
+                              headings=markdown_headings(data.decode("utf-8-sig")) if kind == "md" else None)
         self.files.append(record)
         self._rebuild()
         return record

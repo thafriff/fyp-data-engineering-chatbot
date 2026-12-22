@@ -28,8 +28,9 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from config import settings  # noqa: E402
 from src.app import shared  # noqa: E402
-from src.core import file_quiz, llm, quiz  # noqa: E402
+from src.core import file_plan, file_quiz, llm, quiz  # noqa: E402
 from src.core.retriever import RetrievedChunk  # noqa: E402
+from src.core.study_plan import PlanRequest  # noqa: E402
 from src.core.uploads import UploadIndex  # noqa: E402
 
 CASES_FILE = ROOT / "evaluation" / "file_quiz_cases.json"
@@ -171,6 +172,31 @@ class Prepare(unittest.TestCase):
             self.assertIn("assignment, lab sheet or exam paper", got.message)
             task = self.prepare(1, "answer question 2 from my file")
             self.assertEqual((task.kind, task.quiz_call), ("task", None))
+
+    def test_a_markdown_brief_is_refused_when_its_signals_are_in_headings(self):
+        """2026-12-21: headings are kept apart from a part's text, and a heading with nothing under it is in no part at all."""
+        under = "Draw an entity relationship diagram for a small library with members, books and loans."
+        briefs = {"text under every heading": f"# Assignment 1: Library (15% of the final grade)\n\nRead this first, please.\n\n"
+                                              f"## Question 1 (10 marks)\n\n{under}\n",
+                  "empty title heading": f"# Assignment 1\n\n## Question 1 (10 marks)\n\n{under}\n"}
+        notes = {"plain headings": f"# Library notes\n\n## Entities\n\n{under}\n",
+                 "one signal only": f"# Lab 2 notes\n\n## Entities\n\n{under}\n",
+                 "a comment in code": f"# Library notes\n\n{under}\n\n```python\n# Assignment 1 (10 marks)\nx = 1\n```\n"}
+        pipeline = self.pipeline
+        for text, kinds in [(t, ("brief", "brief")) for t in briefs.values()] + [(t, None) for t in list(notes.values())[:2]]:
+            uploads = UploadIndex()
+            uploads.add("library.md", text.encode("utf-8"), axis_encode)
+            got = file_quiz.prepare(uploads, 1, "", "deepseek-flash", 3, pipeline.course.encode_query, pipeline.search_text)
+            plan = file_plan.prepare(uploads, 1, "", PlanRequest(topic="", minutes=60), "deepseek-flash",
+                                     pipeline.course.encode_query, pipeline.search_text)
+            if kinds:
+                self.assertEqual((got.kind, plan.kind), kinds, text)
+            else:
+                self.assertEqual(got.kind, "quiz", text)
+                self.assertNotEqual(plan.kind, "brief", text)
+        uploads = UploadIndex()
+        record = uploads.add("code.md", notes["a comment in code"].encode("utf-8"), axis_encode)
+        self.assertEqual(record.headings, ["Library notes"])               # a # comment inside a code block is not a heading
 
     def test_a_short_quiz_says_only_n_from_your_file(self):
         got = self.prepare(3, "", size=5)

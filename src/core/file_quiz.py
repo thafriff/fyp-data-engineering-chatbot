@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from config import settings
 from src.core import guardrail, quiz
 from src.core.retriever import RetrievedChunk
-from src.core.uploads import UploadIndex
+from src.core.uploads import UploadedFile, UploadIndex
 
 _BRIEF = {kind: re.compile(pattern, re.IGNORECASE) for kind, pattern in settings.QUIZ_FILE_BRIEF_PATTERNS.items()}
 _TASK = [re.compile(p, re.IGNORECASE) for p in settings.QUIZ_FILE_TASK_PATTERNS]
@@ -51,6 +51,12 @@ def looks_like_brief(text: str) -> list[str] | None:
     else None. One kind alone is common in study notes ("this comes up in the exam", "Exercise 1")."""
     kinds = brief_signals(text)
     return kinds if len(kinds) >= settings.QUIZ_FILE_BRIEF_MIN_KINDS else None
+
+
+def file_signals(record: UploadedFile, chunks: list[RetrievedChunk]) -> list[str] | None:
+    """looks_like_brief for an uploaded file: its Markdown headings, each on its own line, then the text of its parts. The headings
+    are read apart because a part's text does not hold them ("# Assignment 1", "## Question 1 (10 marks)"; 2026-12-21)."""
+    return looks_like_brief("\n".join([*(record.headings or []), *(c.text for c in chunks)]))
 
 
 def asks_for_task(topic: str) -> bool:
@@ -106,7 +112,7 @@ def prepare(uploads: UploadIndex, number: int, topic: str, model: str, size: int
         raise ValueError(f"no uploaded file number {number}")
     name, topic = record.name, (topic or "").strip()
     whole = uploads.file_chunks(number)
-    signals = looks_like_brief("\n".join(c.text for c in whole))
+    signals = file_signals(record, whole)
     if signals:
         return FileQuiz("brief", name, message=settings.QUIZ_FILE_BRIEF_REFUSED.format(name=name, why=", ".join(signals)))
     if topic and asks_for_task(topic):

@@ -38,10 +38,14 @@ _LEADING = re.compile(
     re.IGNORECASE)
 
 
+_OPENER_TYPO = re.compile(settings.SEARCH_OPENER_TYPOS[0], re.IGNORECASE)
+
+
 def remove_leading(question: str) -> str:
     """The question with its leading greetings and politeness removed, or as typed if that step is switched off; then a
     leading Malay question opener in its English form ("apa itu etl" -> "what is etl")."""
     text = strip_leading_filler(question) if settings.SEARCH_STRIP_LEADING_ENABLED else question
+    text = _OPENER_TYPO.sub(settings.SEARCH_OPENER_TYPOS[1], text)          # "hat is kestra" -> "what is kestra"
     return malay_opener_to_english(text)
 
 
@@ -102,7 +106,7 @@ def spelling_corrections(question: str, search_text: str, excerpts: list[str]) -
     # Only content and technical words are announced: a common-word correction ("wht" -> "what") is left out here, so it
     # neither appears in the hint nor stops the hint for another word ("wht is olpa" -> only "olpa" -> "olap").
     pairs = [(t, c) for t, c in zip(typed, corrected)
-             if t != c and not is_british_variant(t, c) and not is_common_word(c)]
+             if t.lower() != c.lower() and not is_british_variant(t, c) and not is_common_word(c)]
     text = "\n".join(excerpts).lower()
     qualifies = all(len(c) >= settings.SPELLING_HINT_MIN_LETTERS and re.search(rf"\b{re.escape(c.lower())}\b", text)
                     for _, c in pairs)

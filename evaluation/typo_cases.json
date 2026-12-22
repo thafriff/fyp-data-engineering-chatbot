@@ -1,0 +1,2517 @@
+{
+ "meta": {
+  "written": "2026-12-22, before the code",
+  "seeds": {
+   "design": 11,
+   "held_out": 77
+  }
+ },
+ "design": {
+  "hand": {
+   "same": [
+    [
+     "quz me on star chema",
+     "quiz me on star schema"
+    ],
+    [
+     "qiuz me on kafka",
+     "quiz me on kafka"
+    ],
+    [
+     "quizme on sql joins",
+     "quiz me on sql joins"
+    ],
+    [
+     "quix me on data lake",
+     "quiz me on data lake"
+    ],
+    [
+     "quiz em on spark",
+     "quiz me on spark"
+    ],
+    [
+     "tset me on kafka",
+     "test me on kafka"
+    ],
+    [
+     "giv me 10 qestions on spark",
+     "give me 10 questions on spark"
+    ],
+    [
+     "quz me on kafka wiht 5 questons",
+     "quiz me on kafka with 5 questions"
+    ],
+    [
+     "plan 3 huors for sql",
+     "plan 3 hours for sql"
+    ],
+    [
+     "pln 3 days for data warehousing",
+     "plan 3 days for data warehousing"
+    ],
+    [
+     "i hav 3 hours to studdy data warehousing",
+     "i have 3 hours to study data warehousing"
+    ],
+    [
+     "mak me a stduy plan for etl 2 hours",
+     "make me a study plan for etl 2 hours"
+    ],
+    [
+     "sutdy plan for data qualty 45 mintues",
+     "study plan for data quality 45 minutes"
+    ],
+    [
+     "thnks",
+     "thanks"
+    ],
+    [
+     "helllo",
+     "hello"
+    ],
+    [
+     "thank yuo",
+     "thank you"
+    ],
+    [
+     "gud morning",
+     "good morning"
+    ],
+    [
+     "who r yuo",
+     "who are you"
+    ],
+    [
+     "difrence betwen etl and elt",
+     "difference between etl and elt"
+    ],
+    [
+     "WHAT IS A SNOWFALKE SHCEMA",
+     "what is a snowflake schema"
+    ],
+    [
+     "writ the ful code for my asignment on sql joins",
+     "write the full code for my assignment on sql joins"
+    ],
+    [
+     "solv my homwork on normalizaton, giv me the complete sql",
+     "solve my homework on normalization, give me the complete sql"
+    ]
+   ],
+   "follow": [
+    [
+     "what is a star schema",
+     "explan it simplr",
+     "explain it simpler"
+    ],
+    [
+     "what is kafka",
+     "quz me on taht",
+     "quiz me on that"
+    ],
+    [
+     "what is etl",
+     "giv exmaple",
+     "give example"
+    ]
+   ],
+   "none": [
+    "what is a test in dbt?",
+    "how do I test my data pipeline?",
+    "explain query execution plans in SQL",
+    "what is a query plan",
+    "how do I schedule a dbt job every 3 days?",
+    "is there a quiz in this course?",
+    "what is a queue",
+    "what is a quantile"
+   ],
+   "off": [
+    "recomend a god movie",
+    "waht is the captial of frnace",
+    "quote me a price for a car",
+    "how do i quit smokng",
+    "bst nasi lemak in sha alam"
+   ]
+  },
+  "one_typo": [
+   [
+    "What is the differenve between OLTP and OLAP databases?",
+    "What is the difference between OLTP and OLAP databases?"
+   ],
+   [
+    "How is a data lake different frrom a data warehouse?",
+    "How is a data lake different from a data warehouse?"
+   ],
+   [
+    "What are fact tables and diension tables?",
+    "What are fact tables and dimension tables?"
+   ],
+   [
+    "Why is BigQuery called serverless, and why does thaat matter?",
+    "Why is BigQuery called serverless, and why does that matter?"
+   ],
+   [
+    "ehat is dbt used for in a data warehouse?",
+    "What is dbt used for in a data warehouse?"
+   ],
+   [
+    "How is the fct_trips dbt model configured to load dta incrementally?",
+    "How is the fct_trips dbt model configured to load data incrementally?"
+   ],
+   [
+    "Why was Apache Spark created when mpreduce already existed?",
+    "Why was Apache Spark created when MapReduce already existed?"
+   ],
+   [
+    "whhen should I use batch processing instead of stream processing?",
+    "When should I use batch processing instead of stream processing?"
+   ],
+   [
+    "whihc libraries are built on top of Apache Spark?",
+    "Which libraries are built on top of Apache Spark?"
+   ],
+   [
+    "What does Flink handle for you that a plain Kafka conssumer does not?",
+    "What does Flink handle for you that a plain Kafka consumer does not?"
+   ],
+   [
+    "How do you turn on checkpointing in a pyglink job?",
+    "How do you turn on checkpointing in a PyFlink job?"
+   ],
+   [
+    "ehat is a foreign key and how does it relate to a primary key?",
+    "What is a foreign key and how does it relate to a primary key?"
+   ],
+   [
+    "What do the ACID properties of a databae transaction mean?",
+    "What do the ACID properties of a database transaction mean?"
+   ],
+   [
+    "What is a common tabble expression (CTE) in SQL?",
+    "What is a common table expression (CTE) in SQL?"
+   ],
+   [
+    "In what order does SQL execute the cluses of a query?",
+    "In what order does SQL execute the clauses of a query?"
+   ],
+   [
+    "ehen is a table in Boyce-Codd normal form?",
+    "When is a table in Boyce-Codd normal form?"
+   ],
+   [
+    "whst is a data pipeline?",
+    "What is a data pipeline?"
+   ],
+   [
+    "hat are the advantages of using Docker in data engineering?",
+    "What are the advantages of using Docker in data engineering?"
+   ],
+   [
+    "wat is Terraform used for?",
+    "What is Terraform used for?"
+   ],
+   [
+    "What does a workflow orchesyration tool do?",
+    "What does a workflow orchestration tool do?"
+   ],
+   [
+    "What are some common rreasons why data goes missing in a dataset?",
+    "What are some common reasons why data goes missing in a dataset?"
+   ],
+   [
+    "What are the main stps of data cleaning and preprocessing?",
+    "What are the main steps of data cleaning and preprocessing?"
+   ],
+   [
+    "What is denormalization and why do analyical systems use it?",
+    "What is denormalization and why do analytical systems use it?"
+   ],
+   [
+    "How does HDFS keep data avvailable when a machine fails?",
+    "How does HDFS keep data available when a machine fails?"
+   ],
+   [
+    "How does bgquery separate storage and compute internally?",
+    "How does BigQuery separate storage and compute internally?"
+   ],
+   [
+    "besodes accuracy, what other dimensions describe data quality?",
+    "Besides accuracy, what other dimensions describe data quality?"
+   ],
+   [
+    "What kindss of tests can you write in dbt to check your data?",
+    "What kinds of tests can you write in dbt to check your data?"
+   ],
+   [
+    "What is the differencce between ETL and ELT?",
+    "What is the difference between ETL and ELT?"
+   ],
+   [
+    "What is a data mart and how does it relate to a dsta warehouse?",
+    "What is a data mart and how does it relate to a data warehouse?"
+   ],
+   [
+    "How does a snowflake schema differ from a sta schema?",
+    "How does a snowflake schema differ from a star schema?"
+   ],
+   [
+    "Why does partitioning a BigQuery tablle by date make queries cheaper?",
+    "Why does partitioning a BigQuery table by date make queries cheaper?"
+   ],
+   [
+    "whne should I choose clustering instead of partitioning in BigQuery?",
+    "When should I choose clustering instead of partitioning in BigQuery?"
+   ],
+   [
+    "How can I reeduce the cost of my BigQuery queries?",
+    "How can I reduce the cost of my BigQuery queries?"
+   ],
+   [
+    "How does Kimball's restaurant analogy dscribe the areas of a data warehouse?",
+    "How does Kimball's restaurant analogy describe the areas of a data warehouse?"
+   ],
+   [
+    "How should mpdels be organised into staging, intermediate and marts folders in a dbt project?",
+    "How should models be organised into staging, intermediate and marts folders in a dbt project?"
+   ],
+   [
+    "What is the difference ebtween dbt Core and dbt Cloud?",
+    "What is the difference between dbt Core and dbt Cloud?"
+   ],
+   [
+    "Why are column-oriented databases a goo fit for analytics?",
+    "Why are column-oriented databases a good fit for analytics?"
+   ],
+   [
+    "wwhat is the One Big Table approach to data modelling?",
+    "What is the One Big Table approach to data modelling?"
+   ],
+   [
+    "What is an external table in BigQuery and why des it show zero rows?",
+    "What is an external table in BigQuery and why does it show zero rows?"
+   ],
+   [
+    "What is an operational daat store?",
+    "What is an operational data store?"
+   ],
+   [
+    "What is business intelligence and how does it use the dataa warehouse?",
+    "What is business intelligence and how does it use the data warehouse?"
+   ],
+   [
+    "What are seeds in dbt and when shoulld you use them?",
+    "What are seeds in dbt and when should you use them?"
+   ],
+   [
+    "Which dbt model calculates monthly revenue per pickup zone, and whhat does it group by?",
+    "Which dbt model calculates monthly revenue per pickup zone, and what does it group by?"
+   ],
+   [
+    "whhat is an RDD in Spark?",
+    "What is an RDD in Spark?"
+   ],
+   [
+    "What is the difference between narrow and wide depeendencies in Spark?",
+    "What is the difference between narrow and wide dependencies in Spark?"
+   ],
+   [
+    "Why did Spark introduce DataFrames when it akready had RDDs?",
+    "Why did Spark introduce DataFrames when it already had RDDs?"
+   ],
+   [
+    "How does the classic MapReduce eord count example work?",
+    "How does the classic MapReduce word count example work?"
+   ],
+   [
+    "hat is the difference between transformations and actions in Spark?",
+    "What is the difference between transformations and actions in Spark?"
+   ],
+   [
+    "whaat do the driver, master and executors do in a Spark cluster?",
+    "What do the driver, master and executors do in a Spark cluster?"
+   ],
+   [
+    "How does a Kafka consumer group keep track of whoch messages it has already read?",
+    "How does a Kafka consumer group keep track of which messages it has already read?"
+   ],
+   [
+    "What is the difference between tumbling, sliding and sesison windows?",
+    "What is the difference between tumbling, sliding and session windows?"
+   ],
+   [
+    "What does a watermark do in Flink sream processing?",
+    "What does a watermark do in Flink stream processing?"
+   ],
+   [
+    "What is the lsmbda architecture for data processing?",
+    "What is the Lambda architecture for data processing?"
+   ],
+   [
+    "What is the difference between concurrent and praallel batch processing?",
+    "What is the difference between concurrent and parallel batch processing?"
+   ],
+   [
+    "What is datproc and how do you submit a Spark job to it?",
+    "What is Dataproc and how do you submit a Spark job to it?"
+   ],
+   [
+    "How dors the Spark SQL job script get its input and output paths?",
+    "How does the Spark SQL job script get its input and output paths?"
+   ],
+   [
+    "How does Spark join a large table with a small tble efficiently?",
+    "How does Spark join a large table with a small table efficiently?"
+   ],
+   [
+    "How deos the Flink aggregation job count trips per pickup location for each hour?",
+    "How does the Flink aggregation job count trips per pickup location for each hour?"
+   ],
+   [
+    "What does the ROW_NUMBER windoow function do, and how does PARTITION BY change it?",
+    "What does the ROW_NUMBER window function do, and how does PARTITION BY change it?"
+   ],
+   [
+    "wheen is a table in first normal form?",
+    "When is a table in first normal form?"
+   ],
+   [
+    "What is the difference between second normal form and third norrmal form?",
+    "What is the difference between second normal form and third normal form?"
+   ],
+   [
+    "ehat is a functional dependency between attributes?",
+    "What is a functional dependency between attributes?"
+   ],
+   [
+    "What is a weak ntity in an entity relationship model?",
+    "What is a weak entity in an entity relationship model?"
+   ],
+   [
+    "How is a many-to-many relationship implemented in a rrlational database?",
+    "How is a many-to-many relationship implemented in a relational database?"
+   ],
+   [
+    "whta is the difference between DDL and DML in SQL?",
+    "What is the difference between DDL and DML in SQL?"
+   ],
+   [
+    "hat is the difference between WHERE and HAVING in a query?",
+    "What is the difference between WHERE and HAVING in a query?"
+   ],
+   [
+    "What is the differenec between an INNER JOIN and a LEFT OUTER JOIN?",
+    "What is the difference between an INNER JOIN and a LEFT OUTER JOIN?"
+   ],
+   [
+    "How do indexees make database queries faster?",
+    "How do indexes make database queries faster?"
+   ],
+   [
+    "What is the difference beween a view and a materialized view?",
+    "What is the difference between a view and a materialized view?"
+   ],
+   [
+    "What is the difference between logical and physical dat independence?",
+    "What is the difference between logical and physical data independence?"
+   ],
+   [
+    "What is a vandidate key?",
+    "What is a candidate key?"
+   ],
+   [
+    "What is Docker Compose and why use it instead of dtarting containers one by one?",
+    "What is Docker Compose and why use it instead of starting containers one by one?"
+   ],
+   [
+    "hat is Kestra?",
+    "What is Kestra?"
+   ],
+   [
+    "How do you bckfill historical data with a scheduled workflow?",
+    "How do you backfill historical data with a scheduled workflow?"
+   ],
+   [
+    "How can a simple data pipelien be scheduled with cron?",
+    "How can a simple data pipeline be scheduled with cron?"
+   ],
+   [
+    "What does it mean for a dats pipeline to be idempotent?",
+    "What does it mean for a data pipeline to be idempotent?"
+   ],
+   [
+    "What do the terraform init, plan and appl commands do?",
+    "What do the terraform init, plan and apply commands do?"
+   ],
+   [
+    "How does the upload script send a local file to a Google Cloud storag bucket?",
+    "How does the upload script send a local file to a Google Cloud Storage bucket?"
+   ],
+   [
+    "How do you load a large CSV gile into Postgres in chunks with pandas?",
+    "How do you load a large CSV file into Postgres in chunks with pandas?"
+   ],
+   [
+    "wat is Bruin and what problem does it solve?",
+    "What is Bruin and what problem does it solve?"
+   ],
+   [
+    "What is the difference between MCAR, MAR and MNAR missinh data?",
+    "What is the difference between MCAR, MAR and MNAR missing data?"
+   ],
+   [
+    "How should uotliers in a dataset be handled?",
+    "How should outliers in a dataset be handled?"
+   ],
+   [
+    "What does data standardization meean when preparing data for analysis?",
+    "What does data standardization mean when preparing data for analysis?"
+   ],
+   [
+    "whst is binning, or data discretization?",
+    "What is binning, or data discretization?"
+   ],
+   [
+    "What is database normalization tyring to achieve?",
+    "What is database normalization trying to achieve?"
+   ],
+   [
+    "What is change data captuer and when is it used?",
+    "What is change data capture and when is it used?"
+   ],
+   [
+    "whatt are the five Vs of big data?",
+    "What are the five Vs of big data?"
+   ],
+   [
+    "What doess the CAP theorem say about distributed databases?",
+    "What does the CAP theorem say about distributed databases?"
+   ],
+   [
+    "What does eventual consistency meaan in NoSQL databases?",
+    "What does eventual consistency mean in NoSQL databases?"
+   ],
+   [
+    "What are the msin types of NoSQL databases?",
+    "What are the main types of NoSQL databases?"
+   ],
+   [
+    "How do shared-memory, shared-disk and shared-nothing database rchitectures differ?",
+    "How do shared-memory, shared-disk and shared-nothing database architectures differ?"
+   ],
+   [
+    "What is a key-value store, and wat are some examples?",
+    "What is a key-value store, and what are some examples?"
+   ],
+   [
+    "How does the dbt intermediate trips modle remove duplicate trips?",
+    "How does the dbt intermediate trips model remove duplicate trips?"
+   ],
+   [
+    "whay is data governance?",
+    "What is data governance?"
+   ],
+   [
+    "What is a data contract between data producerd and consumers?",
+    "What is a data contract between data producers and consumers?"
+   ],
+   [
+    "What is the difference betwern discrete and continuous data?",
+    "What is the difference between discrete and continuous data?"
+   ],
+   [
+    "What is the difference etween structured and unstructured data?",
+    "What is the difference between structured and unstructured data?"
+   ],
+   [
+    "What are the bronze, silver and ogld layers of a medallion architecture?",
+    "What are the bronze, silver and gold layers of a medallion architecture?"
+   ],
+   [
+    "What is data ingestion, and how does batch ingestion difer from streaming ingestion?",
+    "What is data ingestion, and how does batch ingestion differ from streaming ingestion?"
+   ],
+   [
+    "What is dats integration and why do organisations need it?",
+    "What is data integration and why do organisations need it?"
+   ]
+  ],
+  "half_typos": [
+   [
+    "whaat is the difference betweenn OLTP and OLAP databases?",
+    "What is the difference between OLTP and OLAP databases?"
+   ],
+   [
+    "How is a dat lake different from a daa warehouse?",
+    "How is a data lake different from a data warehouse?"
+   ],
+   [
+    "wha are fct tables and dimension tables?",
+    "What are fact tables and dimension tables?"
+   ],
+   [
+    "Why is bigquerry calleed serverless, and why does that matter?",
+    "Why is BigQuery called serverless, and why does that matter?"
+   ],
+   [
+    "whatt is dbt usef for in a data warehouse?",
+    "What is dbt used for in a data warehouse?"
+   ],
+   [
+    "How is the fct_trips dbt model vonfigured to losd data incrementally?",
+    "How is the fct_trips dbt model configured to load data incrementally?"
+   ],
+   [
+    "Why was apahe sppark creatd when MapReduce already existed?",
+    "Why was Apache Spark created when MapReduce already existed?"
+   ],
+   [
+    "When should I use bach processing intead of dtream processing?",
+    "When should I use batch processing instead of stream processing?"
+   ],
+   [
+    "Which libraries are buitl on top of apahe Spark?",
+    "Which libraries are built on top of Apache Spark?"
+   ],
+   [
+    "wha dpes Flink hnadle for you that a plain Kafka consumer dpes not?",
+    "What does Flink handle for you that a plain Kafka consumer does not?"
+   ],
+   [
+    "How do you turrn on checkpoitning in a PyFlink job?",
+    "How do you turn on checkpointing in a PyFlink job?"
+   ],
+   [
+    "What is a foreign key and how deos it rleate to a primary key?",
+    "What is a foreign key and how does it relate to a primary key?"
+   ],
+   [
+    "ehat do the ACID properties of a database transation mean?",
+    "What do the ACID properties of a database transaction mean?"
+   ],
+   [
+    "ehat is a common tabl expression (CTE) in SQL?",
+    "What is a common table expression (CTE) in SQL?"
+   ],
+   [
+    "In ehat order does SQL executte the clauses of a query?",
+    "In what order does SQL execute the clauses of a query?"
+   ],
+   [
+    "When is a tabble in Boyce-Codd nornal form?",
+    "When is a table in Boyce-Codd normal form?"
+   ],
+   [
+    "whst is a data pipeline?",
+    "What is a data pipeline?"
+   ],
+   [
+    "What are the advantages of usig ddocker in data engineering?",
+    "What are the advantages of using Docker in data engineering?"
+   ],
+   [
+    "whhat is erraform used for?",
+    "What is Terraform used for?"
+   ],
+   [
+    "whaat dose a workflow orchestration tool do?",
+    "What does a workflow orchestration tool do?"
+   ],
+   [
+    "wha are some common reasonns why adta goed missing in a dataset?",
+    "What are some common reasons why data goes missing in a dataset?"
+   ],
+   [
+    "What are the maain steps of data cleaaning and preprocessing?",
+    "What are the main steps of data cleaning and preprocessing?"
+   ],
+   [
+    "What is denormaliztaion and why do anlaytical systems use it?",
+    "What is denormalization and why do analytical systems use it?"
+   ],
+   [
+    "How does HDFS keeep ddata available whhen a machine fails?",
+    "How does HDFS keep data available when a machine fails?"
+   ],
+   [
+    "How doe BigQuery separaye storage and compute internally?",
+    "How does BigQuery separate storage and compute internally?"
+   ],
+   [
+    "Besides accuracy, wwhat other dimensions descrie daat quality?",
+    "Besides accuracy, what other dimensions describe data quality?"
+   ],
+   [
+    "wat kinds of ests can you write in dbt to chek your data?",
+    "What kinds of tests can you write in dbt to check your data?"
+   ],
+   [
+    "What is the diference beetween ETL and ELT?",
+    "What is the difference between ETL and ELT?"
+   ],
+   [
+    "What is a daa mart and how does it relatr to a ddata warehouse?",
+    "What is a data mart and how does it relate to a data warehouse?"
+   ],
+   [
+    "How doed a snowflake scheam differ from a starr schema?",
+    "How does a snowflake schema differ from a star schema?"
+   ],
+   [
+    "Why dpes prtitioning a BigQuery table by date male quueries cheaper?",
+    "Why does partitioning a BigQuery table by date make queries cheaper?"
+   ],
+   [
+    "whne should I choosse clusering instead of partitioning in BigQuery?",
+    "When should I choose clustering instead of partitioning in BigQuery?"
+   ],
+   [
+    "How can I reudce the cost of my bigquerry queries?",
+    "How can I reduce the cost of my BigQuery queries?"
+   ],
+   [
+    "How does Kimball's rsetaurant analogy desccribe the areas of a daya warehouse?",
+    "How does Kimball's restaurant analogy describe the areas of a data warehouse?"
+   ],
+   [
+    "How sohuld models be organiised into staging, intermediate and martts foldesr in a dbt project?",
+    "How should models be organised into staging, intermediate and marts folders in a dbt project?"
+   ],
+   [
+    "whatt is the dofference between dbt Core and dbt Cloud?",
+    "What is the difference between dbt Core and dbt Cloud?"
+   ],
+   [
+    "Why are column-oriented dtabases a good fit for analytics?",
+    "Why are column-oriented databases a good fit for analytics?"
+   ],
+   [
+    "What is the One Big tabke approach to ddata modelling?",
+    "What is the One Big Table approach to data modelling?"
+   ],
+   [
+    "wha is an external table in bigqeury and why doe it shwo zero rows?",
+    "What is an external table in BigQuery and why does it show zero rows?"
+   ],
+   [
+    "whay is an operational dataa store?",
+    "What is an operational data store?"
+   ],
+   [
+    "What is nusiness intelligence and how doed it use the data warehouse?",
+    "What is business intelligence and how does it use the data warehouse?"
+   ],
+   [
+    "What are seeds in dbt and whne sholud you use them?",
+    "What are seeds in dbt and when should you use them?"
+   ],
+   [
+    "Which dbt model calculates monthly rrevenue per pickp zone, and wjat does it grup by?",
+    "Which dbt model calculates monthly revenue per pickup zone, and what does it group by?"
+   ],
+   [
+    "hwat is an RDD in Spark?",
+    "What is an RDD in Spark?"
+   ],
+   [
+    "whay is the difference between nnarrow and wide dependenceis in Spark?",
+    "What is the difference between narrow and wide dependencies in Spark?"
+   ],
+   [
+    "Why did Spark introducce ataframes when it already had RDDs?",
+    "Why did Spark introduce DataFrames when it already had RDDs?"
+   ],
+   [
+    "How des the vlassic MapReduce word cout example work?",
+    "How does the classic MapReduce word count example work?"
+   ],
+   [
+    "What is the differennce ebtween transformations and actions in Spark?",
+    "What is the difference between transformations and actions in Spark?"
+   ],
+   [
+    "What do the driver, masster and executors do in a sparl cluster?",
+    "What do the driver, master and executors do in a Spark cluster?"
+   ],
+   [
+    "How does a kaffka consuemr grooup ekep track of which messages it has already read?",
+    "How does a Kafka consumer group keep track of which messages it has already read?"
+   ],
+   [
+    "What is the differencce between tumbling, sliding and sessin windows?",
+    "What is the difference between tumbling, sliding and session windows?"
+   ],
+   [
+    "whta does a watermark do in Flink stram processing?",
+    "What does a watermark do in Flink stream processing?"
+   ],
+   [
+    "waht is the Lambda architecture for ata processing?",
+    "What is the Lambda architecture for data processing?"
+   ],
+   [
+    "What is the differecne between concurrent and parlalel baych processing?",
+    "What is the difference between concurrent and parallel batch processing?"
+   ],
+   [
+    "What is dtaproc and how do you submitt a Spark job to it?",
+    "What is Dataproc and how do you submit a Spark job to it?"
+   ],
+   [
+    "How does the spsrk SQL job script get its inpit and output paths?",
+    "How does the Spark SQL job script get its input and output paths?"
+   ],
+   [
+    "How does spakr joni a large tabl with a small tablee efficiently?",
+    "How does Spark join a large table with a small table efficiently?"
+   ],
+   [
+    "How oes the Flink aggregatipn job count triips per pickup location for rach hour?",
+    "How does the Flink aggregation job count trips per pickup location for each hour?"
+   ],
+   [
+    "waht does the ROW_NUMBER window function do, and how doees PARTITION BY chagne it?",
+    "What does the ROW_NUMBER window function do, and how does PARTITION BY change it?"
+   ],
+   [
+    "When is a tabel in ifrst normal form?",
+    "When is a table in first normal form?"
+   ],
+   [
+    "What is the difference ebtween seond normmal form and third norrmal form?",
+    "What is the difference between second normal form and third normal form?"
+   ],
+   [
+    "What is a functional dependrncy betweenn attributes?",
+    "What is a functional dependency between attributes?"
+   ],
+   [
+    "What is a weak entitty in an entity relatioonship model?",
+    "What is a weak entity in an entity relationship model?"
+   ],
+   [
+    "How is a many-to-many relatiosnhip implemented in a rrelational database?",
+    "How is a many-to-many relationship implemented in a relational database?"
+   ],
+   [
+    "wht is the difference betweeen DDL and DML in SQL?",
+    "What is the difference between DDL and DML in SQL?"
+   ],
+   [
+    "What is the differene ebtween WHERE and HAVING in a query?",
+    "What is the difference between WHERE and HAVING in a query?"
+   ],
+   [
+    "wht is the diffrence between an INNER JOIN and a LEFT OUTER JOIN?",
+    "What is the difference between an INNER JOIN and a LEFT OUTER JOIN?"
+   ],
+   [
+    "How do indexees make dstabase queries faster?",
+    "How do indexes make database queries faster?"
+   ],
+   [
+    "What is the differecne between a view and a materiakized view?",
+    "What is the difference between a view and a materialized view?"
+   ],
+   [
+    "What is the difference betweeen logical and pysical dats independence?",
+    "What is the difference between logical and physical data independence?"
+   ],
+   [
+    "What is a candiate key?",
+    "What is a candidate key?"
+   ],
+   [
+    "wht is Docker Compose and why use it instad of starting cpntainers one by one?",
+    "What is Docker Compose and why use it instead of starting containers one by one?"
+   ],
+   [
+    "whhat is Kestra?",
+    "What is Kestra?"
+   ],
+   [
+    "How do you backfill hitsorical data woth a scheduled workflow?",
+    "How do you backfill historical data with a scheduled workflow?"
+   ],
+   [
+    "How can a simple data ppieline be scheuled with cron?",
+    "How can a simple data pipeline be scheduled with cron?"
+   ],
+   [
+    "What foes it mean for a data oipeline to be idempotent?",
+    "What does it mean for a data pipeline to be idempotent?"
+   ],
+   [
+    "wwhat do the terraform init, paln and apply commands do?",
+    "What do the terraform init, plan and apply commands do?"
+   ],
+   [
+    "How does the upload script sendd a loval flie to a Google Cloud storrage bucket?",
+    "How does the upload script send a local file to a Google Cloud Storage bucket?"
+   ],
+   [
+    "How do you load a large CSV file imto postgrse in chinks eith pandas?",
+    "How do you load a large CSV file into Postgres in chunks with pandas?"
+   ],
+   [
+    "wjat is bbruin and what problem does it solve?",
+    "What is Bruin and what problem does it solve?"
+   ],
+   [
+    "whst is the difgerence between MCAR, MAR and MNAR missing data?",
+    "What is the difference between MCAR, MAR and MNAR missing data?"
+   ],
+   [
+    "How shoould outliers in a dataaset be handled?",
+    "How should outliers in a dataset be handled?"
+   ],
+   [
+    "What dooes data standardization men when preeparing ddata for analysis?",
+    "What does data standardization mean when preparing data for analysis?"
+   ],
+   [
+    "whta is binning, or data discretization?",
+    "What is binning, or data discretization?"
+   ],
+   [
+    "wha is dataase normalization trying to achieve?",
+    "What is database normalization trying to achieve?"
+   ],
+   [
+    "What is cange data capturr and when is it used?",
+    "What is change data capture and when is it used?"
+   ],
+   [
+    "ehat are the five Vs of big data?",
+    "What are the five Vs of big data?"
+   ],
+   [
+    "What does the CAP theorem say abuot ditsributed databases?",
+    "What does the CAP theorem say about distributed databases?"
+   ],
+   [
+    "wht does evntual consistncy mean in NoSQL databases?",
+    "What does eventual consistency mean in NoSQL databases?"
+   ],
+   [
+    "What are the main typs of nosl databases?",
+    "What are the main types of NoSQL databases?"
+   ],
+   [
+    "How do shared-memory, shared-disk and shared-nothing database architecturrs differ?",
+    "How do shared-memory, shared-disk and shared-nothing database architectures differ?"
+   ],
+   [
+    "ehat is a key-value store, and wwhat are some examples?",
+    "What is a key-value store, and what are some examples?"
+   ],
+   [
+    "How does the dbt intermedaite trops model removr duplicate trips?",
+    "How does the dbt intermediate trips model remove duplicate trips?"
+   ],
+   [
+    "whaat is data governance?",
+    "What is data governance?"
+   ],
+   [
+    "whst is a daat contract beyween data producers and consumers?",
+    "What is a data contract between data producers and consumers?"
+   ],
+   [
+    "wwhat is the difference between diiscrete and continuous data?",
+    "What is the difference between discrete and continuous data?"
+   ],
+   [
+    "What is the difgerence between structured and instructured data?",
+    "What is the difference between structured and unstructured data?"
+   ],
+   [
+    "wwhat are the bronze, silver and gold layers of a meedallion architecture?",
+    "What are the bronze, silver and gold layers of a medallion architecture?"
+   ],
+   [
+    "whay is daya ingestion, and how does batchh ingestion differ frrom streaming ingestion?",
+    "What is data ingestion, and how does batch ingestion differ from streaming ingestion?"
+   ],
+   [
+    "What is data integratin and why do organisatioms need it?",
+    "What is data integration and why do organisations need it?"
+   ]
+  ],
+  "commands": [
+   [
+    "qiz me on star schema",
+    "quiz me on star schema"
+   ],
+   [
+    "quiiz me on kafka",
+    "quiz me on kafka"
+   ],
+   [
+    "quoz me on sql joins",
+    "quiz me on sql joins"
+   ],
+   [
+    "quizz me on data cleaning",
+    "quiz me on data cleaning"
+   ],
+   [
+    "quz me on normalization",
+    "quiz me on normalization"
+   ],
+   [
+    "quzi me on spark",
+    "quiz me on spark"
+   ],
+   [
+    "quiiz me on data quality",
+    "quiz me on data quality"
+   ],
+   [
+    "qiz me on bigquery",
+    "quiz me on bigquery"
+   ],
+   [
+    "qquiz me on data lake",
+    "quiz me on data lake"
+   ],
+   [
+    "quix me on etl",
+    "quiz me on etl"
+   ],
+   [
+    "give me 5 questons on star schema",
+    "give me 5 questions on star schema"
+   ],
+   [
+    "give me 5 quesyions on kafka",
+    "give me 5 questions on kafka"
+   ],
+   [
+    "givee me 5 questions on sql joins",
+    "give me 5 questions on sql joins"
+   ],
+   [
+    "igve me 5 questions on data cleaning",
+    "give me 5 questions on data cleaning"
+   ],
+   [
+    "givve me 5 questions on normalization",
+    "give me 5 questions on normalization"
+   ],
+   [
+    "igve me 5 questions on spark",
+    "give me 5 questions on spark"
+   ],
+   [
+    "give me 5 quetsions on data quality",
+    "give me 5 questions on data quality"
+   ],
+   [
+    "gve me 5 questions on bigquery",
+    "give me 5 questions on bigquery"
+   ],
+   [
+    "give me 5 wuestions on data lake",
+    "give me 5 questions on data lake"
+   ],
+   [
+    "gvie me 5 questions on etl",
+    "give me 5 questions on etl"
+   ],
+   [
+    "ttest me on star schema",
+    "test me on star schema"
+   ],
+   [
+    "tesy me on kafka",
+    "test me on kafka"
+   ],
+   [
+    "trst me on sql joins",
+    "test me on sql joins"
+   ],
+   [
+    "testt me on data cleaning",
+    "test me on data cleaning"
+   ],
+   [
+    "tset me on normalization",
+    "test me on normalization"
+   ],
+   [
+    "tet me on spark",
+    "test me on spark"
+   ],
+   [
+    "trst me on data quality",
+    "test me on data quality"
+   ],
+   [
+    "yest me on bigquery",
+    "test me on bigquery"
+   ],
+   [
+    "tesy me on data lake",
+    "test me on data lake"
+   ],
+   [
+    "tesy me on etl",
+    "test me on etl"
+   ],
+   [
+    "make me a qui on star schema",
+    "make me a quiz on star schema"
+   ],
+   [
+    "male me a quiz on kafka",
+    "make me a quiz on kafka"
+   ],
+   [
+    "make me a uqiz on sql joins",
+    "make me a quiz on sql joins"
+   ],
+   [
+    "male me a quiz on data cleaning",
+    "make me a quiz on data cleaning"
+   ],
+   [
+    "make me a quzi on normalization",
+    "make me a quiz on normalization"
+   ],
+   [
+    "mke me a quiz on spark",
+    "make me a quiz on spark"
+   ],
+   [
+    "make me a qiiz on data quality",
+    "make me a quiz on data quality"
+   ],
+   [
+    "mak me a quiz on bigquery",
+    "make me a quiz on bigquery"
+   ],
+   [
+    "male me a quiz on data lake",
+    "make me a quiz on data lake"
+   ],
+   [
+    "amke me a quiz on etl",
+    "make me a quiz on etl"
+   ],
+   [
+    "plan 3 hourss for star schema",
+    "plan 3 hours for star schema"
+   ],
+   [
+    "pla 3 hours for kafka",
+    "plan 3 hours for kafka"
+   ],
+   [
+    "pplan 3 hours for sql joins",
+    "plan 3 hours for sql joins"
+   ],
+   [
+    "pla 3 hours for data cleaning",
+    "plan 3 hours for data cleaning"
+   ],
+   [
+    "plan 3 huors for normalization",
+    "plan 3 hours for normalization"
+   ],
+   [
+    "plaan 3 hours for spark",
+    "plan 3 hours for spark"
+   ],
+   [
+    "plam 3 hours for data quality",
+    "plan 3 hours for data quality"
+   ],
+   [
+    "plan 3 huors for bigquery",
+    "plan 3 hours for bigquery"
+   ],
+   [
+    "lpan 3 hours for data lake",
+    "plan 3 hours for data lake"
+   ],
+   [
+    "plna 3 hours for etl",
+    "plan 3 hours for etl"
+   ],
+   [
+    "i have 2 hpurs to study star schema",
+    "i have 2 hours to study star schema"
+   ],
+   [
+    "i hvae 2 hours to study kafka",
+    "i have 2 hours to study kafka"
+   ],
+   [
+    "i have 2 hours to sstudy sql joins",
+    "i have 2 hours to study sql joins"
+   ],
+   [
+    "i have 2 hoirs to study data cleaning",
+    "i have 2 hours to study data cleaning"
+   ],
+   [
+    "i haave 2 hours to study normalization",
+    "i have 2 hours to study normalization"
+   ],
+   [
+    "i have 2 hours to sttudy spark",
+    "i have 2 hours to study spark"
+   ],
+   [
+    "i ahve 2 hours to study data quality",
+    "i have 2 hours to study data quality"
+   ],
+   [
+    "i have 2 hours to stduy bigquery",
+    "i have 2 hours to study bigquery"
+   ],
+   [
+    "i have 2 huors to study data lake",
+    "i have 2 hours to study data lake"
+   ],
+   [
+    "i have 2 hours to stufy etl",
+    "i have 2 hours to study etl"
+   ],
+   [
+    "maake me a study plan for star schema 3 days",
+    "make me a study plan for star schema 3 days"
+   ],
+   [
+    "make me a study pplan for kafka 3 days",
+    "make me a study plan for kafka 3 days"
+   ],
+   [
+    "make me a study pllan for sql joins 3 days",
+    "make me a study plan for sql joins 3 days"
+   ],
+   [
+    "make me a study plna for data cleaning 3 days",
+    "make me a study plan for data cleaning 3 days"
+   ],
+   [
+    "mkae me a study plan for normalization 3 days",
+    "make me a study plan for normalization 3 days"
+   ],
+   [
+    "make me a sutdy plan for spark 3 days",
+    "make me a study plan for spark 3 days"
+   ],
+   [
+    "make me a dtudy plan for data quality 3 days",
+    "make me a study plan for data quality 3 days"
+   ],
+   [
+    "mak me a study plan for bigquery 3 days",
+    "make me a study plan for bigquery 3 days"
+   ],
+   [
+    "amke me a study plan for data lake 3 days",
+    "make me a study plan for data lake 3 days"
+   ],
+   [
+    "make me a study pla for etl 3 days",
+    "make me a study plan for etl 3 days"
+   ],
+   [
+    "i wannt to revise star schema in 90 minutes",
+    "i want to revise star schema in 90 minutes"
+   ],
+   [
+    "i wnat to revise kafka in 90 minutes",
+    "i want to revise kafka in 90 minutes"
+   ],
+   [
+    "i want to revise sql joins in 90 minues",
+    "i want to revise sql joins in 90 minutes"
+   ],
+   [
+    "i wnt to revise data cleaning in 90 minutes",
+    "i want to revise data cleaning in 90 minutes"
+   ],
+   [
+    "i want to revise normalization in 90 minites",
+    "i want to revise normalization in 90 minutes"
+   ],
+   [
+    "i wan to revise spark in 90 minutes",
+    "i want to revise spark in 90 minutes"
+   ],
+   [
+    "i awnt to revise data quality in 90 minutes",
+    "i want to revise data quality in 90 minutes"
+   ],
+   [
+    "i want to revisr bigquery in 90 minutes",
+    "i want to revise bigquery in 90 minutes"
+   ],
+   [
+    "i wannt to revise data lake in 90 minutes",
+    "i want to revise data lake in 90 minutes"
+   ],
+   [
+    "i want to revise etl in 90 minutess",
+    "i want to revise etl in 90 minutes"
+   ]
+  ]
+ },
+ "held_out": {
+  "hand": {
+   "same": [
+    [
+     "quzi me on etl",
+     "quiz me on etl"
+    ],
+    [
+     "quiiz me on big data",
+     "quiz me on big data"
+    ],
+    [
+     "qui me on kafka",
+     "quiz me on kafka"
+    ],
+    [
+     "kuiz me on spark",
+     "quiz me on spark"
+    ],
+    [
+     "testme on sql",
+     "test me on sql"
+    ],
+    [
+     "can you qiz me on star schema",
+     "can you quiz me on star schema"
+    ],
+    [
+     "mkae me a quizz on data cleaning",
+     "make me a quiz on data cleaning"
+    ],
+    [
+     "give me five quetsions on kafka",
+     "give me five questions on kafka"
+    ],
+    [
+     "quit me on sql joins",
+     "quiz me on sql joins"
+    ],
+    [
+     "plan 2 hrous for etl",
+     "plan 2 hours for etl"
+    ],
+    [
+     "i have 2 dyas to revsie sql",
+     "i have 2 days to revise sql"
+    ],
+    [
+     "plna 1 week for big dta",
+     "plan 1 week for big data"
+    ],
+    [
+     "study paln for data pipelines 90 minuts",
+     "study plan for data pipelines 90 minutes"
+    ],
+    [
+     "crate a studyplan for sql 2 hours",
+     "create a study plan for sql 2 hours"
+    ],
+    [
+     "thakns",
+     "thanks"
+    ],
+    [
+     "hii there",
+     "hi there"
+    ],
+    [
+     "thansk a lot",
+     "thanks a lot"
+    ],
+    [
+     "goodbey",
+     "goodbye"
+    ],
+    [
+     "gerat explanation",
+     "great explanation"
+    ],
+    [
+     "copmare star schema and snowflake schema",
+     "compare star schema and snowflake schema"
+    ],
+    [
+     "WAHT IS DATA QUALTIY",
+     "what is data quality"
+    ],
+    [
+     "writte the compelte dbt model for my assigment",
+     "write the complete dbt model for my assignment"
+    ]
+   ],
+   "follow": [
+    [
+     "explain data lake",
+     "simplfy it please",
+     "simplify it please"
+    ],
+    [
+     "what is spark",
+     "tets me on that",
+     "test me on that"
+    ],
+    [
+     "what is normalization",
+     "can u giv anothr example",
+     "can u give another example"
+    ]
+   ],
+   "none": [
+    "explain unit testing for data quality",
+    "what does a data engineer do in a typical day?",
+    "what is a plain text file",
+    "how to plot data in pandas",
+    "how long does it take to learn SQL?",
+    "what is a quorum",
+    "what is a squad",
+    "explain planes in 3d"
+   ],
+   "off": [
+    "best hotles near klcc",
+    "how do i text me later",
+    "chaep flihgts to japan",
+    "wirte me a love leter",
+    "how to cook psata"
+   ]
+  },
+  "one_typo": [
+   [
+    "What is the differrence between OLTP and OLAP databases?",
+    "What is the difference between OLTP and OLAP databases?"
+   ],
+   [
+    "How is a data lke different from a data warehouse?",
+    "How is a data lake different from a data warehouse?"
+   ],
+   [
+    "What are fact tablles and dimension tables?",
+    "What are fact tables and dimension tables?"
+   ],
+   [
+    "Why is BigQuery calld serverless, and why does that matter?",
+    "Why is BigQuery called serverless, and why does that matter?"
+   ],
+   [
+    "What is dbt ised for in a data warehouse?",
+    "What is dbt used for in a data warehouse?"
+   ],
+   [
+    "How is the fct_trips dbt model congigured to load data incrementally?",
+    "How is the fct_trips dbt model configured to load data incrementally?"
+   ],
+   [
+    "Why was Apache sprak created when MapReduce already existed?",
+    "Why was Apache Spark created when MapReduce already existed?"
+   ],
+   [
+    "hwen should I use batch processing instead of stream processing?",
+    "When should I use batch processing instead of stream processing?"
+   ],
+   [
+    "Which libraries are built on top of appache Spark?",
+    "Which libraries are built on top of Apache Spark?"
+   ],
+   [
+    "What does Flink andle for you that a plain Kafka consumer does not?",
+    "What does Flink handle for you that a plain Kafka consumer does not?"
+   ],
+   [
+    "How do you tur on checkpointing in a PyFlink job?",
+    "How do you turn on checkpointing in a PyFlink job?"
+   ],
+   [
+    "waht is a foreign key and how does it relate to a primary key?",
+    "What is a foreign key and how does it relate to a primary key?"
+   ],
+   [
+    "ehat do the ACID properties of a database transaction mean?",
+    "What do the ACID properties of a database transaction mean?"
+   ],
+   [
+    "hwat is a common table expression (CTE) in SQL?",
+    "What is a common table expression (CTE) in SQL?"
+   ],
+   [
+    "In what order does SQL execue the clauses of a query?",
+    "In what order does SQL execute the clauses of a query?"
+   ],
+   [
+    "When is a tabl in Boyce-Codd normal form?",
+    "When is a table in Boyce-Codd normal form?"
+   ],
+   [
+    "What is a daata pipeline?",
+    "What is a data pipeline?"
+   ],
+   [
+    "What are the advantages of using Docker in dats engineering?",
+    "What are the advantages of using Docker in data engineering?"
+   ],
+   [
+    "What is Terraform uded for?",
+    "What is Terraform used for?"
+   ],
+   [
+    "hat does a workflow orchestration tool do?",
+    "What does a workflow orchestration tool do?"
+   ],
+   [
+    "What are some common reasos why data goes missing in a dataset?",
+    "What are some common reasons why data goes missing in a dataset?"
+   ],
+   [
+    "What are the main stes of data cleaning and preprocessing?",
+    "What are the main steps of data cleaning and preprocessing?"
+   ],
+   [
+    "What is denormalization and why do analyticsl systems use it?",
+    "What is denormalization and why do analytical systems use it?"
+   ],
+   [
+    "How doe HDFS keep data available when a machine fails?",
+    "How does HDFS keep data available when a machine fails?"
+   ],
+   [
+    "How does bigqery separate storage and compute internally?",
+    "How does BigQuery separate storage and compute internally?"
+   ],
+   [
+    "besided accuracy, what other dimensions describe data quality?",
+    "Besides accuracy, what other dimensions describe data quality?"
+   ],
+   [
+    "What kinds of tess can you write in dbt to check your data?",
+    "What kinds of tests can you write in dbt to check your data?"
+   ],
+   [
+    "whatt is the difference between ETL and ELT?",
+    "What is the difference between ETL and ELT?"
+   ],
+   [
+    "wwhat is a data mart and how does it relate to a data warehouse?",
+    "What is a data mart and how does it relate to a data warehouse?"
+   ],
+   [
+    "How doe a snowflake schema differ from a star schema?",
+    "How does a snowflake schema differ from a star schema?"
+   ],
+   [
+    "Why does partitioning a BigQuery table by date make queties cheaper?",
+    "Why does partitioning a BigQuery table by date make queries cheaper?"
+   ],
+   [
+    "whhen should I choose clustering instead of partitioning in BigQuery?",
+    "When should I choose clustering instead of partitioning in BigQuery?"
+   ],
+   [
+    "How can I reduce the cst of my BigQuery queries?",
+    "How can I reduce the cost of my BigQuery queries?"
+   ],
+   [
+    "How does Kimball's resstaurant analogy describe the areas of a data warehouse?",
+    "How does Kimball's restaurant analogy describe the areas of a data warehouse?"
+   ],
+   [
+    "How sshould models be organised into staging, intermediate and marts folders in a dbt project?",
+    "How should models be organised into staging, intermediate and marts folders in a dbt project?"
+   ],
+   [
+    "What is the difference between dbt corr and dbt Cloud?",
+    "What is the difference between dbt Core and dbt Cloud?"
+   ],
+   [
+    "Why are column-oriented databases a hood fit for analytics?",
+    "Why are column-oriented databases a good fit for analytics?"
+   ],
+   [
+    "What is the One Big Table approach to daat modelling?",
+    "What is the One Big Table approach to data modelling?"
+   ],
+   [
+    "What is an external tablle in BigQuery and why does it show zero rows?",
+    "What is an external table in BigQuery and why does it show zero rows?"
+   ],
+   [
+    "wha is an operational data store?",
+    "What is an operational data store?"
+   ],
+   [
+    "wwhat is business intelligence and how does it use the data warehouse?",
+    "What is business intelligence and how does it use the data warehouse?"
+   ],
+   [
+    "hat are seeds in dbt and when should you use them?",
+    "What are seeds in dbt and when should you use them?"
+   ],
+   [
+    "Which dbt model calculates monthly revenue per pickup zone, and what does it goup by?",
+    "Which dbt model calculates monthly revenue per pickup zone, and what does it group by?"
+   ],
+   [
+    "wat is an RDD in Spark?",
+    "What is an RDD in Spark?"
+   ],
+   [
+    "What is the difference between narrow and wide dependnecies in Spark?",
+    "What is the difference between narrow and wide dependencies in Spark?"
+   ],
+   [
+    "Why did Spark introduce DataFrames whem it already had RDDs?",
+    "Why did Spark introduce DataFrames when it already had RDDs?"
+   ],
+   [
+    "How does the classiv MapReduce word count example work?",
+    "How does the classic MapReduce word count example work?"
+   ],
+   [
+    "What is the difference beween transformations and actions in Spark?",
+    "What is the difference between transformations and actions in Spark?"
+   ],
+   [
+    "What do the driver, master and executtors do in a Spark cluster?",
+    "What do the driver, master and executors do in a Spark cluster?"
+   ],
+   [
+    "How does a Kafka consumer group kerp track of which messages it has already read?",
+    "How does a Kafka consumer group keep track of which messages it has already read?"
+   ],
+   [
+    "What is the difference between tumbling, sliding and sesdion windows?",
+    "What is the difference between tumbling, sliding and session windows?"
+   ],
+   [
+    "What does a watermrak do in Flink stream processing?",
+    "What does a watermark do in Flink stream processing?"
+   ],
+   [
+    "wht is the Lambda architecture for data processing?",
+    "What is the Lambda architecture for data processing?"
+   ],
+   [
+    "What is the ddifference between concurrent and parallel batch processing?",
+    "What is the difference between concurrent and parallel batch processing?"
+   ],
+   [
+    "hat is Dataproc and how do you submit a Spark job to it?",
+    "What is Dataproc and how do you submit a Spark job to it?"
+   ],
+   [
+    "How does the spaark SQL job script get its input and output paths?",
+    "How does the Spark SQL job script get its input and output paths?"
+   ],
+   [
+    "How does Spark join a large table eith a small table efficiently?",
+    "How does Spark join a large table with a small table efficiently?"
+   ],
+   [
+    "How does the flnk aggregation job count trips per pickup location for each hour?",
+    "How does the Flink aggregation job count trips per pickup location for each hour?"
+   ],
+   [
+    "What does the ROW_NUMBER winow function do, and how does PARTITION BY change it?",
+    "What does the ROW_NUMBER window function do, and how does PARTITION BY change it?"
+   ],
+   [
+    "whenn is a table in first normal form?",
+    "When is a table in first normal form?"
+   ],
+   [
+    "What is the difference between second normal form and third noral form?",
+    "What is the difference between second normal form and third normal form?"
+   ],
+   [
+    "What is a functional dependency etween attributes?",
+    "What is a functional dependency between attributes?"
+   ],
+   [
+    "whatt is a weak entity in an entity relationship model?",
+    "What is a weak entity in an entity relationship model?"
+   ],
+   [
+    "How is a many-to-many relationshpi implemented in a relational database?",
+    "How is a many-to-many relationship implemented in a relational database?"
+   ],
+   [
+    "What is the difference bettween DDL and DML in SQL?",
+    "What is the difference between DDL and DML in SQL?"
+   ],
+   [
+    "What is the difference betwen WHERE and HAVING in a query?",
+    "What is the difference between WHERE and HAVING in a query?"
+   ],
+   [
+    "ehat is the difference between an INNER JOIN and a LEFT OUTER JOIN?",
+    "What is the difference between an INNER JOIN and a LEFT OUTER JOIN?"
+   ],
+   [
+    "How do imdexes make database queries faster?",
+    "How do indexes make database queries faster?"
+   ],
+   [
+    "What is the differenec between a view and a materialized view?",
+    "What is the difference between a view and a materialized view?"
+   ],
+   [
+    "What is the difference betwween logical and physical data independence?",
+    "What is the difference between logical and physical data independence?"
+   ],
+   [
+    "whay is a candidate key?",
+    "What is a candidate key?"
+   ],
+   [
+    "What is Docker Compose and why use it instead of startinng containers one by one?",
+    "What is Docker Compose and why use it instead of starting containers one by one?"
+   ],
+   [
+    "wwhat is Kestra?",
+    "What is Kestra?"
+   ],
+   [
+    "How do you backfill historical data with a scheudled workflow?",
+    "How do you backfill historical data with a scheduled workflow?"
+   ],
+   [
+    "How can a simple data pipelinne be scheduled with cron?",
+    "How can a simple data pipeline be scheduled with cron?"
+   ],
+   [
+    "What does it mean for a data pipeliine to be idempotent?",
+    "What does it mean for a data pipeline to be idempotent?"
+   ],
+   [
+    "What do the terraform init, plaan and apply commands do?",
+    "What do the terraform init, plan and apply commands do?"
+   ],
+   [
+    "How does the upload scrript send a local file to a Google Cloud Storage bucket?",
+    "How does the upload script send a local file to a Google Cloud Storage bucket?"
+   ],
+   [
+    "How do you load a large CSV file into Postgres in chunks wiyh pandas?",
+    "How do you load a large CSV file into Postgres in chunks with pandas?"
+   ],
+   [
+    "What is Bruin and whst problem does it solve?",
+    "What is Bruin and what problem does it solve?"
+   ],
+   [
+    "What is the dofference between MCAR, MAR and MNAR missing data?",
+    "What is the difference between MCAR, MAR and MNAR missing data?"
+   ],
+   [
+    "How should outliers in a datast be handled?",
+    "How should outliers in a dataset be handled?"
+   ],
+   [
+    "What does data standardization meaan when preparing data for analysis?",
+    "What does data standardization mean when preparing data for analysis?"
+   ],
+   [
+    "whst is binning, or data discretization?",
+    "What is binning, or data discretization?"
+   ],
+   [
+    "What is database normalization tryimg to achieve?",
+    "What is database normalization trying to achieve?"
+   ],
+   [
+    "What is change data captur and when is it used?",
+    "What is change data capture and when is it used?"
+   ],
+   [
+    "What are the fibe Vs of big data?",
+    "What are the five Vs of big data?"
+   ],
+   [
+    "What does the CAP theorem say abouut distributed databases?",
+    "What does the CAP theorem say about distributed databases?"
+   ],
+   [
+    "What does eventual consisyency mean in NoSQL databases?",
+    "What does eventual consistency mean in NoSQL databases?"
+   ],
+   [
+    "What are the main ytpes of NoSQL databases?",
+    "What are the main types of NoSQL databases?"
+   ],
+   [
+    "How do shared-memory, shared-disk and shared-nothing database architevtures differ?",
+    "How do shared-memory, shared-disk and shared-nothing database architectures differ?"
+   ],
+   [
+    "What is a key-value store, and what are ome examples?",
+    "What is a key-value store, and what are some examples?"
+   ],
+   [
+    "How does the dbt intermediate trips moedl remove duplicate trips?",
+    "How does the dbt intermediate trips model remove duplicate trips?"
+   ],
+   [
+    "What is adta governance?",
+    "What is data governance?"
+   ],
+   [
+    "What is a data cotract between data producers and consumers?",
+    "What is a data contract between data producers and consumers?"
+   ],
+   [
+    "What is the difference between disscrete and continuous data?",
+    "What is the difference between discrete and continuous data?"
+   ],
+   [
+    "whta is the difference between structured and unstructured data?",
+    "What is the difference between structured and unstructured data?"
+   ],
+   [
+    "whaat are the bronze, silver and gold layers of a medallion architecture?",
+    "What are the bronze, silver and gold layers of a medallion architecture?"
+   ],
+   [
+    "What is data ingestion, and how dors batch ingestion differ from streaming ingestion?",
+    "What is data ingestion, and how does batch ingestion differ from streaming ingestion?"
+   ],
+   [
+    "wha is data integration and why do organisations need it?",
+    "What is data integration and why do organisations need it?"
+   ]
+  ],
+  "half_typos": [
+   [
+    "What is the differenc beetween OLTP and OLAP databases?",
+    "What is the difference between OLTP and OLAP databases?"
+   ],
+   [
+    "How is a ata lake different fro a data warehouse?",
+    "How is a data lake different from a data warehouse?"
+   ],
+   [
+    "whst are fact tabels and dimension tables?",
+    "What are fact tables and dimension tables?"
+   ],
+   [
+    "Why is BigQuery called serverless, and why doees tthat matter?",
+    "Why is BigQuery called serverless, and why does that matter?"
+   ],
+   [
+    "waht is dbt used for in a daata warehouse?",
+    "What is dbt used for in a data warehouse?"
+   ],
+   [
+    "How is the fct_trips dbt model configureed to oad data incrementally?",
+    "How is the fct_trips dbt model configured to load data incrementally?"
+   ],
+   [
+    "Why was Apache Spark ceated whem mapredice already existed?",
+    "Why was Apache Spark created when MapReduce already existed?"
+   ],
+   [
+    "wehn should I use batch ptocessing insstead of stream processing?",
+    "When should I use batch processing instead of stream processing?"
+   ],
+   [
+    "Which libraries are bulit on top of apahce Spark?",
+    "Which libraries are built on top of Apache Spark?"
+   ],
+   [
+    "wha does Flink handlle for you that a lain kafk consumer does not?",
+    "What does Flink handle for you that a plain Kafka consumer does not?"
+   ],
+   [
+    "How do you tirn on checkpointinng in a PyFlink job?",
+    "How do you turn on checkpointing in a PyFlink job?"
+   ],
+   [
+    "What is a foreign key and how des it relate to a primayr key?",
+    "What is a foreign key and how does it relate to a primary key?"
+   ],
+   [
+    "What do the ACID properties of a dayabase transactipn mean?",
+    "What do the ACID properties of a database transaction mean?"
+   ],
+   [
+    "What is a ommon table exppression (CTE) in SQL?",
+    "What is a common table expression (CTE) in SQL?"
+   ],
+   [
+    "In hwat ordre does SQL execute the clauses of a query?",
+    "In what order does SQL execute the clauses of a query?"
+   ],
+   [
+    "When is a tanle in Boyce-Codd norml form?",
+    "When is a table in Boyce-Codd normal form?"
+   ],
+   [
+    "wha is a data pipeline?",
+    "What is a data pipeline?"
+   ],
+   [
+    "What are the advantagges of uusing Docker in data engineering?",
+    "What are the advantages of using Docker in data engineering?"
+   ],
+   [
+    "What is terraofrm usd for?",
+    "What is Terraform used for?"
+   ],
+   [
+    "whta doess a workflow orchestration tool do?",
+    "What does a workflow orchestration tool do?"
+   ],
+   [
+    "What are dome commpn reasos why data ges missing in a dataset?",
+    "What are some common reasons why data goes missing in a dataset?"
+   ],
+   [
+    "What are the amin steps of dataa cleaning and preprocessing?",
+    "What are the main steps of data cleaning and preprocessing?"
+   ],
+   [
+    "whaat is denormalizstion and why do analytical systems use it?",
+    "What is denormalization and why do analytical systems use it?"
+   ],
+   [
+    "How does HDFS kee ata available wen a machine fails?",
+    "How does HDFS keep data available when a machine fails?"
+   ],
+   [
+    "How does bigquey sepparate storage and compute internally?",
+    "How does BigQuery separate storage and compute internally?"
+   ],
+   [
+    "Besides accuracy, whay other dimensions descriibe dat quality?",
+    "Besides accuracy, what other dimensions describe data quality?"
+   ],
+   [
+    "whay kinds of tests can you wrrite in dbt to check yyour data?",
+    "What kinds of tests can you write in dbt to check your data?"
+   ],
+   [
+    "waht is the difference betweeen ETL and ELT?",
+    "What is the difference between ETL and ELT?"
+   ],
+   [
+    "What is a dta art and how foes it relate to a data warehouse?",
+    "What is a data mart and how does it relate to a data warehouse?"
+   ],
+   [
+    "How does a snowflake scchema diffet from a dtar schema?",
+    "How does a snowflake schema differ from a star schema?"
+   ],
+   [
+    "Why does partitioning a BigQuery able by ate mkae qureies cheaper?",
+    "Why does partitioning a BigQuery table by date make queries cheaper?"
+   ],
+   [
+    "whn should I chopse clustering instead of paryitioning in BigQuery?",
+    "When should I choose clustering instead of partitioning in BigQuery?"
+   ],
+   [
+    "How can I redcue the cots of my BigQuery queries?",
+    "How can I reduce the cost of my BigQuery queries?"
+   ],
+   [
+    "How dos Kimball's restaurant aalogy describe the aress of a data warehouse?",
+    "How does Kimball's restaurant analogy describe the areas of a data warehouse?"
+   ],
+   [
+    "How shoul models be organnised innto staging, intermediate and martd folders in a dbt project?",
+    "How should models be organised into staging, intermediate and marts folders in a dbt project?"
+   ],
+   [
+    "wha is the differrnce between dbt Core and dbt Cloud?",
+    "What is the difference between dbt Core and dbt Cloud?"
+   ],
+   [
+    "Why are column-oriented databases a god fit for analytics?",
+    "Why are column-oriented databases a good fit for analytics?"
+   ],
+   [
+    "wjat is the One Big Table approach to daa modelling?",
+    "What is the One Big Table approach to data modelling?"
+   ],
+   [
+    "What is an extermal tablr in nigquery and why does it showw zero rows?",
+    "What is an external table in BigQuery and why does it show zero rows?"
+   ],
+   [
+    "hat is an operational dtaa store?",
+    "What is an operational data store?"
+   ],
+   [
+    "What is business intrlligence and how does it use the dtaa warehouse?",
+    "What is business intelligence and how does it use the data warehouse?"
+   ],
+   [
+    "What are sedes in dbt and wwhen should you use them?",
+    "What are seeds in dbt and when should you use them?"
+   ],
+   [
+    "Which dbt model alculates monthlu revenue per pickup zone, and whatt does it grroup by?",
+    "Which dbt model calculates monthly revenue per pickup zone, and what does it group by?"
+   ],
+   [
+    "wjat is an RDD in Spark?",
+    "What is an RDD in Spark?"
+   ],
+   [
+    "whaat is the difgerence between narrow and wide ependencies in Spark?",
+    "What is the difference between narrow and wide dependencies in Spark?"
+   ],
+   [
+    "Why did Spark introduce DataFrames whem it alreadu had RDDs?",
+    "Why did Spark introduce DataFrames when it already had RDDs?"
+   ],
+   [
+    "How dpes the classic apreduce word count exmple work?",
+    "How does the classic MapReduce word count example work?"
+   ],
+   [
+    "What is the diffeernce between transformations and actons in Spark?",
+    "What is the difference between transformations and actions in Spark?"
+   ],
+   [
+    "wha do the driver, master and executorss do in a Spark cluster?",
+    "What do the driver, master and executors do in a Spark cluster?"
+   ],
+   [
+    "How doed a kakfa consuer gruop keep track of which messages it has already read?",
+    "How does a Kafka consumer group keep track of which messages it has already read?"
+   ],
+   [
+    "wha is the difference between tumbling, siding and session windows?",
+    "What is the difference between tumbling, sliding and session windows?"
+   ],
+   [
+    "whst does a atermark do in Flink stream processing?",
+    "What does a watermark do in Flink stream processing?"
+   ],
+   [
+    "waht is the Lambda architecture for dataa processing?",
+    "What is the Lambda architecture for data processing?"
+   ],
+   [
+    "What is the difference between concurret and parrallel bach processing?",
+    "What is the difference between concurrent and parallel batch processing?"
+   ],
+   [
+    "wwhat is dataprocc and how do you submit a Spark job to it?",
+    "What is Dataproc and how do you submit a Spark job to it?"
+   ],
+   [
+    "How does the dpark SQL job srcipt get its input and output paths?",
+    "How does the Spark SQL job script get its input and output paths?"
+   ],
+   [
+    "How des Spark ojin a largee table withh a small table efficiently?",
+    "How does Spark join a large table with a small table efficiently?"
+   ],
+   [
+    "How oes the Flink aaggregation job count trips per picku location for eah hour?",
+    "How does the Flink aggregation job count trips per pickup location for each hour?"
+   ],
+   [
+    "wat odes the ROW_NUMBER window funcyion do, and how does PARTITION BY change it?",
+    "What does the ROW_NUMBER window function do, and how does PARTITION BY change it?"
+   ],
+   [
+    "When is a table in girst normaal form?",
+    "When is a table in first normal form?"
+   ],
+   [
+    "whta is the difference between second mormal fprm and tjird normal form?",
+    "What is the difference between second normal form and third normal form?"
+   ],
+   [
+    "whay is a functional dependencu between attributes?",
+    "What is a functional dependency between attributes?"
+   ],
+   [
+    "What is a weak entity in an entoty relationshiip model?",
+    "What is a weak entity in an entity relationship model?"
+   ],
+   [
+    "How is a many-to-many relationship implemmented in a rekational database?",
+    "How is a many-to-many relationship implemented in a relational database?"
+   ],
+   [
+    "What is the digference betwen DDL and DML in SQL?",
+    "What is the difference between DDL and DML in SQL?"
+   ],
+   [
+    "whatt is the differencee between WHERE and HAVING in a query?",
+    "What is the difference between WHERE and HAVING in a query?"
+   ],
+   [
+    "wwhat is the differennce between an INNER JOIN and a LEFT OUTER JOIN?",
+    "What is the difference between an INNER JOIN and a LEFT OUTER JOIN?"
+   ],
+   [
+    "How do indexed makke database queries faster?",
+    "How do indexes make database queries faster?"
+   ],
+   [
+    "What is the difference between a vieew and a materialiezd view?",
+    "What is the difference between a view and a materialized view?"
+   ],
+   [
+    "What is the idfference between kogical and physicak data independence?",
+    "What is the difference between logical and physical data independence?"
+   ],
+   [
+    "What is a canddiate key?",
+    "What is a candidate key?"
+   ],
+   [
+    "What is ocker Compose and why use it imstead of stating containers one by one?",
+    "What is Docker Compose and why use it instead of starting containers one by one?"
+   ],
+   [
+    "wwhat is Kestra?",
+    "What is Kestra?"
+   ],
+   [
+    "How do you bakfill histprical data with a scheduled workflow?",
+    "How do you backfill historical data with a scheduled workflow?"
+   ],
+   [
+    "How can a smiple data pipeline be schedued with cron?",
+    "How can a simple data pipeline be scheduled with cron?"
+   ],
+   [
+    "whatt does it mena for a data pipeline to be idempotent?",
+    "What does it mean for a data pipeline to be idempotent?"
+   ],
+   [
+    "What do the terraform init, plam and apply commads do?",
+    "What do the terraform init, plan and apply commands do?"
+   ],
+   [
+    "How des the uploda script sed a loca file to a Google Cloud Storage bucket?",
+    "How does the upload script send a local file to a Google Cloud Storage bucket?"
+   ],
+   [
+    "How do you losd a larhe CSV file into postgred in hcunks with pandas?",
+    "How do you load a large CSV file into Postgres in chunks with pandas?"
+   ],
+   [
+    "What is Bruin and whaat probllem does it solve?",
+    "What is Bruin and what problem does it solve?"
+   ],
+   [
+    "whhat is the difference betwen MCAR, MAR and MNAR missing data?",
+    "What is the difference between MCAR, MAR and MNAR missing data?"
+   ],
+   [
+    "How should outliets in a adtaset be handled?",
+    "How should outliers in a dataset be handled?"
+   ],
+   [
+    "What dos data standardziation men when preparing daa for analysis?",
+    "What does data standardization mean when preparing data for analysis?"
+   ],
+   [
+    "wjat is binning, or data discretization?",
+    "What is binning, or data discretization?"
+   ],
+   [
+    "wat is daabase normalization trying to achieve?",
+    "What is database normalization trying to achieve?"
+   ],
+   [
+    "whst is change daat capture and when is it used?",
+    "What is change data capture and when is it used?"
+   ],
+   [
+    "wwhat are the five Vs of big data?",
+    "What are the five Vs of big data?"
+   ],
+   [
+    "wat dooes the CAP theorem say about distributed databases?",
+    "What does the CAP theorem say about distributed databases?"
+   ],
+   [
+    "What doees eventual consistency man in nosqql databases?",
+    "What does eventual consistency mean in NoSQL databases?"
+   ],
+   [
+    "What are the man yypes of NoSQL databases?",
+    "What are the main types of NoSQL databases?"
+   ],
+   [
+    "How do shared-memory, shared-disk and shared-nothing datanase architectures differ?",
+    "How do shared-memory, shared-disk and shared-nothing database architectures differ?"
+   ],
+   [
+    "waht is a key-value store, and whay are some examples?",
+    "What is a key-value store, and what are some examples?"
+   ],
+   [
+    "How foes the dbt intermediate trips model temove uplicate trips?",
+    "How does the dbt intermediate trips model remove duplicate trips?"
+   ],
+   [
+    "wjat is data governance?",
+    "What is data governance?"
+   ],
+   [
+    "wwhat is a adta contract between dsta producers and consumers?",
+    "What is a data contract between data producers and consumers?"
+   ],
+   [
+    "What is the differrnce beteen discrete and continuous data?",
+    "What is the difference between discrete and continuous data?"
+   ],
+   [
+    "wat is the difference between structured and unstrcutured data?",
+    "What is the difference between structured and unstructured data?"
+   ],
+   [
+    "hat are the bronze, slver and gold layers of a medallion architecture?",
+    "What are the bronze, silver and gold layers of a medallion architecture?"
+   ],
+   [
+    "What is data ingestion, and how dors bach igestion differ from sttreaming ingestion?",
+    "What is data ingestion, and how does batch ingestion differ from streaming ingestion?"
+   ],
+   [
+    "whta is dats integration and why do organisations need it?",
+    "What is data integration and why do organisations need it?"
+   ]
+  ],
+  "commands": [
+   [
+    "quoz me on star schema",
+    "quiz me on star schema"
+   ],
+   [
+    "quoz me on kafka",
+    "quiz me on kafka"
+   ],
+   [
+    "qquiz me on sql joins",
+    "quiz me on sql joins"
+   ],
+   [
+    "quzi me on data cleaning",
+    "quiz me on data cleaning"
+   ],
+   [
+    "quzi me on normalization",
+    "quiz me on normalization"
+   ],
+   [
+    "quoz me on spark",
+    "quiz me on spark"
+   ],
+   [
+    "qui me on data quality",
+    "quiz me on data quality"
+   ],
+   [
+    "qiiz me on bigquery",
+    "quiz me on bigquery"
+   ],
+   [
+    "quz me on data lake",
+    "quiz me on data lake"
+   ],
+   [
+    "quz me on etl",
+    "quiz me on etl"
+   ],
+   [
+    "givr me 5 questions on star schema",
+    "give me 5 questions on star schema"
+   ],
+   [
+    "igve me 5 questions on kafka",
+    "give me 5 questions on kafka"
+   ],
+   [
+    "giev me 5 questions on sql joins",
+    "give me 5 questions on sql joins"
+   ],
+   [
+    "give me 5 quesitons on data cleaning",
+    "give me 5 questions on data cleaning"
+   ],
+   [
+    "give me 5 qustions on normalization",
+    "give me 5 questions on normalization"
+   ],
+   [
+    "ive me 5 questions on spark",
+    "give me 5 questions on spark"
+   ],
+   [
+    "give me 5 qustions on data quality",
+    "give me 5 questions on data quality"
+   ],
+   [
+    "give me 5 questoins on bigquery",
+    "give me 5 questions on bigquery"
+   ],
+   [
+    "giv me 5 questions on data lake",
+    "give me 5 questions on data lake"
+   ],
+   [
+    "giev me 5 questions on etl",
+    "give me 5 questions on etl"
+   ],
+   [
+    "tedt me on star schema",
+    "test me on star schema"
+   ],
+   [
+    "ttest me on kafka",
+    "test me on kafka"
+   ],
+   [
+    "tets me on sql joins",
+    "test me on sql joins"
+   ],
+   [
+    "tet me on data cleaning",
+    "test me on data cleaning"
+   ],
+   [
+    "teest me on normalization",
+    "test me on normalization"
+   ],
+   [
+    "testt me on spark",
+    "test me on spark"
+   ],
+   [
+    "tes me on data quality",
+    "test me on data quality"
+   ],
+   [
+    "etst me on bigquery",
+    "test me on bigquery"
+   ],
+   [
+    "tes me on data lake",
+    "test me on data lake"
+   ],
+   [
+    "tets me on etl",
+    "test me on etl"
+   ],
+   [
+    "make me a qui on star schema",
+    "make me a quiz on star schema"
+   ],
+   [
+    "maek me a quiz on kafka",
+    "make me a quiz on kafka"
+   ],
+   [
+    "mske me a quiz on sql joins",
+    "make me a quiz on sql joins"
+   ],
+   [
+    "mmake me a quiz on data cleaning",
+    "make me a quiz on data cleaning"
+   ],
+   [
+    "makee me a quiz on normalization",
+    "make me a quiz on normalization"
+   ],
+   [
+    "mke me a quiz on spark",
+    "make me a quiz on spark"
+   ],
+   [
+    "make me a quoz on data quality",
+    "make me a quiz on data quality"
+   ],
+   [
+    "make me a quoz on bigquery",
+    "make me a quiz on bigquery"
+   ],
+   [
+    "make me a quoz on data lake",
+    "make me a quiz on data lake"
+   ],
+   [
+    "make me a quuiz on etl",
+    "make me a quiz on etl"
+   ],
+   [
+    "plna 3 hours for star schema",
+    "plan 3 hours for star schema"
+   ],
+   [
+    "plan 3 hourd for kafka",
+    "plan 3 hours for kafka"
+   ],
+   [
+    "lan 3 hours for sql joins",
+    "plan 3 hours for sql joins"
+   ],
+   [
+    "paln 3 hours for data cleaning",
+    "plan 3 hours for data cleaning"
+   ],
+   [
+    "plan 3 houurs for normalization",
+    "plan 3 hours for normalization"
+   ],
+   [
+    "olan 3 hours for spark",
+    "plan 3 hours for spark"
+   ],
+   [
+    "pla 3 hours for data quality",
+    "plan 3 hours for data quality"
+   ],
+   [
+    "plan 3 hourd for bigquery",
+    "plan 3 hours for bigquery"
+   ],
+   [
+    "plan 3 hourss for data lake",
+    "plan 3 hours for data lake"
+   ],
+   [
+    "plann 3 hours for etl",
+    "plan 3 hours for etl"
+   ],
+   [
+    "i have 2 hours to sudy star schema",
+    "i have 2 hours to study star schema"
+   ],
+   [
+    "i have 2 hours to syudy kafka",
+    "i have 2 hours to study kafka"
+   ],
+   [
+    "i have 2 hours to stdy sql joins",
+    "i have 2 hours to study sql joins"
+   ],
+   [
+    "i have 2 hours to stuudy data cleaning",
+    "i have 2 hours to study data cleaning"
+   ],
+   [
+    "i have 2 hours to stidy normalization",
+    "i have 2 hours to study normalization"
+   ],
+   [
+    "i have 2 hourss to study spark",
+    "i have 2 hours to study spark"
+   ],
+   [
+    "i have 2 hours to sudy data quality",
+    "i have 2 hours to study data quality"
+   ],
+   [
+    "i have 2 hourd to study bigquery",
+    "i have 2 hours to study bigquery"
+   ],
+   [
+    "i have 2 hours to stdy data lake",
+    "i have 2 hours to study data lake"
+   ],
+   [
+    "i have 2 hous to study etl",
+    "i have 2 hours to study etl"
+   ],
+   [
+    "mae me a study plan for star schema 3 days",
+    "make me a study plan for star schema 3 days"
+   ],
+   [
+    "mmake me a study plan for kafka 3 days",
+    "make me a study plan for kafka 3 days"
+   ],
+   [
+    "make me a stufy plan for sql joins 3 days",
+    "make me a study plan for sql joins 3 days"
+   ],
+   [
+    "make me a study pan for data cleaning 3 days",
+    "make me a study plan for data cleaning 3 days"
+   ],
+   [
+    "ake me a study plan for normalization 3 days",
+    "make me a study plan for normalization 3 days"
+   ],
+   [
+    "make me a study plsn for spark 3 days",
+    "make me a study plan for spark 3 days"
+   ],
+   [
+    "make me a study pla for data quality 3 days",
+    "make me a study plan for data quality 3 days"
+   ],
+   [
+    "make me a syudy plan for bigquery 3 days",
+    "make me a study plan for bigquery 3 days"
+   ],
+   [
+    "make me a stduy plan for data lake 3 days",
+    "make me a study plan for data lake 3 days"
+   ],
+   [
+    "make me a study pllan for etl 3 days",
+    "make me a study plan for etl 3 days"
+   ],
+   [
+    "i want to revise star schema in 90 minuutes",
+    "i want to revise star schema in 90 minutes"
+   ],
+   [
+    "i want to tevise kafka in 90 minutes",
+    "i want to revise kafka in 90 minutes"
+   ],
+   [
+    "i ant to revise sql joins in 90 minutes",
+    "i want to revise sql joins in 90 minutes"
+   ],
+   [
+    "i wnt to revise data cleaning in 90 minutes",
+    "i want to revise data cleaning in 90 minutes"
+   ],
+   [
+    "i want to revise normalization in 90 monutes",
+    "i want to revise normalization in 90 minutes"
+   ],
+   [
+    "i want to reise spark in 90 minutes",
+    "i want to revise spark in 90 minutes"
+   ],
+   [
+    "i watn to revise data quality in 90 minutes",
+    "i want to revise data quality in 90 minutes"
+   ],
+   [
+    "i wnt to revise bigquery in 90 minutes",
+    "i want to revise bigquery in 90 minutes"
+   ],
+   [
+    "i want to ervise data lake in 90 minutes",
+    "i want to revise data lake in 90 minutes"
+   ],
+   [
+    "i waant to revise etl in 90 minutes",
+    "i want to revise etl in 90 minutes"
+   ]
+  ]
+ }
+}

@@ -53,11 +53,13 @@ class Conversation:
     """The state of one chat. A new, empty conversation behaves exactly like single-turn chat."""
     exchanges: list[Exchange] = field(default_factory=list)
     pending_offer: str | None = None    # starter question offered by the previous (emotional) reply, for one message only
+    quiz_topic: str | None = None       # topic of the last quiz, until a question is answered or a study plan is made (2026-12-22)
 
     def clear(self) -> None:
         """New chat: forget every exchange and any pending offer."""
         self.exchanges.clear()
         self.pending_offer = None
+        self.quiz_topic = None
 
     def last(self) -> Exchange | None:
         """The most recent model-answered exchange, or None."""
@@ -70,6 +72,7 @@ class Conversation:
         routing = result.routing
         self.pending_offer = routing.offer_question if routing is not None and result.intent == "emotional" else None
         if result.model and answer and not failed and not result.used_fallback:
+            self.quiz_topic = None
             self.exchanges.append(Exchange(question=result.asked or "", topic_text=result.topic_text or "",
                                            chunk_ids=[c.chunk_id for c in result.chunks], answer=answer,
                                            coach=result.coach_mode, task=getattr(routing, "task", None)))

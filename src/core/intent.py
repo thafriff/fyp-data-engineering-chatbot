@@ -22,7 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from config import settings
-from src.core import course_terms, guardrail, llm, quiz, study_plan
+from src.core import command_typos, course_terms, guardrail, llm, quiz, study_plan
 from src.core.search_text import remove_leading
 
 # Compiled once: each small-talk pattern must match the WHOLE normalised message.
@@ -56,6 +56,9 @@ def _normalise(message: str) -> str:
     """Lower case, replace punctuation with spaces and collapse whitespace ("Hi!!  there?" -> "hi there")."""
     text = re.sub(r"[^\w\s]", " ", message.lower().replace("'", ""))
     return " ".join(text.split())
+
+
+_QUIZ_WORD = re.compile(r"\b(?:quiz|test)\b", re.IGNORECASE)
 
 
 def _is_keyboard_mash(word: str) -> bool:
@@ -122,6 +125,10 @@ def small_talk_kind(message: str) -> str | None:
     for name, pattern in _SMALL_TALK.items():
         if pattern.match(plain) or (stripped and pattern.match(stripped)):
             return name
+    if len(words) <= settings.SMALL_TALK_TYPO_MAX_WORDS:               # "thnks", "gud morning": again with the slips put right
+        fixed = command_typos.repair(plain, settings.SMALL_TALK_WORDS)
+        if fixed != plain:
+            return next((name for name, pattern in _SMALL_TALK.items() if pattern.match(fixed)), None)
     return "laughter" if laughed and not stripped else None
 
 
@@ -207,19 +214,26 @@ def route(message: str, top_score: Callable[[str], float] | None = None,
     # and "show" are question-start words there. They are still questions: retrieval runs, then coach mode answers.
     if settings.GUARDRAIL_ROUTER_ENABLED:
         decision = guardrail.detect_task_request(cleaned, upload_present=upload_present)
+        # "make me a quiz on star schema" (2026-12-22): "make" + "quiz" + "schema" looked like an assessed task. When the whole message is
+        # a quiz request, its own word "quiz" / "test" is no sign of assessed work; any other sign still makes it a task.
+        if decision.is_task and quiz.detect(cleaned) is not None:
+            decision = guardrail.detect_task_request(_QUIZ_WORD.sub(" ", cleaned), upload_present=upload_present)
         if decision.is_task:
             return Intent("question", path="task_request", task=decision)
     # Quiz requests (feature B, 2026-11-28): the whole cleaned message is "quiz me on X" or similar. After the task check, so an
     # assessed task stays coach mode; before the question checks, so "give me questions on Kafka" is not answered as a question.
     if settings.QUIZ_ENABLED:
         topic = quiz.detect(cleaned)
+        if topic is None:                      # "quz me on kafka": again with the request words put right
+            topic = quiz.detect(command_typos.repair(remove_leading(message)))
         if topic is not None:
             return Intent("quiz", path="quiz", quiz_topic=topic)
     # Study plans (feature A, 2026-11-28): a planning phrase and a duration, or an explicit "study plan" request. After the quiz.
     if settings.PLAN_ENABLED:
         # Parsed from the message with greetings removed but NOT spelling-corrected: the corrector turns Malay words such as
         # "untuk" (for) into English ones ("untuck"). The topic is still spelling-corrected when it is searched.
-        request = study_plan.detect(remove_leading(message))
+        # Slips in the request words themselves ("plan 3 huors") are put right first (command_typos.py).
+        request = study_plan.detect(command_typos.repair(remove_leading(message)))
         if request is not None:
             return Intent("study_plan", path="study_plan", plan_request=request)
     if not settings.INTENT_CLASSIFIER_ENABLED or _is_obvious_question(cleaned, cleaned_text):

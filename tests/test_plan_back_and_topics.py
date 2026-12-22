@@ -10,6 +10,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -82,6 +83,44 @@ class BackToPlan(unittest.TestCase):
         at.session_state["plan_return"] = True
         at.run()
         self.assertNotIn("plan_return", at.session_state)
+
+
+class BackToChatPlan(unittest.TestCase):
+    """Author, 2026-12-22: a plan made IN the chat had no way back after a clicked question went to the bottom."""
+
+    def test_link_leads_to_the_session_clicked_last(self):
+        from src.app import plan_view
+        messages = [{"role": "assistant", "plan": PLAN, "plan_key": "plan_c1_1"}]
+        state = {}
+        with mock.patch.object(plan_view.st, "session_state", state):
+            self.assertIsNone(plan_view.back_link([{"role": "user", "content": "hi"}]))
+            self.assertIn('href="#plan-plan-c1-1-s1"', plan_view.back_link(messages))
+            asked = []
+            plan_view._ask_from(asked.append, "What is ETL?", "plan_c1_1", 1)
+            self.assertEqual((asked, state[plan_view.SPOT]), (["What is ETL?"], ("plan_c1_1", 1)))
+            state[plan_view.SPOT] = ("plan_other_chat", 4)            # a click in another chat does not count here
+            self.assertIn("-s1", plan_view.back_link(messages))
+
+    def test_the_chat_page_draws_the_link_and_its_target(self):
+        at = AppTest.from_file(APP, default_timeout=120)
+        at.session_state["messages"] = [{"role": "assistant", "content": "", "plan": PLAN, "plan_key": "plan_c1_1", "sources": [],
+                                         "model": "deepseek-flash"}]
+        at.run()
+        self.assertFalse(at.exception, at.exception)
+        self.assertTrue(any('id="plan-plan-c1-1-s1"' in c.value for c in at.caption))
+
+
+class ScrollToTheQuestion(unittest.TestCase):
+    def test_a_clicked_question_scrolls_into_view_and_a_typed_one_is_left_to_streamlit(self):
+        from src.app import ui
+        with mock.patch.object(ui, "scroll_here") as scroll:
+            at = AppTest.from_file(APP, default_timeout=120).run()
+            at.chat_input[0].set_value("thanks").run()                # small talk: no model call
+            self.assertFalse(scroll.called)
+            at.session_state["pending_question"] = "thanks"
+            at.run()
+            self.assertEqual(scroll.call_count, 1)
+        self.assertFalse(at.exception, at.exception)
 
 
 class InputsKept(unittest.TestCase):

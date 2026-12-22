@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from config import settings
 from src.core import answer_format, intent, llm, quiz, study_plan
 from src.core import conversation as conversation_rules
-from src.core import close_terms, course_terms, suggest
+from src.core import close_terms, command_typos, course_terms, rescue, suggest
 from src.core.conversation import Conversation
 from src.core.intent import Intent
 from src.core.retriever import RetrievedChunk, Retriever
@@ -126,6 +126,41 @@ class RagPipeline:
                 fixed, pairs = text, []
         return self._spell(fixed), fixed, pairs
 
+    def _needs_rescue(self, search: str, chunks: list) -> float | None:
+        """The score a second try must beat, or None when none is needed: 0 for a text that would get the fallback, its own score when
+        it passed but still has an unknown word (not with uploads: the word may come from the student's file)."""
+        score = chunks[0].score if chunks else 0.0
+        if score < settings.SIMILARITY_THRESHOLD:
+            return 0.0
+        return score if settings.RESCUE_ENABLED and not self.has_uploads and rescue.still_unknown(search) else None
+
+    def _rescue(self, typed: str, beat: float | None = 0.0) -> tuple[str, tuple[str, str]] | None:
+        """(the search text, (typed words, course words)) for a badly misspelt text that would get the fallback, or None: the first
+        reading of rescue.options whose search passes the threshold and scores above beat ("str chem" -> "star schema")."""
+        if not settings.RESCUE_ENABLED or beat is None:
+            return None
+        for reading, pair in rescue.options(remove_leading(typed)):
+            fixed = self._spell(reading)
+            score = self._top_score(fixed)
+            if score >= settings.SIMILARITY_THRESHOLD and score > beat:
+                return fixed, pair
+        return None
+
+    def _as_question(self, topic: str, score: float) -> str | None:
+        """ "what is olap" for a one-word course term whose own search falls below the threshold, when that question passes; else None."""
+        if score >= settings.SIMILARITY_THRESHOLD or " " in topic.strip() or not course_terms.is_course_term(topic.strip()):
+            return None
+        question = settings.TOPIC_AS_QUESTION.format(topic=topic.strip())
+        return question if self._top_score(question) >= settings.SIMILARITY_THRESHOLD else None
+
+    def _stray_word(self, topic: str) -> bool:
+        """True for a one-word topic that is nowhere in the course text and falls below the threshold as "what is ...": the word alone
+        may still score just above it ("photosynthesis" 0.713, "what is photosynthesis" 0.665; author, 2026-12-22)."""
+        word = topic.strip().lower()
+        if not WORD.fullmatch(word) or course_terms.is_course_term(word) or course_terms._frequencies()[0][word]:
+            return False
+        return self._top_score(settings.TOPIC_AS_QUESTION.format(topic=word)) < settings.SIMILARITY_THRESHOLD
+
     def topic_fix(self, typed: str) -> tuple[str, str | None]:
         """(the topic to make a quiz or plan on, the 'Assuming you mean ...' note or None) for a topic as typed (author, 2026-12-06:
         "quiz me on kfka"). The same handling as a chat question (search_parts: greetings, close terms, spelling). When a REAL typo
@@ -134,7 +169,7 @@ class RagPipeline:
         search, before, close_pairs = self.search_parts(typed)
         typed_words, fixed_words = WORD.findall(before), WORD.findall(search)
         spelled = len(typed_words) == len(fixed_words) and any(
-            t != f and not is_british_variant(t, f) and not is_common_word(f) for t, f in zip(typed_words, fixed_words))
+            t.lower() != f.lower() and not is_british_variant(t, f) and not is_common_word(f) for t, f in zip(typed_words, fixed_words))
         if not (close_pairs or spelled):
             return typed, None
         return search, settings.TOPIC_ASSUMED_NOTE.format(topic=search)
@@ -160,6 +195,11 @@ class RagPipeline:
                 declined = Intent("offer_declined", settings.OFFER_DECLINED_RESPONSE, path="offer")
                 return RagResult(chunks=[], answer_stream=iter([declined.reply]), used_fallback=False,
                                  intent=declined.kind, routing=declined)
+            # "i want 5 question" right after a quiz: a new quiz of that size on the same topic (quiz.follow_up_size).
+            elif settings.QUIZ_ENABLED and conversation.quiz_topic and (
+                    size := quiz.follow_up_size(command_typos.repair(remove_leading(question)))) is not None:
+                return self._quiz("", model, conversation, Intent("quiz", path="quiz_followup", quiz_topic=""), asked=asked,
+                                  size=quiz.size_for(size), asked_n=size)
             elif intent.fixed_reply(question) is None and conversation_rules.stays_in_coach(
                     question, self.search_text(question), conversation):
                 routed = Intent("question", path="task_request_followup", task=conversation.last().task)
@@ -170,18 +210,22 @@ class RagPipeline:
         routed = routed or intent.route(asked, top_score=self._top_score, clean=self.search_text, **upload_flag)
         if routed.kind == "quiz":
             # The router found the topic in the cleaned text; the topic AS TYPED goes through topic_fix, so a fixed typo is noted.
-            typed = quiz.detect(remove_leading(asked))
-            asked_n = quiz.requested_size(remove_leading(asked))
+            # The request words are put right first ("quz me on kfka with 5 questons"), so the topic and the size are found.
+            request = command_typos.repair(remove_leading(asked))
+            typed = quiz.detect(request)
+            asked_n = quiz.requested_size(request)
             return self._quiz(typed if typed else routed.quiz_topic, model, conversation if multi else None, routed, asked=asked,
                               size=quiz.size_for(asked_n), asked_n=asked_n)
         if routed.kind == "study_plan":
+            if multi:
+                conversation.quiz_topic = None                    # "make it 5" after a plan is not about the earlier quiz
             return self.plan_for(routed.plan_request, model, routed, asked=asked)
         if routed.kind != "question":
             return RagResult(chunks=[], answer_stream=iter([routed.reply]), used_fallback=False,
                              intent=routed.kind, routing=routed)
 
         own_search = self.search_text(asked)
-        search_mode, search_query, topic_text = "alone", own_search, own_search
+        search_mode, search_query, topic_text, rescued = "alone", own_search, own_search, None
         if multi and asked == question:                           # an accepted offer's starter question is searched alone
             if routed.path == "task_request_followup":            # coach follow-up: always with the task's topic
                 search_mode, search_query = "combined", f"{conversation.last().topic_text} {own_search}"
@@ -212,22 +256,34 @@ class RagPipeline:
             if nudge:
                 nudged = Intent("nudge", nudge, path="nudge")
                 return RagResult(chunks=[], answer_stream=iter([nudge]), used_fallback=False, intent="nudge", routing=nudged)
+            rescued = self._rescue(asked) if asked == question else None      # badly misspelt: a second try (rescue.py)
+            if rescued:
+                search_mode, search_query, topic_text, own_search = "alone", rescued[0], rescued[0], rescued[0]
+                chunks = self.retriever.retrieve(search_query)
+        if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD:
             suggestion = suggest.did_you_mean(asked, own_search, self._top_score) if asked == question else None
             return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True,
                              routing=routed, search_query=search_query, search_mode=search_mode,
                              resolved_question=resolved, asked=asked, topic_text=topic_text, suggestion=suggestion)
+        if rescued is None and search_mode == "alone" and asked == question:      # answered, but with a word still unknown
+            rescued = self._rescue(asked, self._needs_rescue(own_search, chunks))
+            if rescued:
+                search_query = topic_text = own_search = rescued[0]
+                chunks = self.retriever.retrieve(search_query)
         model = model or settings.DEV_LLM_MODEL
         excerpts = [c.text for c in chunks]
         _, before_spelling, close_pairs = self.search_parts(asked)
         # Close-term fixes (close_terms.py) join the spelling hint; with none, the call is exactly the earlier one (frozen prompts).
         corrections = (spelling_corrections(before_spelling, own_search, excerpts) + close_terms.hint_pairs(close_pairs, excerpts)
                        if close_pairs else spelling_corrections(asked, own_search, excerpts))
+        if rescued:
+            corrections = [rescued[1]]                             # "Assuming you mean star schema", as for any other typo
         # Coach mode for a task request (or a coach follow-up): the normal messages are built as usual, then the coach
         # instruction is appended.
         coach = routed.path in ("task_request", "task_request_followup")
         # Comparison format for a question that compares things (read from this message only); coach mode wins.
         # A request for a simpler answer ("explain it simpler", "just a simple sentence"): short and plain; coach mode wins.
-        simplify = not coach and answer_format.detect_simplify(asked)
+        simplify = not coach and answer_format.detect_simplify(asked, command_typos.repair(asked))
         comparison = not coach and not simplify and answer_format.detect_comparison(asked, own_search) is not None
         # Feature C: one app-layer line when an excerpt comes from the student's upload (none without one: byte-identical prompts).
         from_upload = any(getattr(c, "source_type", None) == "upload" for c in chunks)
@@ -302,6 +358,11 @@ class RagPipeline:
         fixed, assumed = self.topic_fix(typed)
         request = dataclasses.replace(request, topic=fixed)
         chunks = study_plan.gather(request.topic, self.plan_search)
+        beat = self._needs_rescue(request.topic, chunks) if study_plan.in_scope(chunks) else 0.0
+        if rescued := self._rescue(typed, beat):
+            request = dataclasses.replace(request, topic=rescued[0])
+            assumed = settings.TOPIC_ASSUMED_NOTE.format(topic=rescued[0])
+            chunks = study_plan.gather(request.topic, self.plan_search)
         if not study_plan.in_scope(chunks):
             message = settings.PLAN_DECLINE.format(topic=request.topic, topics=", ".join(settings.TOPIC_DESCRIPTIONS))
             suggestion = self._topic_suggestion(typed, asked) if assumed is None else None
@@ -336,19 +397,27 @@ class RagPipeline:
         if resolved is None:
             ask = Intent("quiz_ask", settings.QUIZ_ASK_TOPIC, path="quiz")
             return RagResult(chunks=[], answer_stream=iter([ask.reply]), used_fallback=False, intent=ask.kind, routing=ask)
-        assumed = None
-        if resolved == topic:                       # a named topic (not the earlier one of the conversation)
+        assumed, resolved_from_topic = None, resolved == topic
+        if resolved_from_topic:                     # a named topic (not the earlier one of the conversation)
             resolved, assumed = self.topic_fix(topic)
         model = model or settings.DEV_LLM_MODEL
         size, size_note = quiz.fit_size(size, model, asked_n)
         search = self.search_text(resolved)
         chunks = self._quiz_chunks(search, size)
+        if question := self._as_question(search, chunks[0].score if chunks else 0.0):
+            search, chunks = question, self._quiz_chunks(question, size)
+        if resolved_from_topic and (rescued := self._rescue(topic, self._needs_rescue(search, chunks))):
+            resolved = search = rescued[0]                         # "str chem": a second try (rescue.py)
+            assumed = settings.TOPIC_ASSUMED_NOTE.format(topic=resolved)
+            chunks = self._quiz_chunks(search, size)
         common = {"routing": routed, "search_query": search, "quiz_topic": resolved, "intent": "quiz", "asked": resolved,
                   "topic_text": search}
-        if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD:
+        if not chunks or chunks[0].score < settings.SIMILARITY_THRESHOLD or self._stray_word(resolved):
             suggestion = self._topic_suggestion(topic, asked) if assumed is None and resolved == topic else None
             return RagResult(chunks=chunks, answer_stream=iter([settings.FALLBACK_MESSAGE]), used_fallback=True,
                              suggestion=suggestion, **common)
+        if conversation is not None:
+            conversation.quiz_topic = resolved                    # quizzes are not in the history: remembered for "i want 5 questions"
         return RagResult(chunks=chunks, answer_stream=iter(()), used_fallback=False, model=model, assumed=assumed,
                          size_note=size_note,
                          quiz_call=lambda on_status=None: quiz.make_quiz(resolved, chunks, model, self.course_search, on_status,

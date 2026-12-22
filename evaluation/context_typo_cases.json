@@ -1,0 +1,672 @@
+{
+ "meta": {
+  "written": "2026-12-22, before the code",
+  "seeds": {
+   "design": 5,
+   "held_out": 55
+  }
+ },
+ "design": {
+  "hand": [
+   [
+    "quiz me on star chem",
+    "quiz me on star schema"
+   ],
+   [
+    "what is star shem",
+    "what is star schema"
+   ],
+   [
+    "quiz me on data lak",
+    "quiz me on data lake"
+   ]
+  ],
+  "random": [
+   [
+    "cut",
+    "explain star sche",
+    "explain star schema"
+   ],
+   [
+    "vowels",
+    "quiz me on str schema",
+    "quiz me on star schema"
+   ],
+   [
+    "one",
+    "what is sar schema",
+    "what is star schema"
+   ],
+   [
+    "two",
+    "explain star schhea",
+    "explain star schema"
+   ],
+   [
+    "cut",
+    "quiz me on dat lake",
+    "quiz me on data lake"
+   ],
+   [
+    "vowels",
+    "what is dat lake",
+    "what is data lake"
+   ],
+   [
+    "one",
+    "quiz me on dtaa lake",
+    "quiz me on data lake"
+   ],
+   [
+    "two",
+    "quiz me on dtaaa lake",
+    "quiz me on data lake"
+   ],
+   [
+    "cut",
+    "quiz me on fac table",
+    "quiz me on fact table"
+   ],
+   [
+    "vowels",
+    "quiz me on fct table",
+    "quiz me on fact table"
+   ],
+   [
+    "one",
+    "explain fact talbe",
+    "explain fact table"
+   ],
+   [
+    "two",
+    "what is afat table",
+    "what is fact table"
+   ],
+   [
+    "cut",
+    "quiz me on data warehous",
+    "quiz me on data warehouse"
+   ],
+   [
+    "vowels",
+    "what is data wrehuse",
+    "what is data warehouse"
+   ],
+   [
+    "one",
+    "what is datc warehouse",
+    "what is data warehouse"
+   ],
+   [
+    "two",
+    "what is data warehoouse",
+    "what is data warehouse"
+   ],
+   [
+    "cut",
+    "quiz me on primar key",
+    "quiz me on primary key"
+   ],
+   [
+    "vowels",
+    "what is prmry key",
+    "what is primary key"
+   ],
+   [
+    "one",
+    "what is primarry key",
+    "what is primary key"
+   ],
+   [
+    "two",
+    "explain primy key",
+    "explain primary key"
+   ],
+   [
+    "cut",
+    "explain dat quality",
+    "explain data quality"
+   ],
+   [
+    "vowels",
+    "quiz me on dta quality",
+    "quiz me on data quality"
+   ],
+   [
+    "one",
+    "what is data quaqity",
+    "what is data quality"
+   ],
+   [
+    "two",
+    "quiz me on data qjjality",
+    "quiz me on data quality"
+   ],
+   [
+    "cut",
+    "what is batc processing",
+    "what is batch processing"
+   ],
+   [
+    "vowels",
+    "what is batch prcssing",
+    "what is batch processing"
+   ],
+   [
+    "one",
+    "quiz me on batjh processing",
+    "quiz me on batch processing"
+   ],
+   [
+    "two",
+    "quiz me on bach processing",
+    "quiz me on batch processing"
+   ],
+   [
+    "cut",
+    "quiz me on data pipelin",
+    "quiz me on data pipeline"
+   ],
+   [
+    "vowels",
+    "explain data piplne",
+    "explain data pipeline"
+   ],
+   [
+    "one",
+    "explain data pieline",
+    "explain data pipeline"
+   ],
+   [
+    "two",
+    "explain adga pipeline",
+    "explain data pipeline"
+   ],
+   [
+    "cut",
+    "quiz me on relational databas",
+    "quiz me on relational database"
+   ],
+   [
+    "vowels",
+    "quiz me on relational dtabse",
+    "quiz me on relational database"
+   ],
+   [
+    "one",
+    "what is relational daatbase",
+    "what is relational database"
+   ],
+   [
+    "two",
+    "what is relationpll database",
+    "what is relational database"
+   ],
+   [
+    "cut",
+    "what is window functio",
+    "what is window functions"
+   ],
+   [
+    "vowels",
+    "explain wndw functions",
+    "explain window functions"
+   ],
+   [
+    "one",
+    "quiz me on windfw functions",
+    "quiz me on window functions"
+   ],
+   [
+    "two",
+    "what is window functcns",
+    "what is window functions"
+   ],
+   [
+    "cut",
+    "explain message queu",
+    "explain message queue"
+   ],
+   [
+    "vowels",
+    "what is message queu",
+    "what is message queue"
+   ],
+   [
+    "one",
+    "explain message quuee",
+    "explain message queue"
+   ],
+   [
+    "two",
+    "what is messkgo queue",
+    "what is message queue"
+   ],
+   [
+    "cut",
+    "what is data governan",
+    "what is data governance"
+   ],
+   [
+    "vowels",
+    "quiz me on data govrnanc",
+    "quiz me on data governance"
+   ],
+   [
+    "one",
+    "quiz me on data governqnce",
+    "quiz me on data governance"
+   ],
+   [
+    "two",
+    "explain dpa governance",
+    "explain data governance"
+   ],
+   [
+    "cut",
+    "explain machine learnin",
+    "explain machine learning"
+   ],
+   [
+    "vowels",
+    "explain machine lernng",
+    "explain machine learning"
+   ],
+   [
+    "one",
+    "explain mcahine learning",
+    "explain machine learning"
+   ],
+   [
+    "two",
+    "explain machine laerinng",
+    "explain machine learning"
+   ],
+   [
+    "cut",
+    "what is oute join",
+    "what is outer join"
+   ],
+   [
+    "vowels",
+    "quiz me on oter join",
+    "quiz me on outer join"
+   ],
+   [
+    "one",
+    "what is ofter join",
+    "what is outer join"
+   ],
+   [
+    "two",
+    "explain ouutmr join",
+    "explain outer join"
+   ],
+   [
+    "cut",
+    "explain dat modeling",
+    "explain data modeling"
+   ],
+   [
+    "vowels",
+    "explain dta modeling",
+    "explain data modeling"
+   ],
+   [
+    "one",
+    "what is data mmdeling",
+    "what is data modeling"
+   ],
+   [
+    "two",
+    "explain data modelib",
+    "explain data modeling"
+   ]
+  ],
+  "same": [
+   "organic chem notes",
+   "star wars movies",
+   "what is a data leak",
+   "best phone data plan",
+   "chem lab report"
+  ]
+ },
+ "held_out": {
+  "hand": [
+   [
+    "what is snowflake chem",
+    "what is snowflake schema"
+   ],
+   [
+    "explain star scma",
+    "explain star schema"
+   ],
+   [
+    "test me on fact tabl",
+    "test me on fact table"
+   ],
+   [
+    "what is a data wrhouse",
+    "what is a data warehouse"
+   ],
+   [
+    "quiz me on forein ky",
+    "quiz me on foreign key"
+   ]
+  ],
+  "random": [
+   [
+    "cut",
+    "quiz me on snowflak schema",
+    "quiz me on snowflake schema"
+   ],
+   [
+    "vowels",
+    "what is snowflake schm",
+    "what is snowflake schema"
+   ],
+   [
+    "one",
+    "explain snowflaake schema",
+    "explain snowflake schema"
+   ],
+   [
+    "two",
+    "explain snowflake scheemma",
+    "explain snowflake schema"
+   ],
+   [
+    "cut",
+    "quiz me on dimensi table",
+    "quiz me on dimension table"
+   ],
+   [
+    "vowels",
+    "what is dmenson table",
+    "what is dimension table"
+   ],
+   [
+    "one",
+    "quiz me on diimension table",
+    "quiz me on dimension table"
+   ],
+   [
+    "two",
+    "what is dimnesoin table",
+    "what is dimension table"
+   ],
+   [
+    "cut",
+    "what is forei key",
+    "what is foreign key"
+   ],
+   [
+    "vowels",
+    "what is frign key",
+    "what is foreign key"
+   ],
+   [
+    "one",
+    "quiz me on foerign key",
+    "quiz me on foreign key"
+   ],
+   [
+    "two",
+    "quiz me on frreign key",
+    "quiz me on foreign key"
+   ],
+   [
+    "cut",
+    "what is stream processin",
+    "what is stream processing"
+   ],
+   [
+    "vowels",
+    "explain strm processing",
+    "explain stream processing"
+   ],
+   [
+    "one",
+    "what is strem processing",
+    "what is stream processing"
+   ],
+   [
+    "two",
+    "quiz me on stkram processing",
+    "quiz me on stream processing"
+   ],
+   [
+    "cut",
+    "what is data cleani",
+    "what is data cleaning"
+   ],
+   [
+    "vowels",
+    "what is data clning",
+    "what is data cleaning"
+   ],
+   [
+    "one",
+    "what is data cheaning",
+    "what is data cleaning"
+   ],
+   [
+    "two",
+    "quiz me on data clenaibg",
+    "quiz me on data cleaning"
+   ],
+   [
+    "cut",
+    "what is data ingesti",
+    "what is data ingestion"
+   ],
+   [
+    "vowels",
+    "quiz me on data ingstin",
+    "quiz me on data ingestion"
+   ],
+   [
+    "one",
+    "what is data ingesstion",
+    "what is data ingestion"
+   ],
+   [
+    "two",
+    "quiz me on data ingestttion",
+    "quiz me on data ingestion"
+   ],
+   [
+    "cut",
+    "quiz me on inne join",
+    "quiz me on inner join"
+   ],
+   [
+    "vowels",
+    "what is innr join",
+    "what is inner join"
+   ],
+   [
+    "one",
+    "explain inner jin",
+    "explain inner join"
+   ],
+   [
+    "two",
+    "explain inern join",
+    "explain inner join"
+   ],
+   [
+    "cut",
+    "what is query optimizatio",
+    "what is query optimization"
+   ],
+   [
+    "vowels",
+    "quiz me on qury optimization",
+    "quiz me on query optimization"
+   ],
+   [
+    "one",
+    "explain queery optimization",
+    "explain query optimization"
+   ],
+   [
+    "two",
+    "what is query optimiztoin",
+    "what is query optimization"
+   ],
+   [
+    "cut",
+    "quiz me on distributed syste",
+    "quiz me on distributed systems"
+   ],
+   [
+    "vowels",
+    "what is distributed systms",
+    "what is distributed systems"
+   ],
+   [
+    "one",
+    "quiz me on distributed sysems",
+    "quiz me on distributed systems"
+   ],
+   [
+    "two",
+    "explain dstriubted systems",
+    "explain distributed systems"
+   ],
+   [
+    "cut",
+    "explain big dat",
+    "explain big data"
+   ],
+   [
+    "vowels",
+    "quiz me on big dat",
+    "quiz me on big data"
+   ],
+   [
+    "one",
+    "explain big dtaa",
+    "explain big data"
+   ],
+   [
+    "two",
+    "what is big dtaa",
+    "what is big data"
+   ],
+   [
+    "cut",
+    "what is data lakehous",
+    "what is data lakehouse"
+   ],
+   [
+    "vowels",
+    "quiz me on dat lakehouse",
+    "quiz me on data lakehouse"
+   ],
+   [
+    "one",
+    "explain datr lakehouse",
+    "explain data lakehouse"
+   ],
+   [
+    "two",
+    "what is data lakkehoue",
+    "what is data lakehouse"
+   ],
+   [
+    "cut",
+    "explain consume group",
+    "explain consumer group"
+   ],
+   [
+    "vowels",
+    "quiz me on consmr group",
+    "quiz me on consumer group"
+   ],
+   [
+    "one",
+    "what is cosumer group",
+    "what is consumer group"
+   ],
+   [
+    "two",
+    "quiz me on consumer grrop",
+    "quiz me on consumer group"
+   ],
+   [
+    "cut",
+    "what is sche evolution",
+    "what is schema evolution"
+   ],
+   [
+    "vowels",
+    "explain schm evolution",
+    "explain schema evolution"
+   ],
+   [
+    "one",
+    "quiz me on shema evolution",
+    "quiz me on schema evolution"
+   ],
+   [
+    "two",
+    "explain scehxa evolution",
+    "explain schema evolution"
+   ],
+   [
+    "cut",
+    "quiz me on missing value",
+    "quiz me on missing values"
+   ],
+   [
+    "vowels",
+    "explain mssng values",
+    "explain missing values"
+   ],
+   [
+    "one",
+    "quiz me on missing valus",
+    "quiz me on missing values"
+   ],
+   [
+    "two",
+    "explain missing vluvs",
+    "explain missing values"
+   ],
+   [
+    "cut",
+    "explain apache spar",
+    "explain apache spark"
+   ],
+   [
+    "vowels",
+    "what is apache sprk",
+    "what is apache spark"
+   ],
+   [
+    "one",
+    "explain apache spar",
+    "explain apache spark"
+   ],
+   [
+    "two",
+    "quiz me on apache spr",
+    "quiz me on apache spark"
+   ]
+  ],
+  "same": [
+   "star signs horoscope",
+   "what is chem",
+   "table tennis rules",
+   "lake toba trip",
+   "primary school fees",
+   "join the army",
+   "data plan maxis",
+   "how does kafka work",
+   "what is dbt",
+   "difference between etl and elt"
+  ]
+ }
+}

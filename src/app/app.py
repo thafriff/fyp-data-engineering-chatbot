@@ -94,8 +94,13 @@ with st.sidebar:
 # A study plan's "Ask the chatbot" question opened the chat: offer the way back at the top. The plan itself stays in session state
 # (plan_page), so the Study plan page shows it exactly as the student left it. The container is always drawn (empty otherwise), so
 # the elements below keep their positions between runs.
+# A plan made in this chat (2026-12-22) gets a link back to the session the student was at (plan_view.back_link).
 with st.container(key="ui_plan_back"):
-    if st.session_state.get("plan_return") and (st.session_state.get("plan_page") or {}).get("plan"):
+    chat_link = plan_view.back_link(st.session_state.messages)
+    if chat_link and (not st.session_state.get("plan_return")
+                      or (st.session_state.get(plan_view.SPOT) or ("",))[0] in {m.get("plan_key") for m in st.session_state.messages}):
+        st.html(chat_link)
+    elif st.session_state.get("plan_return") and (st.session_state.get("plan_page") or {}).get("plan"):
         if st.button(settings.UI_PLAN_BACK_LABEL, key="plan_back", icon=":material/arrow_back:", type="tertiary"):
             st.switch_page(settings.UI_PLAN_BACK_PAGE)
 
@@ -182,6 +187,8 @@ if question or files:
             attachments.sent_chips(attached)
         if question:
             st.markdown(question)
+        if pending and not text:              # clicked, maybe far up in a study plan: bring the new question into view
+            ui.scroll_here(f"asked-{len(st.session_state.messages)}")
 if files:                                     # index them first (progress bar), so the question below can already use them
     with st.chat_message("assistant"):
         lines = attachments.index(files, load_pipeline)

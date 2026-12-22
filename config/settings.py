@@ -645,6 +645,50 @@ SEARCH_MALAY_WORDS = {
     "dengan": "and", "dan": "and", "atau": "or", "dalam": "in", "perlu": "need", "kena": "need", "buat": "make", "guna": "use",
     "gunakan": "use", "kita": "we", "untuk": "for", "antara": "between", "kepada": "to", "daripada": "from", "contoh": "example",
 }
+# TYPOS IN REQUEST WORDS (author, 2026-12-22: "quz me on star chema" was answered as a question; src/core/command_typos.py). A word that is
+# not in the course and is rarer in English than COMMAND_RARE_WORD_MAX is read as the closest of these words: one slip, or two from
+# COMMAND_TWO_SLIPS_MIN_LETTERS letters. Used only to recognise a request; the search text and the prompt are unchanged.
+# Cases hashed before the code: evaluation/typo_cases.json (2130c63c...).
+COMMAND_WORDS = ("quiz", "test", "give", "make", "create", "generate", "write", "question", "questions", "practice", "study", "plan",
+                 "revise", "revision", "learn", "prepare", "schedule", "hour", "hours", "minute", "minutes", "day", "days", "week", "weeks",
+                 "have", "want", "need", "with", "about", "for", "that", "this", "please", "could", "would", "another",
+                 "explain", "simpler", "simple", "simplify", "shorter", "easier", "summarize", "summarise", "words",
+                 "three", "five", "seven", "quizme", "testme", "giveme", "makeme", "studyplan", "me")       # a tie goes to the earlier word
+COMMAND_JOINED = {"quizme": "quiz me", "testme": "test me", "giveme": "give me", "makeme": "make me", "studyplan": "study plan"}
+COMMAND_ME_FORMS = ("me", "em", "mee", "mme", "ne", "mw")          # "quiz em on spark"
+COMMAND_SHORTHAND = {"gud": "good", "yuo": "you", "hw": "how", "u": "you", "r": "are"}
+COMMAND_RARE_WORD_MAX = 1000
+COMMAND_TWO_SLIPS_MIN_LETTERS = 6
+# The same for small talk ("thnks", "gud morning"): the whole message must still match SMALL_TALK_PATTERNS.
+SMALL_TALK_WORDS = ("thanks", "thank", "you", "hello", "hey", "there", "good", "morning", "afternoon", "evening", "night", "great", "nice",
+                    "awesome", "amazing", "perfect", "helpful", "explanation", "goodbye", "bye", "okay", "alright", "noted", "understood",
+                    "how", "are", "who", "what", "later", "tomorrow", "very", "much", "terima", "kasih")
+SMALL_TALK_TYPO_MAX_WORDS = 5
+# "hat is kestra": a real word at the start of a question that can only be a slip. Followed by one of the second group only.
+SEARCH_OPENER_TYPOS = (r"^\s*(?:hat|wat|wha|whar)(?=\s+(?:is|are|does|do)\b)", "what")
+SPELL_REMEMBER_WORDS = 2048          # checked words kept in memory
+SPELL_SHOUT_MIN_WORDS = 3            # a message of 3+ words all in capitals is typing style, not acronyms: it is spell-corrected too
+
+# TYPOS IN COURSE PHRASES (author, 2026-12-22: "quiz me on star chem"; src/core/phrases.py): a misspelt word is read as the word the course
+# uses beside its neighbour. Cases hashed before the code: evaluation/context_typo_cases.json (0975cd14...).
+PHRASE_CONTEXT_ENABLED = True
+PHRASE_MIN_COUNT = 3                 # a word pair counts as a course phrase when it appears this often in the chunks
+PHRASE_SLIP_COST = 3.0               # one slip weighs as much as being about 20 times rarer (e^3)
+PHRASE_COURSE_TERM_BONUS = 2.0       # a course term found without context keeps this lead
+PHRASE_FILLER_PENALTY = 1.5          # "them", "she" beside a course word are unlikely corrections
+PHRASE_TWO_SLIPS_MIN_LETTERS = 4     # shorter words may have one slip only
+PHRASE_NOT_CONTEXT_WORDS = ["quiz", "explain", "define", "describe", "compare", "tell", "want", "need", "use", "using", "used", "example",
+                            "examples", "difference", "different", "does", "mean", "work", "works"]
+
+# A SECOND TRY BEFORE THE FALLBACK (author, 2026-12-22: "quiz me on str chem"; src/core/rescue.py): the whole phrase is compared with the
+# course's phrases and terms. Cases hashed before the code: evaluation/hard_typo_cases.json (afa0b105...).
+RESCUE_ENABLED = True
+RESCUE_SLIPS = [(7, 3), (4, 2), (0, 1)]      # (from this many letters, slips allowed)
+RESCUE_SINGLE_SLIPS = [(9, 3), (6, 2), (0, 1)]      # stricter for one word alone: it has no neighbour to confirm it
+RESCUE_RARE_WORD_MAX = 1500          # only a word rarer than this in English may be changed ("spar" 1269; "wars" 12259 is not)
+RESCUE_JOINED_MIN_LETTERS = 7        # "starschema"
+RESCUE_MAX_SEARCHES = 5              # readings searched (about 10 ms each)
+
 SPELL_PROTECTED_TERMS = ["dbt", "elt", "etl", "olap", "oltp", "bigquery", "gcp", "aws", "kafka", "spark", "pyspark",
                          "hdfs", "parquet", "airflow", "kestra", "terraform", "docker", "postgres", "sql", "nosql",
                          "json", "csv", "api", "cdc", "mcar", "mnar", "duckdb", "snowflake"]
@@ -1661,7 +1705,29 @@ QUIZ_REQUEST_PATTERNS = [
     r"(?:quick |short |practice |mini )?(?:quiz|quiz questions|questions|practice questions|test questions)"
     r"(?: (?:on|about|for|in)(?P<topic> .*))?",
     r"(?:a |another )?quiz (?:on|about)(?P<topic> .*)",
+    # "i want 5 questions (on kafka)" (author, 2026-12-22)
+    r"(?:i want|i need|i would like|i'?d like|can i have|can i get|could i have) (?:a |an |some |a few |\d+ |three )?"
+    r"(?:quick |short |practice |mini )?(?:quiz|quiz questions|questions|practice questions|test questions)"
+    r"(?: (?:on|about|for|in)(?P<topic> .*))?",
 ]
+# A one-word course term as a quiz topic ("olap" 0.69, below the threshold) is searched as this question when the word alone
+# falls short ("what is olap" 0.71, which the chat answers); the threshold is unchanged (author's tests, 2026-12-22).
+TOPIC_AS_QUESTION = "what is {topic}"
+# ANY OTHER WORDING (author, 2026-12-22: "10 questions on spark" got the fallback, "give me 10 questions on spark" did not). A message that
+# asks for questions or a quiz ON a topic is a quiz request however it begins (up to four words), unless it has one of the blocking words:
+# they mean the student has questions, or talks about an exam or an assignment. {n} = a number. Cases hashed before the code:
+# evaluation/quiz_wording_cases.json (d2552a8f...).
+QUIZ_LOOSE_PATTERNS = [
+    r"(?:[a-z']+ ){0,4}?(?:{n} )?(?:more )?(?:(?:practice|quiz|test|mcq|short) )?(?:questions?|qs|soalan|mcqs?|quiz|quizzes) "
+    r"(?:on|about|abt|for|regarding|pasal|tentang) (?P<topic>.+)",
+    r"(?:[a-z']+ ){0,4}?{n} (?:more )?(?P<topic>[a-z0-9-]+(?: [a-z0-9-]+){0,3}) (?:questions?|qs|soalan|mcqs?)",     # "10 spark questions"
+    r"(?P<topic>[a-z0-9-]+(?: [a-z0-9-]+){0,2}) quiz",                                                              # "spark quiz"
+]
+QUIZ_LOOSE_OPENERS = r"^(?:how about|what about)\s+"          # a question word here is an offer, not a question
+QUIZ_LOOSE_BLOCKERS = ["have", "has", "had", "got", "ask", "asked", "asking", "answer", "answers", "answering", "solve", "help", "stuck", "do i",
+                       "my", "your", "our", "their", "exam", "exams", "final", "finals", "midterm", "assignment", "homework", "tutorial", "lab",
+                       "lecturer", "interview", "what", "which", "who", "why", "when", "where", "how", "is", "are", "was", "were", "does", "did",
+                       "there", "these", "those", "from", "explain", "ada", "saya ada", "business"]
 QUIZ_TRAILING_WORDS = ["please", "pls", "plz", "thanks", "thank you", "thx", "now"]
 QUIZ_MCQ_COUNT = 2                  # approved format: 2 multiple-choice + 1 short answer
 QUIZ_SHORT_COUNT = 1
@@ -1688,6 +1754,17 @@ QUIZ_SIZE_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 
                    "lapan": 8, "sembilan": 9, "sepuluh": 10}
 QUIZ_SIZE_PATTERN = (r"(?:,\s*|\b(?:with|in)\s+)?\b(?P<n>\d{1,3}|" + "|".join(QUIZ_SIZE_WORDS) + r")\s+"
                      r"(?:(?:practice|quiz|test|mcq)\s+)?(?:questions?|qs|soalan|mcqs?)\b")
+# A new size asked for right after a quiz ("i want 5 question", "make it 10"; author, 2026-12-22): the whole message is a size, so the
+# last quiz's topic is used again. {n} is a number (digits or a QUIZ_SIZE_WORDS word). Read only when the last thing made in the chat was a
+# quiz. Without a questions word ("make it 10") only the first group counts. Cases hashed before the code:
+# evaluation/quiz_followup_cases.json (7671a5e4...).
+QUIZ_FOLLOWUP_LEAD = (r"(?:(?:can|could|would) (?:you|we|i) )?(?:i want|i need|i would like|i'?d like|give me|make it|make|change it to|"
+                      r"have|get|do|nak|saya nak|bagi)")
+QUIZ_FOLLOWUP_PATTERNS = [
+    rf"{QUIZ_FOLLOWUP_LEAD} {{n}}(?: more)?(?: instead)?",
+    rf"(?:(?:{QUIZ_FOLLOWUP_LEAD}|how about|what about|ok|okay) )?{{n}} (?:more )?(?:(?:practice|quiz|test|mcq) )?"
+    r"(?:questions?|qs|soalan|mcqs?)(?: (?:more|instead))?",
+]
 QUIZ_SIZE_LABEL = "Questions"
 QUIZ_SIZE_HELP = "3 is a quick check; 10 covers more of the topic and takes longer to make."
 QUIZ_LOCAL_SIZE_NOTE = "The offline model makes at most {max} questions, so this quiz has {max} instead of {asked}."

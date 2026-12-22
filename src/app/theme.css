@@ -580,6 +580,15 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
   box-shadow: var(--ui-shadow); backdrop-filter: blur(6px); }
 .st-key-ui_plan_back button p, .st-key-ui_plan_back button span { color: var(--ui-gold) !important; font-weight: 600; }
 
+/* the same pill as a link, for a plan made in the chat: jumps to the session the student was at */
+.ui-plan-link { display: inline-block; background: color-mix(in srgb, var(--ui-raised) 92%, transparent); border: 1px solid var(--ui-gold);
+  border-radius: 999px; padding: .45rem .95rem; box-shadow: var(--ui-shadow); backdrop-filter: blur(6px);
+  color: var(--ui-gold) !important; font-weight: 600; font-size: .95rem; text-decoration: none !important; white-space: nowrap; }
+.ui-plan-link:hover { background: var(--ui-raised); }
+.ui-plan-link:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.ui-plan-spot { scroll-margin-top: 6rem; }
+@media (max-width: 640px), (pointer: coarse) { .ui-plan-link { padding: .7rem 1rem; } }
+
 /* Plan card, "Ask the chatbot" questions (2026-12-08): a question that wraps onto two lines stays left-aligned like the others */
 [class*="st-key-ui_planq_"] [data-testid="stButton"] button { justify-content: flex-start; text-align: left; border-radius: 1.15rem; height: auto; }
 [class*="st-key-ui_planq_"] [data-testid="stButton"] button > div { justify-content: flex-start; }

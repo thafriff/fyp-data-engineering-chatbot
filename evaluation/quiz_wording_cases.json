@@ -1,0 +1,38 @@
+{
+ "meta": {
+  "purpose": "A quiz asked for with a number and a topic but no 'give me' (author, 2026-12-22: '10 questions on spark' got the fallback). Written and hashed BEFORE the code; never edited; failures reported.",
+  "rule": "turns = earlier messages; want = [kind, topic, size]; kind 'other' = anything that is not a quiz."
+ },
+ "design": [
+  {"id": "D01", "turns": ["quiz me on star schema"], "message": "10 questions on spark", "want": ["quiz", "spark", 10]},
+  {"id": "D02", "turns": [], "message": "5 questions about kafka", "want": ["quiz", "kafka", 5]},
+  {"id": "D03", "turns": [], "message": "now 10 questions on data quality", "want": ["quiz", "data quality", 10]},
+  {"id": "D04", "turns": ["quiz me on kafka"], "message": "how about 5 questions on spark", "want": ["quiz", "spark", 5]},
+  {"id": "D05", "turns": [], "message": "10 spark questions", "want": ["quiz", "spark", 10]},
+  {"id": "D06", "turns": [], "message": "10 qestions on sprk", "want": ["quiz", "spark", 10]},
+  {"id": "D07", "turns": [], "message": "questions on data lake", "want": ["quiz", "data lake", 3]}
+ ],
+ "held_out": [
+  {"id": "H01", "turns": ["quiz me on etl"], "message": "ok next 5 questions about olap", "want": ["quiz", "olap", 5]},
+  {"id": "H02", "turns": [], "message": "lets do ten questions on normalization", "want": ["quiz", "normalization", 10]},
+  {"id": "H03", "turns": [], "message": "5 soalan about bigquery", "want": ["quiz", "bigquery", 5]},
+  {"id": "H04", "turns": [], "message": "show me 5 mcq on star schema pls", "want": ["quiz", "star schema", 5]},
+  {"id": "H05", "turns": [], "message": "five data warehouse questions please", "want": ["quiz", "data warehouse", 5]},
+  {"id": "H06", "turns": [], "message": "practice questions on sql joins", "want": ["quiz", "sql joins", 3]},
+  {"id": "H07", "turns": [], "message": "10 questons abt kafka", "want": ["quiz", "kafka", 10]},
+  {"id": "H08", "turns": ["quiz me on etl"], "message": "switch to 5 questions on data cleaning", "want": ["quiz", "data cleaning", 5]},
+  {"id": "H09", "turns": [], "message": "spark quiz", "want": ["quiz", "spark", 3]}
+ ],
+ "none": [
+  {"id": "N01", "turns": [], "message": "i have 5 questions about kafka", "want": ["other", "", 0]},
+  {"id": "N02", "turns": [], "message": "can i ask 3 questions about spark", "want": ["other", "", 0]},
+  {"id": "N03", "turns": [], "message": "the exam has 10 questions on sql", "want": ["other", "", 0]},
+  {"id": "N04", "turns": [], "message": "answer these 5 questions about star schema", "want": ["other", "", 0]},
+  {"id": "N05", "turns": [], "message": "what questions does a data quality check answer?", "want": ["other", "", 0]},
+  {"id": "N06", "turns": [], "message": "my assignment has 5 questions on normalization, solve them", "want": ["other", "", 0]},
+  {"id": "N07", "turns": [], "message": "what business questions can a star schema answer", "want": ["other", "", 0]},
+  {"id": "N08", "turns": [], "message": "how many questions on sql are in the final", "want": ["other", "", 0]},
+  {"id": "N09", "turns": [], "message": "help me with 5 questions on etl from my tutorial", "want": ["other", "", 0]},
+  {"id": "N10", "turns": [], "message": "10 questions on football", "want": ["other", "", 0]}
+ ]
+}

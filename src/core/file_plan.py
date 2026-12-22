@@ -13,7 +13,7 @@ Study plan from your file (author, 2026-12-08; Study plan page only). A time-box
 - Suggested questions: written from the file's excerpts with the file prompt, kept only if the file-only search finds one of that
   session's own chunks at or above SIMILARITY_THRESHOLD (study_plan.write_session_text with the file search). Checkpoints are
   Part A file quizzes on the sessions just covered (checkpoint()).
-- Guardrail: Part A's checks (file_quiz.looks_like_brief on the file, file_quiz.asks_for_task on the focus); no model call.
+- Guardrail: Part A's checks (file_quiz.file_signals on the file, file_quiz.asks_for_task on the focus); no model call.
 
 Not imported by src/core/rag.py, so the notebook 04/05 runners never load it; course plans are unchanged.
 """
@@ -205,7 +205,7 @@ def prepare(uploads: UploadIndex, number: int, focus: str, request: PlanRequest,
         raise ValueError(f"no uploaded file number {number}")
     name, focus = record.name, (focus or "").strip()
     whole = uploads.file_chunks(number)
-    signals = file_quiz.looks_like_brief("\n".join(c.text for c in whole))
+    signals = file_quiz.file_signals(record, whole)
     if signals:
         return FilePlan("brief", name, message=settings.FILE_PLAN_BRIEF_REFUSED.format(name=name, why=", ".join(signals)))
     if focus and file_quiz.asks_for_task(focus):

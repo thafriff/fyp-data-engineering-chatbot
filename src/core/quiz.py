@@ -38,6 +38,12 @@ _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 _META = [re.compile(p, re.IGNORECASE) for p in settings.QUIZ_META_REFERENCE_PATTERNS]
 _NEGATIVE = [re.compile(p) for p in settings.QUIZ_NEGATIVE_PATTERNS]
 _SIZE = re.compile(settings.QUIZ_SIZE_PATTERN, re.IGNORECASE)
+_NUMBER = r"(?P<n>\d{1,3}|" + "|".join(settings.QUIZ_SIZE_WORDS) + ")"
+_LOOSE = [re.compile("^" + p.replace("{n}", _NUMBER) + "$") for p in settings.QUIZ_LOOSE_PATTERNS]
+_LOOSE_OPENER = re.compile(settings.QUIZ_LOOSE_OPENERS)
+_LOOSE_BLOCKED = re.compile(r"\b(?:" + "|".join(settings.QUIZ_LOOSE_BLOCKERS) + r")\b")
+_FOLLOW_UP = [re.compile("^" + p.replace("{n}", r"(?P<n>\d{1,3}|" + "|".join(settings.QUIZ_SIZE_WORDS) + ")") + "$")
+              for p in settings.QUIZ_FOLLOWUP_PATTERNS]
 _LEADING_PREPOSITION = re.compile(r"^(?:on|about|for|in)\s+")
 
 
@@ -62,29 +68,58 @@ def _match(t: str) -> str | None:
     return None
 
 
+def _loose(text: str) -> tuple[str, int | None] | None:
+    """(topic, number asked for or None) for a quiz request in any other wording ("10 questions on spark", "ok next 5 questions about
+    olap", "spark quiz"; settings.QUIZ_LOOSE_PATTERNS), or None. A blocking word ("i have 5 questions ...") means it is not one."""
+    t = _LOOSE_OPENER.sub("", _END_PUNCTUATION.sub("", " ".join(text.lower().split())))
+    t = _END_PUNCTUATION.sub("", _TRAILING.sub("", t))
+    if _LOOSE_BLOCKED.search(t):
+        return None
+    for pattern in _LOOSE:
+        if match := pattern.match(t):
+            n = match.groupdict().get("n")
+            return match.group("topic").strip(), None if n is None else int(n) if n.isdigit() else settings.QUIZ_SIZE_WORDS[n]
+    return None
+
+
 def detect(text: str) -> str | None:
     """The quiz topic when the whole (cleaned) message is a quiz request ("" when it names no topic), otherwise None.
     A size phrase ("with 10 questions", "10 soalan"; requested_size) is not part of the topic. A message without one is read
     exactly as before the size choice (2026-12-06)."""
     t = _END_PUNCTUATION.sub("", text.lower().strip())
     t = _END_PUNCTUATION.sub("", _TRAILING.sub("", t))
+    loose = _loose(text)
     if not _SIZE.search(t):
-        return _match(t)
+        topic = _match(t)
+        return topic if topic is not None or loose is None else loose[0]
     # The request as typed, then without the size phrase, then with it as a plain "questions" ("give me ten questions about X").
     for candidate in (t, _SIZE.sub(" ", t), _SIZE.sub(" questions", t)):
         topic = _match(" ".join(candidate.split()))
         if topic is not None:
             topic = " ".join(_SIZE.sub(" ", topic).split())
             return _LEADING_PREPOSITION.sub("", _END_PUNCTUATION.sub("", topic)).strip()
-    return None
+    return loose[0] if loose else None
 
 
 def requested_size(text: str) -> int | None:
     """The number of questions asked for in the message ("with 10 questions", "ten questions", "10 soalan"), or None."""
     match = _SIZE.search(text.lower())
     if not match:
-        return None
+        loose = _loose(text)                         # "10 spark questions"
+        return loose[1] if loose else None
     n = match.group("n").lower()
+    return int(n) if n.isdigit() else settings.QUIZ_SIZE_WORDS[n]
+
+
+def follow_up_size(text: str) -> int | None:
+    """The number when the whole message only asks for a quiz size ("i want 5 questions", "make it 10"), otherwise None. Used only right
+    after a quiz (Conversation.quiz_topic): it names no topic, so the last quiz's topic is used."""
+    t = _END_PUNCTUATION.sub("", " ".join(text.lower().replace("’", "'").split()))
+    t = _END_PUNCTUATION.sub("", _TRAILING.sub("", t))
+    match = next((m for p in _FOLLOW_UP if (m := p.match(t))), None)
+    if match is None:
+        return None
+    n = match.group("n")
     return int(n) if n.isdigit() else settings.QUIZ_SIZE_WORDS[n]
 
 
@@ -109,10 +144,13 @@ def fit_size(size: int, model: str, asked: int | None = None) -> tuple[int, str 
 
 
 def resolve_topic(topic: str, conversation=None) -> str | None:
-    """The topic to quiz on: the one named, or for "quiz me" / "quiz me on that" the earlier topic of the conversation.
+    """The topic to quiz on: the one named, or for "quiz me" / "quiz me on that" the last quiz's topic when nothing was answered since,
+    else the earlier topic of the conversation.
     None when there is neither (the student is asked for one)."""
     if topic and conversation_rules.topic_words(topic):
         return topic
+    if conversation is not None and conversation.quiz_topic:
+        return conversation.quiz_topic
     last = conversation.last() if conversation is not None else None
     return last.topic_text if last is not None else None
 

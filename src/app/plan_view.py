@@ -20,6 +20,7 @@ from src.app.shared import show_cited_sources, source_label
 from src.core import study_plan
 
 MORE_TIME_SHOWN = 10
+SPOT = "plan_spot"               # session state: (card key, session number) of the last question clicked in a plan
 
 
 def _budget(plan: dict) -> str:
@@ -193,6 +194,34 @@ def checkpoint_chunks(plan: dict, n: int) -> tuple[str, list[str]]:
     return titles, list(dict.fromkeys(c for i in items for c in i["chunk_ids"]))
 
 
+def anchor(key: str, session: int) -> str:
+    """The page anchor of a session's "Ask the chatbot" questions, for the chat's way back (back_link)."""
+    return "plan-" + re.sub(r"[^a-z0-9]+", "-", f"{key}-s{session}".lower())
+
+
+def _ask_from(ask: Callable[[str], None], question: str, key: str, session: int) -> None:
+    """A clicked question: remember which session it came from, then send it."""
+    st.session_state[SPOT] = (key, session)
+    ask(question)
+
+
+def back_link(messages: list[dict]) -> str | None:
+    """The link back to the study plan in this chat (author, 2026-12-22: a clicked question goes to the bottom, and a long plan had to be
+    scrolled back to), or None when the chat has no plan. It leads to the session whose question was clicked last, else to the first
+    session with questions of the newest plan. A plain page link: it works without a rerun, also while an answer is being written."""
+    plans = {m["plan_key"]: m["plan"] for m in messages if m.get("plan")}
+    if not plans:
+        return None
+    key, session = st.session_state.get(SPOT) or (None, None)
+    if key not in plans:
+        key = list(plans)[-1]
+        asked = study_plan.distinct_questions(plans[key])
+        session = next((s["n"] for s in plans[key]["sessions"] if asked[s["n"]]), None)
+    if session is None:
+        return None
+    return f'<a class="ui-plan-link" href="#{anchor(key, session)}" target="_self">↑ {settings.UI_PLAN_BACK_LABEL}</a>'
+
+
 def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, list[str]], dict],
            ask: Callable[[str], None]) -> None:
     """The whole card. make_quiz(titles, chunk_ids) returns {"quiz": ..., "sources": ...} or {"error": ...}; ask(question) sends a
@@ -220,10 +249,11 @@ def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, 
                 st.markdown(f"- {item['title']}{cont} · {item['minutes']} min" + (f" · {where}" if where else ""))
                 _read_this_part(item, by_id, numbers)
             if questions[s["n"]]:
-                st.caption("Ask the chatbot:")
+                st.caption(f'<span id="{anchor(key, s["n"])}" class="ui-plan-spot"></span>Ask the chatbot:', unsafe_allow_html=True)
                 with st.container(key=f"ui_planq_{key}_s{s['n']}"):       # left-aligned, also when a question wraps
                     for i, question in enumerate(questions[s["n"]]):
-                        st.button(question, key=f"{key}_s{s['n']}_q{i}", on_click=ask, args=(question,), icon=":material/forum:")
+                        st.button(question, key=f"{key}_s{s['n']}_q{i}", on_click=_ask_from, args=(ask, question, key, s["n"]),
+                                  icon=":material/forum:")
             if s["checkpoint"]:
                 _checkpoint(plan, s["n"], key, make_quiz)
             if s["break_after"]:
