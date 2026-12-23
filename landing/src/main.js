@@ -5,20 +5,24 @@ import { APP_URL, STATS, TOPICS, MODELS, SOURCES } from "./data.js";
 import { initPipeline } from "./pipeline.js";
 import { initIntro, initHow } from "./plates3d.js";
 import { panelHTML, fitPanel } from "./panels.js";
+import { initTheme, isLight } from "./theme.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
+
+initTheme($("themeSwitch"));
 
 // every "Open DECA" button goes to the chatbot
 document.querySelectorAll("[data-app]").forEach((a) => { a.href = APP_URL; a.dataset.go = "chat"; });
 
 // Inside the chatbot (the Streamlit app shows this page first, in a frame): a link to the app presses the app's own hidden
-// button for that page instead (src/app/landing.py), so the browser stays in the same app session.
+// button for that page instead (src/app/landing.py), so the browser stays in the same app session. Each page has a second button
+// for light mode, so the app opens in the design chosen here.
 if (window.DECA_EMBED)
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-go]");
     if (!a) return;
-    const button = window.parent.document.querySelector(`.st-key-landing_go_${a.dataset.go} button`);
+    const button = window.parent.document.querySelector(`.st-key-landing_go_${a.dataset.go}${isLight() ? "_light" : ""} button`);
     if (!button) return;
     e.preventDefault();
     button.click();

@@ -1,0 +1,16 @@
+{
+ "registered_at": "2026-12-22T17:34:07+00:00",
+ "answers_existing": 0,
+ "sha256": {
+  "plan": "bf8891d56cfcc58fbbf03bb5c2cff803e20010fe3ac90e038038a6a8fc8f7e8f",
+  "samples": "8aaeda0678013b0edcd1a9905cc1a2f05c5bbd842ec11c7d9f3155148d8a0b9e",
+  "scoring_code": "9f703977df12be4bf7a67c7fa9736841f76669d6b222fbfc06f0581edb113d76",
+  "nb05_settings": "ceec32289c059c81fb0726bf8be56bceb39fe628e4f334f58ddf2fd247e70ebb",
+  "rubric_prompt": "fd021b5cbe70123ea402b8b176b5c30d486ec50f41cccf0f1e22ff8c810183bf",
+  "bridge_prompt": "a3af734136e1441a17bfad574aa6a04123c4849554eee82bb2225d137c2bd902",
+  "guardrail_prompt": "7fee652e8c5e770e4812cfa5e0b629019cfda880c603eed6b5daa6e13ac8ddb4",
+  "questions": "9f797e63a2186a2a135f825cda50100c705330acff3c171bf4ab18fc2c090cb6",
+  "answer_key": "8b36b2fe8932b50f792b95805563eeaf431d9b7f18c17765e59426b1de336f7c",
+  "probes": "a6816007044d0e42c6f1fea73576c38411221787e5029668e9913347f85e2e31"
+ }
+}

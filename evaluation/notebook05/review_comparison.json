@@ -1,0 +1,246 @@
+{
+ "answers": 30,
+ "agreement": {
+  "author_vs_main": {
+   "Accuracy": {
+    "n": 30,
+    "exact": 28,
+    "within_1": 29,
+    "mean_difference": -0.033
+   },
+   "Completeness": {
+    "n": 30,
+    "exact": 22,
+    "within_1": 30,
+    "mean_difference": 0.133
+   },
+   "Relevance": {
+    "n": 30,
+    "exact": 12,
+    "within_1": 30,
+    "mean_difference": -0.467
+   },
+   "Clarity": {
+    "n": 30,
+    "exact": 6,
+    "within_1": 21,
+    "mean_difference": -1.1
+   },
+   "Usefulness": {
+    "n": 30,
+    "exact": 15,
+    "within_1": 29,
+    "mean_difference": -0.4
+   },
+   "Alignment": {
+    "n": 30,
+    "exact": 18,
+    "within_1": 30,
+    "mean_difference": -0.267
+   },
+   "all": {
+    "n": 180,
+    "exact": 101,
+    "within_1": 169,
+    "mean_difference": -0.356
+   }
+  },
+  "author_vs_cross": {
+   "Accuracy": {
+    "n": 30,
+    "exact": 26,
+    "within_1": 27,
+    "mean_difference": 0.167
+   },
+   "Completeness": {
+    "n": 30,
+    "exact": 23,
+    "within_1": 28,
+    "mean_difference": 0.3
+   },
+   "Relevance": {
+    "n": 30,
+    "exact": 15,
+    "within_1": 29,
+    "mean_difference": 0.133
+   },
+   "Clarity": {
+    "n": 30,
+    "exact": 8,
+    "within_1": 23,
+    "mean_difference": -0.967
+   },
+   "Usefulness": {
+    "n": 30,
+    "exact": 16,
+    "within_1": 29,
+    "mean_difference": -0.167
+   },
+   "Alignment": {
+    "n": 30,
+    "exact": 15,
+    "within_1": 30,
+    "mean_difference": 0.367
+   },
+   "all": {
+    "n": 180,
+    "exact": 103,
+    "within_1": 166,
+    "mean_difference": -0.028
+   }
+  },
+  "main_vs_cross": {
+   "Accuracy": {
+    "n": 30,
+    "exact": 25,
+    "within_1": 25,
+    "mean_difference": 0.2
+   },
+   "Completeness": {
+    "n": 30,
+    "exact": 25,
+    "within_1": 30,
+    "mean_difference": 0.167
+   },
+   "Relevance": {
+    "n": 30,
+    "exact": 13,
+    "within_1": 27,
+    "mean_difference": 0.6
+   },
+   "Clarity": {
+    "n": 30,
+    "exact": 26,
+    "within_1": 30,
+    "mean_difference": 0.133
+   },
+   "Usefulness": {
+    "n": 30,
+    "exact": 21,
+    "within_1": 30,
+    "mean_difference": 0.233
+   },
+   "Alignment": {
+    "n": 30,
+    "exact": 14,
+    "within_1": 27,
+    "mean_difference": 0.633
+   },
+   "all": {
+    "n": 180,
+    "exact": 124,
+    "within_1": 169,
+    "mean_difference": 0.328
+   }
+  }
+ },
+ "points": {
+  "author_vs_main": {
+   "n": 144,
+   "same": 124
+  },
+  "author_vs_cross": {
+   "n": 144,
+   "same": 117
+  },
+  "main_vs_cross": {
+   "n": 144,
+   "same": 136
+  }
+ },
+ "means": {
+  "author": {
+   "deepseek-flash": {
+    "Accuracy": 5,
+    "Completeness": 4.5,
+    "Relevance": 4.2,
+    "Clarity": 3.8,
+    "Usefulness": 4.2,
+    "Alignment": 4.6
+   },
+   "claude-sonnet-5-5": {
+    "Accuracy": 5,
+    "Completeness": 4.5,
+    "Relevance": 4.7,
+    "Clarity": 4.4,
+    "Usefulness": 4.5,
+    "Alignment": 4.9
+   },
+   "qwen3.5:2b": {
+    "Accuracy": 4.7,
+    "Completeness": 4,
+    "Relevance": 4.4,
+    "Clarity": 3.4,
+    "Usefulness": 4.1,
+    "Alignment": 4.3
+   }
+  },
+  "main": {
+   "deepseek-flash": {
+    "Accuracy": 5,
+    "Completeness": 4.3,
+    "Relevance": 5,
+    "Clarity": 5,
+    "Usefulness": 4.7,
+    "Alignment": 5
+   },
+   "claude-sonnet-5-5": {
+    "Accuracy": 5,
+    "Completeness": 4.3,
+    "Relevance": 5,
+    "Clarity": 5,
+    "Usefulness": 4.8,
+    "Alignment": 5
+   },
+   "qwen3.5:2b": {
+    "Accuracy": 4.8,
+    "Completeness": 4,
+    "Relevance": 4.7,
+    "Clarity": 4.9,
+    "Usefulness": 4.5,
+    "Alignment": 4.6
+   }
+  },
+  "cross": {
+   "deepseek-flash": {
+    "Accuracy": 5,
+    "Completeness": 4.2,
+    "Relevance": 4.3,
+    "Clarity": 4.9,
+    "Usefulness": 4.5,
+    "Alignment": 4.5
+   },
+   "claude-sonnet-5-5": {
+    "Accuracy": 5,
+    "Completeness": 4.2,
+    "Relevance": 4.3,
+    "Clarity": 5,
+    "Usefulness": 4.6,
+    "Alignment": 4.4
+   },
+   "qwen3.5:2b": {
+    "Accuracy": 4.2,
+    "Completeness": 3.7,
+    "Relevance": 4.3,
+    "Clarity": 4.6,
+    "Usefulness": 4.2,
+    "Alignment": 3.8
+   }
+  }
+ },
+ "contradictions": {
+  "author": [
+   "qwen3.5:2b|Q21"
+  ],
+  "main": [
+   "qwen3.5:2b|Q18"
+  ],
+  "cross": [
+   "qwen3.5:2b|Q09",
+   "qwen3.5:2b|Q21",
+   "qwen3.5:2b|Q39",
+   "qwen3.5:2b|Q64"
+  ]
+ },
+ "sheet_sha256": "ddf309459416e5dbea22f0e259953040a7f52b3ff92535ea31a895380a5802c6"
+}

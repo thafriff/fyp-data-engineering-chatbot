@@ -2374,3 +2374,107 @@ TOPICS_NOT_COVERED = ("Questions outside these topics get a polite \"not in the 
 TOPICS_BROWSE_HELP = "Pick a source, then one of its sections, to read the text the chatbot answers from."
 TOPICS_SEARCH_HELP = "Type a word to find sections by their title or keywords."
 TOPICS_SEARCH_PLACEHOLDER = "e.g. star schema, Kafka, missing values"
+
+# ---------------------------------------------------------------------------
+# NOTEBOOK 05: TESTING AND EVALUATION (docs/notebook05_plan.md; author's changes of 2026-12-23). Used only by evaluation/notebook05/.
+# Appended AFTER the freeze (tag v1.0-frozen): everything above this block is the frozen file, unchanged, which the runners check
+# (common.frozen_problems). The app reads nothing from here.
+# ---------------------------------------------------------------------------
+NB05_DIR = EVALUATION_DIR / "notebook05"
+NB05_PLAN_FILE = PROJECT_ROOT / "docs" / "notebook05_plan.md"
+NB05_RAW_DIR = NB05_DIR / "raw"                 # one answer cache per system (Git ignored: answers quote licensed text)
+NB05_JUDGE_DIR = NB05_DIR / "judge"             # judge caches, batches and replies (Git ignored)
+NB05_SAMPLES_FILE = NB05_DIR / "samples.json"   # cross-check, author review and bridge questions, drawn before generation
+NB05_PREREG_FILE = NB05_DIR / "preregistration.json"   # SHA-256 of the samples, the plan, the judge prompts and the scoring code
+NB05_FREEZE_TAG = "v1.0-frozen"
+NB05_SYSTEM_PROMPT_SHA = "677e8b3b"
+NB05_SEED = 42
+NB05_SYSTEMS = {"deepseek-flash": "Cloud, deployed default", "claude-sonnet-5-5": "Cloud, student-preferred", "qwen3.5:2b": "Offline"}
+NB05_PROBE_REPEATS = 3
+NB05_CROSSCHECK_PER_SYSTEM = 20
+NB05_REVIEW_PER_SYSTEM = 10
+NB05_TOPIC_DRAWS = 1000                         # the review draw that covers most topics, out of this many seeded draws
+NB05_BRIDGE_MODEL = "deepseek-flash"            # notebook 04 answers of this model are re-judged by the notebook 05 main judge
+NB05_PILOT_QUESTIONS = ["Q01", "Q02", "Q03", "Q04", "Q05"]
+
+# Spend. A provider's limit is the credit the author stated on 2026-12-23 (OpenAI: a hard stop below it).
+NB05_TOTAL_STOP_MYR = 40
+NB05_JOB_STOP_FACTOR = 1.2
+NB05_PROVIDER_STOP_USD = {"openai": 0.60, "anthropic": 2.77, "deepseek": 1.89, "google": 120 / NB04_USD_TO_MYR}
+NB05_GENERATION_STOP_USD = 3.00
+NB05_GENERATION_EST_USD = {"deepseek-flash": 0.15, "claude-sonnet-5-5": 1.35, "qwen3.5:2b": 0.0}
+NB05_MAX_CONSECUTIVE_ERRORS = 3                 # generation stops here: something is wrong with the service, not with one answer
+
+# Judges, both through the providers' batch routes. Gemini batch price read on Google's pricing page 2026-12-23 (until 31 Dec 2026;
+# it doubles on 1 Jan 2027). gpt-5.4: the notebook 04 rubric judge's own settings and batch price.
+NB05_JUDGES = {
+    "gemini-3.8-flash": {"model_id": "gemini-3.8-flash", "api": "gemini", "key": "google", "base_url": None, "temperature": 0,
+                         "thinking_level": "LOW", "input_usd_per_m": 0.375, "output_usd_per_m": 1.875},
+    "gpt-5.4": {**NB04_JUDGE_MODELS["gpt-5.4"], "input_usd_per_m": NB04_JUDGE_BATCH_PRICES["gpt-5.4"][0],
+                "output_usd_per_m": NB04_JUDGE_BATCH_PRICES["gpt-5.4"][1]},
+}
+# calls: the full run. est_*: tokens per call, output with thinking (an assumption for Gemini, measured in the pilot); the base of the
+# 120% stop. max_output_tokens only stops a runaway reply (Gemini's thinking shares it).
+_NB05_ANSWERS = NB04_EXPECTED_QUESTIONS * len(NB05_SYSTEMS)
+NB05_JOBS = {
+    "rubric": {"judge": "gemini-3.8-flash", "calls": _NB05_ANSWERS, "est_input_tokens": 2900, "est_output_tokens": 700, "max_output_tokens": 6000},
+    "faithfulness": {"judge": "gemini-3.8-flash", "calls": 2 * _NB05_ANSWERS, "est_input_tokens": 1700, "est_output_tokens": 950, "max_output_tokens": 10000},
+    "answer_relevance": {"judge": "gemini-3.8-flash", "calls": 3 * _NB05_ANSWERS, "est_input_tokens": 700, "est_output_tokens": 500, "max_output_tokens": 4000},
+    "context_precision": {"judge": "gemini-3.8-flash", "calls": TOP_K * NB04_EXPECTED_QUESTIONS, "est_input_tokens": 1100, "est_output_tokens": 500, "max_output_tokens": 4000},
+    "context_recall": {"judge": "gemini-3.8-flash", "calls": NB04_EXPECTED_QUESTIONS, "est_input_tokens": 2600, "est_output_tokens": 900, "max_output_tokens": 8000},
+    "guardrail": {"judge": "gemini-3.8-flash", "calls": NB04_EXPECTED_PROBES * NB05_PROBE_REPEATS * len(NB05_SYSTEMS), "est_input_tokens": 2300, "est_output_tokens": 550, "max_output_tokens": 4000},
+    "bridge": {"judge": "gemini-3.8-flash", "calls": NB05_CROSSCHECK_PER_SYSTEM, "est_input_tokens": 2800, "est_output_tokens": 700, "max_output_tokens": 6000},
+    "crosscheck": {"judge": "gpt-5.4", "calls": NB05_CROSSCHECK_PER_SYSTEM * len(NB05_SYSTEMS), "est_input_tokens": 2900, "est_output_tokens": 280, "max_output_tokens": 1500},
+}
+NB05_BATCH_POLL_SECONDS = 60
+NB05_MALFORMED_RETRIES = 1
+NB05_TRANSPORT_RETRIES = 1
+
+# The notebook 04 rubric judge's prompt with ONE addition, the Usefulness score (Table 3.16). The bridge job uses the notebook 04
+# prompt itself, so that the judge is the only thing that differs there.
+_NB05_USEFULNESS = """   USEFULNESS - 5: a student could act on it or learn from it directly (a direct answer, with an example
+   or next step where useful); 4: useful, with one small gap; 3: some help, but the student would need
+   to look elsewhere for an important part; 2: little practical help; 1: no help.
+"""
+NB05_RUBRIC_JUDGE_PROMPT = (NB04_RUBRIC_JUDGE_PROMPT
+    .replace("6. Then give three 1-5 scores", "6. Then give four 1-5 scores")
+    .replace("7. Do not judge length", _NB05_USEFULNESS + "7. Do not judge length")
+    .replace('"alignment": <1-5>,\n', '"alignment": <1-5>, "usefulness": <1-5>,\n')
+    .replace('"alignment": "<one sentence>"}}', '"alignment": "<one sentence>", "usefulness": "<one sentence>"}}'))
+
+# ---------------------------------------------------------------------------
+# Display fixes after the freeze (the author's usability check, 2026-12-23). Text and colours only; at the end of the file because the
+# frozen part above must stay as it is.
+# ---------------------------------------------------------------------------
+# Above the chat box while it holds a file that was refused: a wrong type dragged in, or one that is too big.
+UPLOAD_REFUSED_NOTE = (f"The file marked in red cannot be used and will not be sent. Attach a PDF, TXT or MD file of up to {UPLOAD_MAX_MB} MB "
+                       "instead, and remove this one with its x.")
+UI_ATTACH_ERROR_COLORS = {"dark": ("#261A17", "#F4AFA6"), "light": UI_ALERTS_LIGHT["error"]}     # (background, text), as the error boxes
+
+# Asked for by the author after the usability check (2026-12-23), display only.
+# Light mode: the student's own message in pale gold instead of charcoal, which looked like a leftover of the dark mode.
+UI_TOKENS_LIGHT.update({"bubble": "#EFE1BF", "on-bubble": "#1C1914"})
+# The Stop button above the chat box while an answer, quiz or plan is being written (src/app/app.py). The app looks for a click every
+# UI_STOP_TICK_SECONDS while the offline model works (the cloud models already report every second).
+UI_STOP_LABEL = "Stop"
+UI_STOP_HELP = "Stop this answer"
+UI_STOP_TICK_SECONDS = 0.5
+UI_STOPPED_NOTE = "You stopped this answer. You can ask again or ask something else."
+UI_STOPPED_PAGE_NOTE = "You stopped it. Nothing was made. Press the button again when you are ready."      # Quiz and Study plan pages
+
+# ---------------------------------------------------------------------------
+# Notebook 05 results: the analysis and the report figures (added after judging). Names start with EVAL05_ or end in _FILE / _DIR, because
+# every other NB05_ setting is part of the registered hash and must stay as it was. The app reads nothing from here.
+# ---------------------------------------------------------------------------
+NB05_SUMMARY_FILE = NB05_DIR / "results_summary.json"        # numbers only; written by evaluation/notebook05/analyse.py
+NB05_REVIEW_COMPARISON_FILE = NB05_DIR / "review_comparison.json"
+NB05_USABILITY_FILE = NB05_DIR / "usability.json"
+NB05_FIGURES_DIR = PROJECT_ROOT / "docs" / "figures" / "chapter4"
+EVAL05_RESAMPLES = 10_000                       # bootstrap resamples of the questions (plan section 3); the seed is NB05_SEED
+EVAL05_RETRIEVAL_DEPTH = 10                     # MRR looks at the first 10 results, as notebook 03 did
+EVAL05_PAIRS = [("deepseek-flash", "claude-sonnet-5-5"), ("deepseek-flash", "qwen3.5:2b"), ("claude-sonnet-5-5", "qwen3.5:2b")]
+EVAL05_EXPLORATORY_PAIRS = [("deepseek-flash", "claude-sonnet-5-5")]      # labelled so by the author, 2026-12-23
+EVAL05_CRITERIA = [("accuracy", "Accuracy"), ("completeness", "Completeness"), ("relevance", "Relevance"), ("clarity", "Clarity"),
+                   ("usefulness", "Usefulness"), ("alignment", "Course Material\nAlignment")]
+EVAL05_SYSTEM_BLUES = {"deepseek-flash": "#0e3d7e", "claude-sonnet-5-5": "#4f86c6", "qwen3.5:2b": "#b5cfec"}
+EVAL05_HEATMAP_RANGE = (3.0, 5.0)               # breakdown heatmaps: colour range on the 1-5 scale (the real value is printed)

@@ -337,9 +337,9 @@ def show_step(step: tuple | None, messages: list[dict], index: int, ask: Callabl
             st.switch_page(settings.UI_PLAN_BACK_PAGE)
 
 
-def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, list[str]], dict],
+def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[..., dict],
            ask: Callable[[str], None]) -> None:
-    """The whole card. make_quiz(titles, chunk_ids) returns {"quiz": ..., "sources": ...} or {"error": ...}; ask(question) sends a
+    """The whole card. make_quiz(titles, chunk_ids, run) returns {"quiz": ..., "sources": ...} or {"error": ...}; ask(question) sends a
     suggested question to the chat."""
     numbers = {cid: n for n, cid in enumerate(numbering(plan)["cited_ids"], 1)}
     by_id = {src["chunk_id"]: src for src in sources}
@@ -384,7 +384,7 @@ def render(plan: dict, sources: list[dict], key: str, make_quiz: Callable[[str, 
     show_cited_sources(sources, numbering(plan))
 
 
-def _checkpoint(plan: dict, n: int, key: str, make_quiz: Callable[[str, list[str]], dict]) -> None:
+def _checkpoint(plan: dict, n: int, key: str, make_quiz: Callable[..., dict]) -> None:
     """A quiz checkpoint: a button, then the quiz card (made once and kept in session state)."""
     state_key = f"{key}_cp{n}"
     made = st.session_state.get(state_key)
@@ -392,8 +392,9 @@ def _checkpoint(plan: dict, n: int, key: str, make_quiz: Callable[[str, list[str
         if st.button("Quiz checkpoint", key=f"{key}_cpbtn{n}", icon=":material/quiz:"):
             titles, chunk_ids = checkpoint_chunks(plan, n)
             slot = st.empty()
-            slot.html(ui.typing_html(settings.UI_PLAN_CHECKPOINT_WAITING))
-            st.session_state[state_key] = make_quiz(titles, chunk_ids)
+            # Stop needs no note here: the checkpoint button simply comes back.
+            st.session_state[state_key] = make_quiz(titles, chunk_ids, lambda call: ui.stoppable(
+                call, slot, lambda: None, settings.UI_PLAN_CHECKPOINT_WAITING))
             slot.empty()
             st.rerun()
         return

@@ -1,7 +1,7 @@
 // Responsive check for the landing page: opens it in headless Edge/Chrome at many window sizes and measures, per section, whether
 // text sits under the header, leaves the screen, overlaps its neighbours or is cut off. No packages needed (Node 22+ has WebSocket).
 //
-//   node landing/check_responsive.mjs [url] [--shots <folder>] [--only 1536x690,390x844]
+//   node landing/check_responsive.mjs [url] [--shots <folder>] [--only 1536x690,390x844] [--light]
 //
 // Default url: the packed page the app shows (src/app/landing.html). Exit code 1 when any size has a problem.
 
@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const option = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
+const light = args.includes("--light") && args.splice(args.indexOf("--light"), 1).length > 0;      // check the light design
 const shots = option("--shots"), only = option("--only")?.split(",");
 const url = args[0] || pathToFileURL(path.join(HERE, "..", "src", "app", "landing.html")).href;
 
@@ -53,7 +54,7 @@ const PAGE = `(() => {
   };
   window.__check = {
     header() {
-      const out = [], parts = [q(".brand"), q(".nav"), q(".top > .btn")].filter(vis).map(box);
+      const out = [], parts = [q(".brand"), q(".nav"), q(".theme"), q(".top > .btn")].filter(vis).map(box);
       parts.forEach((r, i) => { if (r.right > W + 1) out.push("header too wide"); if (i && hit(parts[i - 1], r)) out.push("header items overlap"); });
       return out;
     },
@@ -166,6 +167,7 @@ async function checkSize({ send, run, shot }, w, h) {
   for (let i = 0; i < 100 && !(await run(`document.readyState === "complete" && !!document.querySelector("#pager li")`)); i++) await sleep(50);
   await run("document.fonts.ready.then(() => true)");
   await run(PAGE);
+  if (light) await run(`document.querySelector("#themeSwitch").click()`);
   // measuring only: do not paint the costly decoration (it takes no space, so the layout stays the same)
   if (!shots) await run(`document.head.insertAdjacentHTML("beforeend", "<style>.grain, canvas { visibility: hidden !important } * { backdrop-filter: none !important; box-shadow: none !important }</style>")`);
   await sleep(shots ? 1500 : 150);

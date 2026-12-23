@@ -58,3 +58,9 @@ evaluation/notebook04b/pilot/*.jsonl
 evaluation/notebook04b/author_key_DO_NOT_OPEN.json
 evaluation/notebook04b/pilot/
 evaluation/notebook04b/full_run_log.txt
+
+# Notebook 05: answers, judge replies and the author's review sheet quote licensed course text; local only
+evaluation/notebook05/raw/
+evaluation/notebook05/judge/
+evaluation/notebook05/review_sheet.md
+evaluation/notebook05/_test_files/

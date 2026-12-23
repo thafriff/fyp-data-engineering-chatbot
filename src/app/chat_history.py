@@ -116,6 +116,14 @@ def new_chat(state: MutableMapping) -> None:
     _start_empty(state)
 
 
+def stop_answer(state: MutableMapping) -> None:
+    """Stop: put a note where the answer would have been. Marked failed, so a stopped plan question can be asked again; it is not in
+    the conversation memory. Nothing is added when the answer was already saved."""
+    messages = state["messages"]
+    if messages and (messages[-1]["role"] == "user" or "upload_lines" in messages[-1]):
+        messages.append({"role": "assistant", "content": settings.UI_STOPPED_NOTE, "failed": True, "stopped": True})
+
+
 def open_chat(state: MutableMapping, chat: int) -> None:
     """Reopen a kept chat exactly as it was; the chat being left is kept first."""
     entry = _entry(state, chat)

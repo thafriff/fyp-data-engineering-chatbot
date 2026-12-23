@@ -67,6 +67,11 @@ def start_new_chat() -> None:
     attachments.clear()
 
 
+def stop_answer() -> None:
+    """The Stop button: the click itself ends the running script, so only the note has to be saved."""
+    chat_history.stop_answer(st.session_state)
+
+
 # Messages and the multi-turn memory of the chat in use (src/core/conversation.py), plus the session's kept chats.
 chat_history.ensure(st.session_state)
 
@@ -159,7 +164,9 @@ for index, message in enumerate(st.session_state.messages):
             quiz_view.render(message["quiz"], message["sources"], message["quiz_key"])
             show_reply_info(message.get("model"), usage=message.get("usage"))
             continue
-        if message.get("failed"):
+        if message.get("stopped"):
+            st.caption(f":material/stop_circle: {message['content']}")
+        elif message.get("failed"):
             st.error(ui.plain(message["content"]))
         else:
             if message.get("coach_mode"):
@@ -191,6 +198,7 @@ for index, message in enumerate(st.session_state.messages):
 # ---------------------------------------------------------------- new question, and files attached in the chat box (feature C)
 # Above the chat box: the warning and this session's files as chips (filled at the end of the run, src/app/attachments.py).
 attach_slot = st.bottom.empty() if settings.UPLOADS_ENABLED else None
+stop_slot = st.bottom.empty()          # the Stop button, only while an answer is being written
 submitted = st.chat_input(settings.UI_CHAT_PLACEHOLDER, **attachments.chat_input_options())     # with a paperclip for files
 text, files = attachments.split(submitted)
 pending = st.session_state.pop("pending_question", None)     # a suggested question or a starter prompt, sent as if typed
@@ -226,6 +234,7 @@ if question:
         if not backend_ok:
             st.error(ui.plain(backend_message))
         else:
+            ui.stop_button(stop_slot, stop_answer)
             # The cached pipeline, searching this session's uploads too (feature C); with no upload it is the cached pipeline itself.
             pipeline = load_pipeline().with_uploads(attachments.session_uploads())
             answer_slot = st.empty()          # the typing indicator, then the raw answer, then the version with numbered citations
@@ -240,7 +249,7 @@ if question:
                         made = result.quiz_call(ui.typing(answer_slot))
                     else:
                         answer_slot.html(ui.typing_html(settings.QUIZ_WAITING_LOCAL))
-                        made = result.quiz_call()
+                        made = ui.interruptible(result.quiz_call, answer_slot, settings.QUIZ_WAITING_LOCAL)
                 except (llm.CloudError, quiz.QuizError) as error:
                     st.session_state.messages.append({"role": "assistant", "content": str(error), "failed": True})
                 else:
@@ -257,7 +266,7 @@ if question:
                         plan = result.plan_call(ui.typing(answer_slot))
                     else:
                         answer_slot.html(ui.typing_html(settings.PLAN_WAITING_LOCAL))
-                        plan = result.plan_call()
+                        plan = ui.interruptible(result.plan_call, answer_slot, settings.PLAN_WAITING_LOCAL)
                 except Exception as error:     # write_session_text falls back to template questions; this is a last resort
                     st.session_state.messages.append({"role": "assistant", "content": f"Could not write the plan: {error}",
                                                       "failed": True})
@@ -285,8 +294,10 @@ if question:
             else:
                 answer_slot.html(ui.typing_html(settings.UI_TYPING_LOCAL))     # dots until the first words arrive
                 received: list[str] = []         # the answer as written; while streaming, Mermaid is shown as code (diagrams.py)
-                answer_slot.write_stream(diagrams.hold_while_streaming(result.answer_stream, received))   # same slot: replaced below
+                stream = ui.first_piece_interruptible(iter(result.answer_stream), answer_slot, settings.UI_TYPING_LOCAL)
+                answer_slot.write_stream(diagrams.hold_while_streaming(stream, received))   # same slot: replaced below
                 answer = "".join(received)
+            stop_slot.empty()                 # the answer is here: nothing left to stop
             sources = sources_of(result.chunks)
             # Coach mode (a task request): cap any long code block, whatever the model did with the instruction.
             if result.coach_mode and not failed:

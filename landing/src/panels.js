@@ -37,11 +37,11 @@ const MOCKS = {
   topics: () => `
     <div class="mm-topics">
       <svg viewBox="0 0 336 150" aria-hidden="true">
-        <g stroke="rgba(216,180,96,.4)" stroke-width="1" fill="none">
+        <g style="stroke: rgb(var(--gold-rgb) / .4)" stroke-width="1" fill="none">
           <path d="M168 76 L44 26 M168 76 L290 24 M168 76 L50 126 M168 76 L286 124 M168 76 L168 140" />
           <circle cx="168" cy="76" r="22" stroke-dasharray="2 4" />
         </g>
-        <circle cx="168" cy="76" r="6" fill="#d8b460" />
+        <circle cx="168" cy="76" r="6" style="fill: var(--gold)" />
       </svg>
       <span style="left:6px;top:12px">SQL</span>
       <span style="left:252px;top:10px">ETL / ELT</span>

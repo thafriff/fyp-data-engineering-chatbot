@@ -135,11 +135,12 @@ def _remove(number: int) -> None:
 
 def above_input(slot, model: str) -> None:
     """Above the chat box (slot = a placeholder in st.bottom made before st.chat_input): the warning, which theme.css shows only
-    while a file is being attached, and one chip per file of this session with an x that removes it. Filled at the end of the run,
-    so it already shows the files indexed in this run."""
+    while a file is being attached, the note about a refused file (the same way), and one chip per file of this session with an x that
+    removes it. Filled at the end of the run, so it already shows the files indexed in this run."""
     uploads = session_uploads()
     with slot.container(key="ui_attach"):
-        st.html(f'<p class="ui-attach-note" aria-live="polite">{escape(warning(model))}</p>')
+        st.html(f'<p class="ui-attach-note" aria-live="polite">{escape(warning(model))}</p>'
+                f'<p class="ui-attach-error">{escape(settings.UPLOAD_REFUSED_NOTE)}</p>')     # shown by theme.css for a refused file
         if not uploads.files:
             return
         with st.container(key="ui_attached", horizontal=True, vertical_alignment="center"):

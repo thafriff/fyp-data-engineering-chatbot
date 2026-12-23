@@ -62,6 +62,36 @@ button:disabled, button:disabled :is(p, span, [data-testid="stIconMaterial"]) { 
 
 /* The help icon (?) next to a widget label: the dark theme draws its outline in ivory, invisible on the light paper */
 [data-testid="stTooltipIcon"] svg { stroke: var(--ui-subtle) !important; }
+/* ... and its message (usability check, 2026-12-23): the box stayed near-black under ink text */
+[data-testid="stTooltipContent"] { background: var(--ui-surface) !important; color: var(--ui-text) !important; border: 1px solid var(--ui-border-strong); }
+
+/* Usability check, 2026-12-23: parts still drawn in the dark theme's ivory. The arrow of a select box; the name, size and x of a file
+   waiting in the chat box (a refused file keeps its red, darker on paper). */
+[data-testid="stSelectbox"] button svg { color: var(--ui-muted) !important; }
+/* The open list of a select box is drawn outside the page, so it stayed black */
+[data-testid="stSelectboxVirtualDropdown"] {
+  background: var(--ui-surface) !important; border: 1px solid var(--ui-border-strong) !important; box-shadow: var(--ui-shadow-deep);
+}
+[data-testid="stSelectboxVirtualDropdown"], [data-testid="stSelectboxVirtualDropdown"] * { color: var(--ui-text) !important; }
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(:hover, [data-focused], [aria-selected="true"]) > div { background: var(--ui-raised) !important; }
+[data-testid="stFileChip"], [data-testid="stFileChipName"] { color: var(--ui-text) !important; }
+[data-testid="stFileChipName"] + div, [data-testid="stFileChipDeleteBtn"] :is(button, svg) { color: var(--ui-subtle) !important; }
+[data-testid="stFileChip"][aria-invalid="true"] [data-testid="stFileChipDeleteBtn"] :is(button, svg) { color: var(--ui-error-text) !important; }
+
+/* Found by drawing every element the app uses on one light page: the "Loading the knowledge base" box (first message after a start), the
+   empty part of the upload progress bar, the small toolbar over a table, and thin lines in the dark theme's border colour */
+[data-testid="stSpinner"], [data-testid="stSpinner"] > div { background: transparent !important; }
+[data-testid="stSpinnerIcon"] { border-color: var(--ui-border-strong) !important; border-top-color: var(--ui-gold) !important; }
+[data-testid="stProgressBarTrack"] { background: var(--ui-border) !important; }
+[data-testid="stElementToolbarButtonContainer"] { background: var(--ui-surface) !important; border: 1px solid var(--ui-border-strong) !important; }
+[data-testid="stElementToolbar"] :is(button, svg) { color: var(--ui-muted) !important; }
+[data-testid="stExpanderDetails"], [data-testid="stMarkdownContainer"] tr, [data-testid="stApp"] button:disabled { border-color: var(--ui-border) !important; }
+
+/* The current page and the current chat in the sidebar: a stronger gold than in dark mode, where the same tint stands out by itself */
+.st-key-ui_nav_current [data-testid="stPageLink"] a, .st-key-ui_nav_current [data-testid="stPageLink"] a:hover,
+.st-key-ui_chatrow_current, .st-key-ui_chatrow_current:hover {      /* also under the mouse, where it is right after the click */
+  background: linear-gradient(90deg, rgba(210, 172, 85, .5), rgba(210, 172, 85, .22)); border-color: var(--ui-gold);
+}
 
 /* Segmented controls (the Topics & sources view switch) and pills (the topic buttons on the Study plan and Quiz pages): the dark
    theme paints the unselected buttons black */

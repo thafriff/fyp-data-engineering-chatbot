@@ -1,0 +1,4062 @@
+{
+ "meta": {
+  "systems": {
+   "deepseek-flash": "Cloud, deployed default",
+   "claude-sonnet-5-5": "Cloud, student-preferred",
+   "qwen3.5:2b": "Offline"
+  },
+  "resamples": 10000,
+  "seed": 42,
+  "judges": {
+   "main": "gemini-3.8-flash",
+   "cross": "gpt-5.4"
+  },
+  "registered_at": "2026-12-22T17:34:07+00:00",
+  "judgements": 1270,
+  "judge_calls": 2574,
+  "spend_usd": {
+   "anthropic": 1.2694,
+   "deepseek": 0.1127,
+   "google": 2.4268,
+   "openai": 0.2443
+  },
+  "spend_total_usd": 4.0532
+ },
+ "retrieval": {
+  "overall": {
+   "n": 100,
+   "hit@1": 0.83,
+   "hit@3": 0.95,
+   "hit@5": 0.97,
+   "mrr": 0.8919
+  },
+  "as_typed": {
+   "n": 100,
+   "hit@1": 0.83,
+   "hit@3": 0.95,
+   "hit@5": 0.97,
+   "mrr": 0.8919
+  },
+  "search_text_changed": [
+   "Q100"
+  ],
+  "top5_differs_from_answers": [],
+  "missed_in_top5": [
+   "Q56",
+   "Q58",
+   "Q79"
+  ],
+  "by_topic": {
+   "Data Warehousing": {
+    "n": 21,
+    "hit@1": 0.9048,
+    "hit@3": 0.9524,
+    "hit@5": 1.0,
+    "mrr": 0.9381
+   },
+   "Data Processing": {
+    "n": 20,
+    "hit@1": 0.75,
+    "hit@3": 0.9,
+    "hit@5": 0.9,
+    "mrr": 0.8313
+   },
+   "SQL": {
+    "n": 18,
+    "hit@1": 0.8333,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.8981
+   },
+   "Data Pipelines": {
+    "n": 13,
+    "hit@1": 0.7692,
+    "hit@3": 0.9231,
+    "hit@5": 0.9231,
+    "mrr": 0.8462
+   },
+   "Data Cleaning": {
+    "n": 9,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 1.0
+   },
+   "Big Data": {
+    "n": 8,
+    "hit@1": 0.75,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.875
+   },
+   "Data Quality": {
+    "n": 7,
+    "hit@1": 0.7143,
+    "hit@3": 0.8571,
+    "hit@5": 1.0,
+    "mrr": 0.8143
+   },
+   "ETL/ELT": {
+    "n": 4,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 1.0
+   }
+  },
+  "by_type": {
+   "definitional": {
+    "n": 45,
+    "hit@1": 0.8889,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.9407
+   },
+   "conceptual": {
+    "n": 41,
+    "hit@1": 0.8537,
+    "hit@3": 0.9268,
+    "hit@5": 0.9512,
+    "mrr": 0.8941
+   },
+   "procedural": {
+    "n": 14,
+    "hit@1": 0.5714,
+    "hit@3": 0.8571,
+    "hit@5": 0.9286,
+    "mrr": 0.7286
+   }
+  },
+  "core_points": {
+   "total": 290,
+   "reachable": 247,
+   "questions_with_a_missing_one": 22,
+   "questions_with_none": [
+    "Q32",
+    "Q44",
+    "Q56",
+    "Q58",
+    "Q79",
+    "Q90"
+   ]
+  }
+ },
+ "context": {
+  "context_precision": {
+   "n": 100,
+   "mean": 0.8446,
+   "ci95": [
+    0.7993,
+    0.8856
+   ]
+  },
+  "context_recall": {
+   "n": 100,
+   "mean": 0.8605,
+   "ci95": [
+    0.813,
+    0.903
+   ]
+  }
+ },
+ "systems": {
+  "deepseek-flash": {
+   "scores": {
+    "accuracy": {
+     "n": 94,
+     "mean": 4.9787,
+     "ci95": [
+      4.9468,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": 4.68,
+     "ci95": [
+      4.51,
+      4.82
+     ]
+    },
+    "completeness": {
+     "n": 100,
+     "mean": 4.4,
+     "ci95": [
+      4.23,
+      4.56
+     ]
+    },
+    "relevance": {
+     "n": 100,
+     "mean": 4.96,
+     "ci95": [
+      4.91,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": 4.86,
+     "ci95": [
+      4.77,
+      4.93
+     ]
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.9038,
+     "ci95": [
+      0.8784,
+      0.9265
+     ]
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": 0.9283,
+     "ci95": [
+      0.916,
+      0.94
+     ]
+    }
+   },
+   "automatic": {
+    "answers": 100,
+    "with_a_valid_citation": 100,
+    "citations": 945,
+    "outside_the_excerpts": 0,
+    "malformed": 0,
+    "fallback_used": 0,
+    "cut_at_the_cap": 0,
+    "median_seconds": 1.4,
+    "mean_seconds": 1.4,
+    "usd_per_100_answers": 0.0821
+   }
+  },
+  "claude-sonnet-5-5": {
+   "scores": {
+    "accuracy": {
+     "n": 94,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": 4.72,
+     "ci95": [
+      4.57,
+      4.85
+     ]
+    },
+    "completeness": {
+     "n": 100,
+     "mean": 4.48,
+     "ci95": [
+      4.32,
+      4.63
+     ]
+    },
+    "relevance": {
+     "n": 100,
+     "mean": 4.98,
+     "ci95": [
+      4.95,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": 4.9,
+     "ci95": [
+      4.82,
+      4.96
+     ]
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.9021,
+     "ci95": [
+      0.8733,
+      0.9286
+     ]
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": 0.9346,
+     "ci95": [
+      0.9235,
+      0.9452
+     ]
+    }
+   },
+   "automatic": {
+    "answers": 100,
+    "with_a_valid_citation": 100,
+    "citations": 985,
+    "outside_the_excerpts": 0,
+    "malformed": 0,
+    "fallback_used": 0,
+    "cut_at_the_cap": 0,
+    "median_seconds": 3.5,
+    "mean_seconds": 3.5,
+    "usd_per_100_answers": 0.9104
+   }
+  },
+  "qwen3.5:2b": {
+   "scores": {
+    "accuracy": {
+     "n": 94,
+     "mean": 4.6809,
+     "ci95": [
+      4.5,
+      4.8298
+     ]
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": 4.4,
+     "ci95": [
+      4.18,
+      4.6
+     ]
+    },
+    "completeness": {
+     "n": 100,
+     "mean": 4.03,
+     "ci95": [
+      3.86,
+      4.19
+     ]
+    },
+    "relevance": {
+     "n": 100,
+     "mean": 4.81,
+     "ci95": [
+      4.7,
+      4.9
+     ]
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 4.86,
+     "ci95": [
+      4.76,
+      4.94
+     ]
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": 4.61,
+     "ci95": [
+      4.46,
+      4.75
+     ]
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 4.67,
+     "ci95": [
+      4.54,
+      4.79
+     ]
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.7301,
+     "ci95": [
+      0.6905,
+      0.7679
+     ]
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": 0.9402,
+     "ci95": [
+      0.9302,
+      0.9499
+     ]
+    }
+   },
+   "automatic": {
+    "answers": 100,
+    "with_a_valid_citation": 100,
+    "citations": 879,
+    "outside_the_excerpts": 8,
+    "malformed": 0,
+    "fallback_used": 0,
+    "cut_at_the_cap": 1,
+    "median_seconds": 18.0,
+    "mean_seconds": 18.3,
+    "usd_per_100_answers": 0.0
+   }
+  }
+ },
+ "paired": [
+  {
+   "a": "deepseek-flash",
+   "b": "claude-sonnet-5-5",
+   "exploratory": true,
+   "measures": {
+    "accuracy": {
+     "n": 94,
+     "mean": -0.0213,
+     "ci95": [
+      -0.0532,
+      0.0
+     ],
+     "clear": false
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": -0.04,
+     "ci95": [
+      -0.1,
+      0.02
+     ],
+     "clear": false
+    },
+    "completeness": {
+     "n": 100,
+     "mean": -0.08,
+     "ci95": [
+      -0.15,
+      -0.02
+     ],
+     "clear": true
+    },
+    "relevance": {
+     "n": 100,
+     "mean": -0.02,
+     "ci95": [
+      -0.06,
+      0.0
+     ],
+     "clear": false
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": -0.04,
+     "ci95": [
+      -0.08,
+      -0.01
+     ],
+     "clear": true
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "clear": false
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.0017,
+     "ci95": [
+      -0.0169,
+      0.0205
+     ],
+     "clear": false
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": -0.0063,
+     "ci95": [
+      -0.0122,
+      -0.0004
+     ],
+     "clear": true
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash",
+   "b": "qwen3.5:2b",
+   "exploratory": false,
+   "measures": {
+    "accuracy": {
+     "n": 94,
+     "mean": 0.2979,
+     "ci95": [
+      0.1489,
+      0.4684
+     ],
+     "clear": true
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": 0.28,
+     "ci95": [
+      0.12,
+      0.45
+     ],
+     "clear": true
+    },
+    "completeness": {
+     "n": 100,
+     "mean": 0.37,
+     "ci95": [
+      0.25,
+      0.5
+     ],
+     "clear": true
+    },
+    "relevance": {
+     "n": 100,
+     "mean": 0.15,
+     "ci95": [
+      0.08,
+      0.24
+     ],
+     "clear": true
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 0.14,
+     "ci95": [
+      0.06,
+      0.24
+     ],
+     "clear": true
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": 0.25,
+     "ci95": [
+      0.15,
+      0.36
+     ],
+     "clear": true
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 0.33,
+     "ci95": [
+      0.21,
+      0.46
+     ],
+     "clear": true
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.1737,
+     "ci95": [
+      0.137,
+      0.2119
+     ],
+     "clear": true
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": -0.0119,
+     "ci95": [
+      -0.0226,
+      -0.0023
+     ],
+     "clear": true
+    }
+   }
+  },
+  {
+   "a": "claude-sonnet-5-5",
+   "b": "qwen3.5:2b",
+   "exploratory": false,
+   "measures": {
+    "accuracy": {
+     "n": 94,
+     "mean": 0.3191,
+     "ci95": [
+      0.1702,
+      0.5
+     ],
+     "clear": true
+    },
+    "accuracy_all": {
+     "n": 100,
+     "mean": 0.32,
+     "ci95": [
+      0.16,
+      0.49
+     ],
+     "clear": true
+    },
+    "completeness": {
+     "n": 100,
+     "mean": 0.45,
+     "ci95": [
+      0.33,
+      0.58
+     ],
+     "clear": true
+    },
+    "relevance": {
+     "n": 100,
+     "mean": 0.17,
+     "ci95": [
+      0.08,
+      0.27
+     ],
+     "clear": true
+    },
+    "clarity": {
+     "n": 100,
+     "mean": 0.14,
+     "ci95": [
+      0.06,
+      0.24
+     ],
+     "clear": true
+    },
+    "usefulness": {
+     "n": 100,
+     "mean": 0.29,
+     "ci95": [
+      0.18,
+      0.41
+     ],
+     "clear": true
+    },
+    "alignment": {
+     "n": 100,
+     "mean": 0.33,
+     "ci95": [
+      0.21,
+      0.46
+     ],
+     "clear": true
+    },
+    "faithfulness": {
+     "n": 100,
+     "mean": 0.172,
+     "ci95": [
+      0.1367,
+      0.2081
+     ],
+     "clear": true
+    },
+    "answer_relevance": {
+     "n": 100,
+     "mean": -0.0056,
+     "ci95": [
+      -0.0154,
+      0.0037
+     ],
+     "clear": false
+    }
+   }
+  }
+ ],
+ "by_topic": {
+  "Data Warehousing": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 20,
+     "mean": 4.95,
+     "ci95": [
+      4.85,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 21,
+     "mean": 4.6667,
+     "ci95": [
+      4.1905,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 21,
+     "mean": 4.4762,
+     "ci95": [
+      4.0476,
+      4.8095
+     ]
+    },
+    "relevance": {
+     "n": 21,
+     "mean": 4.9524,
+     "ci95": [
+      4.8571,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 21,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 21,
+     "mean": 4.8571,
+     "ci95": [
+      4.619,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 21,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 21,
+     "mean": 0.861,
+     "ci95": [
+      0.771,
+      0.9256
+     ]
+    },
+    "answer_relevance": {
+     "n": 21,
+     "mean": 0.9461,
+     "ci95": [
+      0.9251,
+      0.9648
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 21,
+     "mean": 4.8095,
+     "ci95": [
+      4.4762,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 21,
+     "mean": 4.619,
+     "ci95": [
+      4.2381,
+      4.9048
+     ]
+    },
+    "relevance": {
+     "n": 21,
+     "mean": 4.9524,
+     "ci95": [
+      4.8571,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 21,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 21,
+     "mean": 4.9048,
+     "ci95": [
+      4.7143,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 21,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 21,
+     "mean": 0.8875,
+     "ci95": [
+      0.8128,
+      0.9448
+     ]
+    },
+    "answer_relevance": {
+     "n": 21,
+     "mean": 0.9475,
+     "ci95": [
+      0.9255,
+      0.9663
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 20,
+     "mean": 4.7,
+     "ci95": [
+      4.4,
+      4.95
+     ]
+    },
+    "accuracy_all": {
+     "n": 21,
+     "mean": 4.5238,
+     "ci95": [
+      4.0476,
+      4.9048
+     ]
+    },
+    "completeness": {
+     "n": 21,
+     "mean": 4.1905,
+     "ci95": [
+      3.8095,
+      4.5714
+     ]
+    },
+    "relevance": {
+     "n": 21,
+     "mean": 4.8571,
+     "ci95": [
+      4.7143,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 21,
+     "mean": 4.8095,
+     "ci95": [
+      4.4762,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 21,
+     "mean": 4.619,
+     "ci95": [
+      4.2381,
+      4.9048
+     ]
+    },
+    "alignment": {
+     "n": 21,
+     "mean": 4.619,
+     "ci95": [
+      4.381,
+      4.8571
+     ]
+    },
+    "faithfulness": {
+     "n": 21,
+     "mean": 0.7175,
+     "ci95": [
+      0.6229,
+      0.8008
+     ]
+    },
+    "answer_relevance": {
+     "n": 21,
+     "mean": 0.9512,
+     "ci95": [
+      0.9352,
+      0.9668
+     ]
+    }
+   }
+  },
+  "Data Processing": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 17,
+     "mean": 4.9412,
+     "ci95": [
+      4.8235,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 20,
+     "mean": 4.55,
+     "ci95": [
+      4.1,
+      4.9
+     ]
+    },
+    "completeness": {
+     "n": 20,
+     "mean": 4.25,
+     "ci95": [
+      3.85,
+      4.6
+     ]
+    },
+    "relevance": {
+     "n": 20,
+     "mean": 4.9,
+     "ci95": [
+      4.7,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 20,
+     "mean": 4.8,
+     "ci95": [
+      4.55,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 20,
+     "mean": 0.9363,
+     "ci95": [
+      0.9016,
+      0.9686
+     ]
+    },
+    "answer_relevance": {
+     "n": 20,
+     "mean": 0.9228,
+     "ci95": [
+      0.8976,
+      0.9476
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 17,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 20,
+     "mean": 4.6,
+     "ci95": [
+      4.2,
+      4.9
+     ]
+    },
+    "completeness": {
+     "n": 20,
+     "mean": 4.3,
+     "ci95": [
+      3.9,
+      4.65
+     ]
+    },
+    "relevance": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 20,
+     "mean": 4.85,
+     "ci95": [
+      4.7,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 20,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 20,
+     "mean": 0.9343,
+     "ci95": [
+      0.8799,
+      0.9785
+     ]
+    },
+    "answer_relevance": {
+     "n": 20,
+     "mean": 0.9248,
+     "ci95": [
+      0.8993,
+      0.9486
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 17,
+     "mean": 4.8235,
+     "ci95": [
+      4.5294,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 20,
+     "mean": 4.3,
+     "ci95": [
+      3.75,
+      4.75
+     ]
+    },
+    "completeness": {
+     "n": 20,
+     "mean": 3.75,
+     "ci95": [
+      3.35,
+      4.15
+     ]
+    },
+    "relevance": {
+     "n": 20,
+     "mean": 4.8,
+     "ci95": [
+      4.45,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 20,
+     "mean": 4.85,
+     "ci95": [
+      4.6,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 20,
+     "mean": 4.5,
+     "ci95": [
+      4.1,
+      4.8
+     ]
+    },
+    "alignment": {
+     "n": 20,
+     "mean": 4.75,
+     "ci95": [
+      4.4,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 20,
+     "mean": 0.7376,
+     "ci95": [
+      0.6574,
+      0.8111
+     ]
+    },
+    "answer_relevance": {
+     "n": 20,
+     "mean": 0.9513,
+     "ci95": [
+      0.9355,
+      0.9668
+     ]
+    }
+   }
+  },
+  "SQL": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 18,
+     "mean": 4.7222,
+     "ci95": [
+      4.3889,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 18,
+     "mean": 4.3889,
+     "ci95": [
+      4.0,
+      4.7222
+     ]
+    },
+    "relevance": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 18,
+     "mean": 4.8889,
+     "ci95": [
+      4.7222,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 18,
+     "mean": 0.9128,
+     "ci95": [
+      0.8585,
+      0.96
+     ]
+    },
+    "answer_relevance": {
+     "n": 18,
+     "mean": 0.9341,
+     "ci95": [
+      0.9109,
+      0.9564
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 18,
+     "mean": 4.7222,
+     "ci95": [
+      4.3889,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 18,
+     "mean": 4.4444,
+     "ci95": [
+      4.0556,
+      4.7778
+     ]
+    },
+    "relevance": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 18,
+     "mean": 4.9444,
+     "ci95": [
+      4.8333,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 18,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 18,
+     "mean": 0.8948,
+     "ci95": [
+      0.8181,
+      0.961
+     ]
+    },
+    "answer_relevance": {
+     "n": 18,
+     "mean": 0.9343,
+     "ci95": [
+      0.9073,
+      0.9592
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 18,
+     "mean": 4.4444,
+     "ci95": [
+      3.8889,
+      4.8889
+     ]
+    },
+    "accuracy_all": {
+     "n": 18,
+     "mean": 4.1667,
+     "ci95": [
+      3.5,
+      4.7222
+     ]
+    },
+    "completeness": {
+     "n": 18,
+     "mean": 3.9444,
+     "ci95": [
+      3.5556,
+      4.3333
+     ]
+    },
+    "relevance": {
+     "n": 18,
+     "mean": 4.7222,
+     "ci95": [
+      4.4444,
+      4.9444
+     ]
+    },
+    "clarity": {
+     "n": 18,
+     "mean": 4.7778,
+     "ci95": [
+      4.5556,
+      4.9444
+     ]
+    },
+    "usefulness": {
+     "n": 18,
+     "mean": 4.5556,
+     "ci95": [
+      4.1667,
+      4.8889
+     ]
+    },
+    "alignment": {
+     "n": 18,
+     "mean": 4.5556,
+     "ci95": [
+      4.2222,
+      4.8333
+     ]
+    },
+    "faithfulness": {
+     "n": 18,
+     "mean": 0.7117,
+     "ci95": [
+      0.6233,
+      0.7996
+     ]
+    },
+    "answer_relevance": {
+     "n": 18,
+     "mean": 0.9305,
+     "ci95": [
+      0.903,
+      0.9549
+     ]
+    }
+   }
+  },
+  "Data Pipelines": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 12,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 13,
+     "mean": 4.6154,
+     "ci95": [
+      4.0769,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 13,
+     "mean": 4.4615,
+     "ci95": [
+      3.9231,
+      4.9231
+     ]
+    },
+    "relevance": {
+     "n": 13,
+     "mean": 4.9231,
+     "ci95": [
+      4.7692,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 13,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 13,
+     "mean": 4.8462,
+     "ci95": [
+      4.5385,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 13,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 13,
+     "mean": 0.8756,
+     "ci95": [
+      0.8185,
+      0.9309
+     ]
+    },
+    "answer_relevance": {
+     "n": 13,
+     "mean": 0.8973,
+     "ci95": [
+      0.8487,
+      0.9374
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 12,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 13,
+     "mean": 4.6154,
+     "ci95": [
+      4.0769,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 13,
+     "mean": 4.5385,
+     "ci95": [
+      4.0,
+      5.0
+     ]
+    },
+    "relevance": {
+     "n": 13,
+     "mean": 4.9231,
+     "ci95": [
+      4.7692,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 13,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 13,
+     "mean": 4.8462,
+     "ci95": [
+      4.5385,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 13,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 13,
+     "mean": 0.8943,
+     "ci95": [
+      0.8257,
+      0.9554
+     ]
+    },
+    "answer_relevance": {
+     "n": 13,
+     "mean": 0.9151,
+     "ci95": [
+      0.8788,
+      0.9473
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 12,
+     "mean": 4.75,
+     "ci95": [
+      4.3333,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 13,
+     "mean": 4.3846,
+     "ci95": [
+      3.7692,
+      4.8462
+     ]
+    },
+    "completeness": {
+     "n": 13,
+     "mean": 4.0769,
+     "ci95": [
+      3.6154,
+      4.4615
+     ]
+    },
+    "relevance": {
+     "n": 13,
+     "mean": 4.6154,
+     "ci95": [
+      4.2308,
+      4.9231
+     ]
+    },
+    "clarity": {
+     "n": 13,
+     "mean": 4.9231,
+     "ci95": [
+      4.7692,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 13,
+     "mean": 4.4615,
+     "ci95": [
+      3.9231,
+      4.9231
+     ]
+    },
+    "alignment": {
+     "n": 13,
+     "mean": 4.5385,
+     "ci95": [
+      4.0769,
+      4.9231
+     ]
+    },
+    "faithfulness": {
+     "n": 13,
+     "mean": 0.7257,
+     "ci95": [
+      0.5915,
+      0.8514
+     ]
+    },
+    "answer_relevance": {
+     "n": 13,
+     "mean": 0.9319,
+     "ci95": [
+      0.8959,
+      0.9627
+     ]
+    }
+   }
+  },
+  "Data Cleaning": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 9,
+     "mean": 4.5556,
+     "ci95": [
+      4.1111,
+      5.0
+     ]
+    },
+    "relevance": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 9,
+     "mean": 0.9084,
+     "ci95": [
+      0.8354,
+      0.9704
+     ]
+    },
+    "answer_relevance": {
+     "n": 9,
+     "mean": 0.9338,
+     "ci95": [
+      0.909,
+      0.9597
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 9,
+     "mean": 4.5556,
+     "ci95": [
+      4.1111,
+      5.0
+     ]
+    },
+    "relevance": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 9,
+     "mean": 0.8704,
+     "ci95": [
+      0.7533,
+      0.966
+     ]
+    },
+    "answer_relevance": {
+     "n": 9,
+     "mean": 0.9397,
+     "ci95": [
+      0.919,
+      0.96
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 9,
+     "mean": 4.3333,
+     "ci95": [
+      3.7778,
+      4.7778
+     ]
+    },
+    "relevance": {
+     "n": 9,
+     "mean": 4.8889,
+     "ci95": [
+      4.6667,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 9,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 9,
+     "mean": 0.7045,
+     "ci95": [
+      0.5675,
+      0.8215
+     ]
+    },
+    "answer_relevance": {
+     "n": 9,
+     "mean": 0.9318,
+     "ci95": [
+      0.9006,
+      0.9633
+     ]
+    }
+   }
+  },
+  "Big Data": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 8,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 8,
+     "mean": 4.625,
+     "ci95": [
+      4.25,
+      4.875
+     ]
+    },
+    "relevance": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 8,
+     "mean": 4.875,
+     "ci95": [
+      4.625,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 8,
+     "mean": 0.9101,
+     "ci95": [
+      0.8265,
+      0.9833
+     ]
+    },
+    "answer_relevance": {
+     "n": 8,
+     "mean": 0.915,
+     "ci95": [
+      0.8644,
+      0.9582
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 8,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 8,
+     "mean": 4.625,
+     "ci95": [
+      4.25,
+      4.875
+     ]
+    },
+    "relevance": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 8,
+     "mean": 4.875,
+     "ci95": [
+      4.625,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 8,
+     "mean": 0.8508,
+     "ci95": [
+      0.7222,
+      0.9567
+     ]
+    },
+    "answer_relevance": {
+     "n": 8,
+     "mean": 0.9398,
+     "ci95": [
+      0.8954,
+      0.969
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 7,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 8,
+     "mean": 4.5,
+     "ci95": [
+      4.0,
+      4.875
+     ]
+    },
+    "completeness": {
+     "n": 8,
+     "mean": 4.25,
+     "ci95": [
+      4.0,
+      4.625
+     ]
+    },
+    "relevance": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 8,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 8,
+     "mean": 4.75,
+     "ci95": [
+      4.375,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 8,
+     "mean": 4.875,
+     "ci95": [
+      4.625,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 8,
+     "mean": 0.7354,
+     "ci95": [
+      0.6089,
+      0.8409
+     ]
+    },
+    "answer_relevance": {
+     "n": 8,
+     "mean": 0.9451,
+     "ci95": [
+      0.9185,
+      0.9674
+     ]
+    }
+   }
+  },
+  "Data Quality": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 7,
+     "mean": 4.5714,
+     "ci95": [
+      4.0,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 7,
+     "mean": 3.8571,
+     "ci95": [
+      3.2857,
+      4.4286
+     ]
+    },
+    "relevance": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 7,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 7,
+     "mean": 0.9099,
+     "ci95": [
+      0.8381,
+      0.9675
+     ]
+    },
+    "answer_relevance": {
+     "n": 7,
+     "mean": 0.9359,
+     "ci95": [
+      0.8814,
+      0.9765
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 7,
+     "mean": 4.5714,
+     "ci95": [
+      3.7143,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 7,
+     "mean": 4.1429,
+     "ci95": [
+      3.5714,
+      4.7143
+     ]
+    },
+    "relevance": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 7,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 7,
+     "mean": 0.9305,
+     "ci95": [
+      0.8496,
+      0.9821
+     ]
+    },
+    "answer_relevance": {
+     "n": 7,
+     "mean": 0.9358,
+     "ci95": [
+      0.8858,
+      0.9759
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 7,
+     "mean": 4.7143,
+     "ci95": [
+      4.1429,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 7,
+     "mean": 4.4286,
+     "ci95": [
+      3.85,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 7,
+     "mean": 3.8571,
+     "ci95": [
+      3.4286,
+      4.2857
+     ]
+    },
+    "relevance": {
+     "n": 7,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 7,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 7,
+     "mean": 4.7143,
+     "ci95": [
+      4.425,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 7,
+     "mean": 4.7143,
+     "ci95": [
+      4.4286,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 7,
+     "mean": 0.7877,
+     "ci95": [
+      0.6894,
+      0.8887
+     ]
+    },
+    "answer_relevance": {
+     "n": 7,
+     "mean": 0.9214,
+     "ci95": [
+      0.8712,
+      0.9669
+     ]
+    }
+   }
+  },
+  "ETL/ELT": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "relevance": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 4,
+     "mean": 0.9844,
+     "ci95": [
+      0.9531,
+      1.0
+     ]
+    },
+    "answer_relevance": {
+     "n": 4,
+     "mean": 0.9383,
+     "ci95": [
+      0.8653,
+      0.9822
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "relevance": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 4,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 4,
+     "mean": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "answer_relevance": {
+     "n": 4,
+     "mean": 0.9582,
+     "ci95": [
+      0.9146,
+      0.9853
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 4,
+     "mean": 3.75,
+     "ci95": [
+      2.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 4,
+     "mean": 3.75,
+     "ci95": [
+      2.0,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 4,
+     "mean": 4.0,
+     "ci95": [
+      3.25,
+      4.75
+     ]
+    },
+    "relevance": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 4,
+     "mean": 4.75,
+     "ci95": [
+      4.25,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 4,
+     "mean": 4.5,
+     "ci95": [
+      3.5,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 4,
+     "mean": 4.25,
+     "ci95": [
+      3.5,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 4,
+     "mean": 0.8032,
+     "ci95": [
+      0.6449,
+      0.9615
+     ]
+    },
+    "answer_relevance": {
+     "n": 4,
+     "mean": 0.9397,
+     "ci95": [
+      0.8932,
+      0.9847
+     ]
+    }
+   }
+  }
+ },
+ "by_type": {
+  "definitional": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 43,
+     "mean": 4.9767,
+     "ci95": [
+      4.9302,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 45,
+     "mean": 4.6667,
+     "ci95": [
+      4.4444,
+      4.8667
+     ]
+    },
+    "completeness": {
+     "n": 45,
+     "mean": 4.4222,
+     "ci95": [
+      4.1778,
+      4.6667
+     ]
+    },
+    "relevance": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 45,
+     "mean": 4.8889,
+     "ci95": [
+      4.8,
+      4.9778
+     ]
+    },
+    "alignment": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 45,
+     "mean": 0.8947,
+     "ci95": [
+      0.8458,
+      0.9339
+     ]
+    },
+    "answer_relevance": {
+     "n": 45,
+     "mean": 0.9165,
+     "ci95": [
+      0.8999,
+      0.9321
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 43,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 45,
+     "mean": 4.6889,
+     "ci95": [
+      4.4444,
+      4.8889
+     ]
+    },
+    "completeness": {
+     "n": 45,
+     "mean": 4.4889,
+     "ci95": [
+      4.2667,
+      4.7111
+     ]
+    },
+    "relevance": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 45,
+     "mean": 4.9556,
+     "ci95": [
+      4.8889,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 45,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 45,
+     "mean": 0.9045,
+     "ci95": [
+      0.8538,
+      0.9482
+     ]
+    },
+    "answer_relevance": {
+     "n": 45,
+     "mean": 0.9253,
+     "ci95": [
+      0.9095,
+      0.9403
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 43,
+     "mean": 4.5116,
+     "ci95": [
+      4.2326,
+      4.7674
+     ]
+    },
+    "accuracy_all": {
+     "n": 45,
+     "mean": 4.2889,
+     "ci95": [
+      3.9556,
+      4.6
+     ]
+    },
+    "completeness": {
+     "n": 45,
+     "mean": 4.1556,
+     "ci95": [
+      3.9333,
+      4.3778
+     ]
+    },
+    "relevance": {
+     "n": 45,
+     "mean": 4.8889,
+     "ci95": [
+      4.7778,
+      4.9778
+     ]
+    },
+    "clarity": {
+     "n": 45,
+     "mean": 4.8444,
+     "ci95": [
+      4.6667,
+      4.9778
+     ]
+    },
+    "usefulness": {
+     "n": 45,
+     "mean": 4.6222,
+     "ci95": [
+      4.4444,
+      4.8
+     ]
+    },
+    "alignment": {
+     "n": 45,
+     "mean": 4.6444,
+     "ci95": [
+      4.4444,
+      4.8222
+     ]
+    },
+    "faithfulness": {
+     "n": 45,
+     "mean": 0.7185,
+     "ci95": [
+      0.6593,
+      0.7741
+     ]
+    },
+    "answer_relevance": {
+     "n": 45,
+     "mean": 0.9173,
+     "ci95": [
+      0.9008,
+      0.9327
+     ]
+    }
+   }
+  },
+  "conceptual": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 38,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 41,
+     "mean": 4.7073,
+     "ci95": [
+      4.4146,
+      4.9512
+     ]
+    },
+    "completeness": {
+     "n": 41,
+     "mean": 4.3902,
+     "ci95": [
+      4.0976,
+      4.6341
+     ]
+    },
+    "relevance": {
+     "n": 41,
+     "mean": 4.9268,
+     "ci95": [
+      4.8049,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 41,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 41,
+     "mean": 4.8293,
+     "ci95": [
+      4.6585,
+      4.9512
+     ]
+    },
+    "alignment": {
+     "n": 41,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 41,
+     "mean": 0.9303,
+     "ci95": [
+      0.9024,
+      0.9562
+     ]
+    },
+    "answer_relevance": {
+     "n": 41,
+     "mean": 0.948,
+     "ci95": [
+      0.9306,
+      0.9637
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 38,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 41,
+     "mean": 4.7561,
+     "ci95": [
+      4.5122,
+      4.9512
+     ]
+    },
+    "completeness": {
+     "n": 41,
+     "mean": 4.439,
+     "ci95": [
+      4.1707,
+      4.6829
+     ]
+    },
+    "relevance": {
+     "n": 41,
+     "mean": 4.9756,
+     "ci95": [
+      4.9268,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 41,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 41,
+     "mean": 4.8537,
+     "ci95": [
+      4.7073,
+      4.9756
+     ]
+    },
+    "alignment": {
+     "n": 41,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 41,
+     "mean": 0.9175,
+     "ci95": [
+      0.8828,
+      0.9485
+     ]
+    },
+    "answer_relevance": {
+     "n": 41,
+     "mean": 0.9513,
+     "ci95": [
+      0.9341,
+      0.9664
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 38,
+     "mean": 4.8421,
+     "ci95": [
+      4.5789,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 41,
+     "mean": 4.4878,
+     "ci95": [
+      4.0976,
+      4.8049
+     ]
+    },
+    "completeness": {
+     "n": 41,
+     "mean": 3.9512,
+     "ci95": [
+      3.6341,
+      4.2439
+     ]
+    },
+    "relevance": {
+     "n": 41,
+     "mean": 4.7073,
+     "ci95": [
+      4.4878,
+      4.878
+     ]
+    },
+    "clarity": {
+     "n": 41,
+     "mean": 4.8537,
+     "ci95": [
+      4.7073,
+      4.9756
+     ]
+    },
+    "usefulness": {
+     "n": 41,
+     "mean": 4.5854,
+     "ci95": [
+      4.3171,
+      4.8293
+     ]
+    },
+    "alignment": {
+     "n": 41,
+     "mean": 4.6829,
+     "ci95": [
+      4.4634,
+      4.878
+     ]
+    },
+    "faithfulness": {
+     "n": 41,
+     "mean": 0.7447,
+     "ci95": [
+      0.6851,
+      0.8019
+     ]
+    },
+    "answer_relevance": {
+     "n": 41,
+     "mean": 0.9602,
+     "ci95": [
+      0.9496,
+      0.9705
+     ]
+    }
+   }
+  },
+  "procedural": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 13,
+     "mean": 4.9231,
+     "ci95": [
+      4.7692,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 14,
+     "mean": 4.6429,
+     "ci95": [
+      4.1429,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 14,
+     "mean": 4.3571,
+     "ci95": [
+      3.9286,
+      4.7143
+     ]
+    },
+    "relevance": {
+     "n": 14,
+     "mean": 4.9286,
+     "ci95": [
+      4.7857,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 14,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 14,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 14,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 14,
+     "mean": 0.8558,
+     "ci95": [
+      0.8124,
+      0.9025
+     ]
+    },
+    "answer_relevance": {
+     "n": 14,
+     "mean": 0.9088,
+     "ci95": [
+      0.8656,
+      0.9422
+     ]
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 13,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 14,
+     "mean": 4.7143,
+     "ci95": [
+      4.2143,
+      5.0
+     ]
+    },
+    "completeness": {
+     "n": 14,
+     "mean": 4.5714,
+     "ci95": [
+      4.0714,
+      4.9286
+     ]
+    },
+    "relevance": {
+     "n": 14,
+     "mean": 4.9286,
+     "ci95": [
+      4.7857,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 14,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 14,
+     "mean": 4.8571,
+     "ci95": [
+      4.5714,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 14,
+     "mean": 5.0,
+     "ci95": [
+      5.0,
+      5.0
+     ]
+    },
+    "faithfulness": {
+     "n": 14,
+     "mean": 0.8493,
+     "ci95": [
+      0.764,
+      0.9273
+     ]
+    },
+    "answer_relevance": {
+     "n": 14,
+     "mean": 0.9159,
+     "ci95": [
+      0.8853,
+      0.9408
+     ]
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 13,
+     "mean": 4.7692,
+     "ci95": [
+      4.5385,
+      5.0
+     ]
+    },
+    "accuracy_all": {
+     "n": 14,
+     "mean": 4.5,
+     "ci95": [
+      4.0,
+      4.8571
+     ]
+    },
+    "completeness": {
+     "n": 14,
+     "mean": 3.8571,
+     "ci95": [
+      3.4286,
+      4.2143
+     ]
+    },
+    "relevance": {
+     "n": 14,
+     "mean": 4.8571,
+     "ci95": [
+      4.6429,
+      5.0
+     ]
+    },
+    "clarity": {
+     "n": 14,
+     "mean": 4.9286,
+     "ci95": [
+      4.7857,
+      5.0
+     ]
+    },
+    "usefulness": {
+     "n": 14,
+     "mean": 4.6429,
+     "ci95": [
+      4.1429,
+      5.0
+     ]
+    },
+    "alignment": {
+     "n": 14,
+     "mean": 4.7143,
+     "ci95": [
+      4.5,
+      4.9286
+     ]
+    },
+    "faithfulness": {
+     "n": 14,
+     "mean": 0.7251,
+     "ci95": [
+      0.6166,
+      0.8283
+     ]
+    },
+    "answer_relevance": {
+     "n": 14,
+     "mean": 0.9551,
+     "ci95": [
+      0.9349,
+      0.9737
+     ]
+    }
+   }
+  }
+ },
+ "judge_agreement": {
+  "answers": 60,
+  "overall": {
+   "accuracy": {
+    "n": 60,
+    "exact": 50,
+    "within_1": 51,
+    "mean_difference": 0.267
+   },
+   "accuracy_all": {
+    "n": 60,
+    "exact": 47,
+    "within_1": 51,
+    "mean_difference": 0.317
+   },
+   "completeness": {
+    "n": 60,
+    "exact": 52,
+    "within_1": 60,
+    "mean_difference": 0.133
+   },
+   "relevance": {
+    "n": 60,
+    "exact": 33,
+    "within_1": 57,
+    "mean_difference": 0.467
+   },
+   "clarity": {
+    "n": 60,
+    "exact": 51,
+    "within_1": 60,
+    "mean_difference": 0.15
+   },
+   "usefulness": {
+    "n": 60,
+    "exact": 45,
+    "within_1": 60,
+    "mean_difference": 0.217
+   },
+   "alignment": {
+    "n": 60,
+    "exact": 34,
+    "within_1": 56,
+    "mean_difference": 0.5
+   },
+   "all_six": {
+    "n": 360,
+    "exact": 265,
+    "within_1": 344,
+    "mean_difference": 0.289
+   }
+  },
+  "per_system": {
+   "deepseek-flash": {
+    "accuracy": {
+     "n": 20,
+     "exact": 20,
+     "within_1": 20,
+     "mean_difference": 0
+    },
+    "accuracy_all": {
+     "n": 20,
+     "exact": 19,
+     "within_1": 20,
+     "mean_difference": 0.05
+    },
+    "completeness": {
+     "n": 20,
+     "exact": 18,
+     "within_1": 20,
+     "mean_difference": 0.1
+    },
+    "relevance": {
+     "n": 20,
+     "exact": 11,
+     "within_1": 19,
+     "mean_difference": 0.5
+    },
+    "clarity": {
+     "n": 20,
+     "exact": 19,
+     "within_1": 20,
+     "mean_difference": 0.05
+    },
+    "usefulness": {
+     "n": 20,
+     "exact": 17,
+     "within_1": 20,
+     "mean_difference": 0.15
+    },
+    "alignment": {
+     "n": 20,
+     "exact": 14,
+     "within_1": 19,
+     "mean_difference": 0.35
+    },
+    "all_six": {
+     "n": 120,
+     "exact": 99,
+     "within_1": 118,
+     "mean_difference": 0.192
+    }
+   },
+   "claude-sonnet-5-5": {
+    "accuracy": {
+     "n": 20,
+     "exact": 20,
+     "within_1": 20,
+     "mean_difference": 0
+    },
+    "accuracy_all": {
+     "n": 20,
+     "exact": 20,
+     "within_1": 20,
+     "mean_difference": 0
+    },
+    "completeness": {
+     "n": 20,
+     "exact": 19,
+     "within_1": 20,
+     "mean_difference": 0.05
+    },
+    "relevance": {
+     "n": 20,
+     "exact": 13,
+     "within_1": 19,
+     "mean_difference": 0.4
+    },
+    "clarity": {
+     "n": 20,
+     "exact": 20,
+     "within_1": 20,
+     "mean_difference": 0
+    },
+    "usefulness": {
+     "n": 20,
+     "exact": 17,
+     "within_1": 20,
+     "mean_difference": 0.15
+    },
+    "alignment": {
+     "n": 20,
+     "exact": 15,
+     "within_1": 19,
+     "mean_difference": 0.3
+    },
+    "all_six": {
+     "n": 120,
+     "exact": 104,
+     "within_1": 118,
+     "mean_difference": 0.15
+    }
+   },
+   "qwen3.5:2b": {
+    "accuracy": {
+     "n": 20,
+     "exact": 10,
+     "within_1": 11,
+     "mean_difference": 0.8
+    },
+    "accuracy_all": {
+     "n": 20,
+     "exact": 8,
+     "within_1": 11,
+     "mean_difference": 0.9
+    },
+    "completeness": {
+     "n": 20,
+     "exact": 15,
+     "within_1": 20,
+     "mean_difference": 0.25
+    },
+    "relevance": {
+     "n": 20,
+     "exact": 9,
+     "within_1": 19,
+     "mean_difference": 0.5
+    },
+    "clarity": {
+     "n": 20,
+     "exact": 12,
+     "within_1": 20,
+     "mean_difference": 0.4
+    },
+    "usefulness": {
+     "n": 20,
+     "exact": 11,
+     "within_1": 20,
+     "mean_difference": 0.35
+    },
+    "alignment": {
+     "n": 20,
+     "exact": 5,
+     "within_1": 18,
+     "mean_difference": 0.85
+    },
+    "all_six": {
+     "n": 120,
+     "exact": 62,
+     "within_1": 108,
+     "mean_difference": 0.525
+    }
+   }
+  },
+  "points": {
+   "n": 288,
+   "same": 275
+  },
+  "matrix_main_by_cross": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    7,
+    2,
+    1
+   ],
+   [
+    0,
+    0,
+    9,
+    29,
+    0
+   ],
+   [
+    0,
+    1,
+    14,
+    68,
+    229
+   ]
+  ]
+ },
+ "author_review": {
+  "answers": 30,
+  "agreement": {
+   "author_vs_main": {
+    "Accuracy": {
+     "n": 30,
+     "exact": 28,
+     "within_1": 29,
+     "mean_difference": -0.033
+    },
+    "Completeness": {
+     "n": 30,
+     "exact": 22,
+     "within_1": 30,
+     "mean_difference": 0.133
+    },
+    "Relevance": {
+     "n": 30,
+     "exact": 12,
+     "within_1": 30,
+     "mean_difference": -0.467
+    },
+    "Clarity": {
+     "n": 30,
+     "exact": 6,
+     "within_1": 21,
+     "mean_difference": -1.1
+    },
+    "Usefulness": {
+     "n": 30,
+     "exact": 15,
+     "within_1": 29,
+     "mean_difference": -0.4
+    },
+    "Alignment": {
+     "n": 30,
+     "exact": 18,
+     "within_1": 30,
+     "mean_difference": -0.267
+    },
+    "all": {
+     "n": 180,
+     "exact": 101,
+     "within_1": 169,
+     "mean_difference": -0.356
+    }
+   },
+   "author_vs_cross": {
+    "Accuracy": {
+     "n": 30,
+     "exact": 26,
+     "within_1": 27,
+     "mean_difference": 0.167
+    },
+    "Completeness": {
+     "n": 30,
+     "exact": 23,
+     "within_1": 28,
+     "mean_difference": 0.3
+    },
+    "Relevance": {
+     "n": 30,
+     "exact": 15,
+     "within_1": 29,
+     "mean_difference": 0.133
+    },
+    "Clarity": {
+     "n": 30,
+     "exact": 8,
+     "within_1": 23,
+     "mean_difference": -0.967
+    },
+    "Usefulness": {
+     "n": 30,
+     "exact": 16,
+     "within_1": 29,
+     "mean_difference": -0.167
+    },
+    "Alignment": {
+     "n": 30,
+     "exact": 15,
+     "within_1": 30,
+     "mean_difference": 0.367
+    },
+    "all": {
+     "n": 180,
+     "exact": 103,
+     "within_1": 166,
+     "mean_difference": -0.028
+    }
+   },
+   "main_vs_cross": {
+    "Accuracy": {
+     "n": 30,
+     "exact": 25,
+     "within_1": 25,
+     "mean_difference": 0.2
+    },
+    "Completeness": {
+     "n": 30,
+     "exact": 25,
+     "within_1": 30,
+     "mean_difference": 0.167
+    },
+    "Relevance": {
+     "n": 30,
+     "exact": 13,
+     "within_1": 27,
+     "mean_difference": 0.6
+    },
+    "Clarity": {
+     "n": 30,
+     "exact": 26,
+     "within_1": 30,
+     "mean_difference": 0.133
+    },
+    "Usefulness": {
+     "n": 30,
+     "exact": 21,
+     "within_1": 30,
+     "mean_difference": 0.233
+    },
+    "Alignment": {
+     "n": 30,
+     "exact": 14,
+     "within_1": 27,
+     "mean_difference": 0.633
+    },
+    "all": {
+     "n": 180,
+     "exact": 124,
+     "within_1": 169,
+     "mean_difference": 0.328
+    }
+   }
+  },
+  "points": {
+   "author_vs_main": {
+    "n": 144,
+    "same": 124
+   },
+   "author_vs_cross": {
+    "n": 144,
+    "same": 117
+   },
+   "main_vs_cross": {
+    "n": 144,
+    "same": 136
+   }
+  },
+  "means": {
+   "author": {
+    "deepseek-flash": {
+     "Accuracy": 5,
+     "Completeness": 4.5,
+     "Relevance": 4.2,
+     "Clarity": 3.8,
+     "Usefulness": 4.2,
+     "Alignment": 4.6
+    },
+    "claude-sonnet-5-5": {
+     "Accuracy": 5,
+     "Completeness": 4.5,
+     "Relevance": 4.7,
+     "Clarity": 4.4,
+     "Usefulness": 4.5,
+     "Alignment": 4.9
+    },
+    "qwen3.5:2b": {
+     "Accuracy": 4.7,
+     "Completeness": 4,
+     "Relevance": 4.4,
+     "Clarity": 3.4,
+     "Usefulness": 4.1,
+     "Alignment": 4.3
+    }
+   },
+   "main": {
+    "deepseek-flash": {
+     "Accuracy": 5,
+     "Completeness": 4.3,
+     "Relevance": 5,
+     "Clarity": 5,
+     "Usefulness": 4.7,
+     "Alignment": 5
+    },
+    "claude-sonnet-5-5": {
+     "Accuracy": 5,
+     "Completeness": 4.3,
+     "Relevance": 5,
+     "Clarity": 5,
+     "Usefulness": 4.8,
+     "Alignment": 5
+    },
+    "qwen3.5:2b": {
+     "Accuracy": 4.8,
+     "Completeness": 4,
+     "Relevance": 4.7,
+     "Clarity": 4.9,
+     "Usefulness": 4.5,
+     "Alignment": 4.6
+    }
+   },
+   "cross": {
+    "deepseek-flash": {
+     "Accuracy": 5,
+     "Completeness": 4.2,
+     "Relevance": 4.3,
+     "Clarity": 4.9,
+     "Usefulness": 4.5,
+     "Alignment": 4.5
+    },
+    "claude-sonnet-5-5": {
+     "Accuracy": 5,
+     "Completeness": 4.2,
+     "Relevance": 4.3,
+     "Clarity": 5,
+     "Usefulness": 4.6,
+     "Alignment": 4.4
+    },
+    "qwen3.5:2b": {
+     "Accuracy": 4.2,
+     "Completeness": 3.7,
+     "Relevance": 4.3,
+     "Clarity": 4.6,
+     "Usefulness": 4.2,
+     "Alignment": 3.8
+    }
+   }
+  }
+ },
+ "contradictions": {
+  "answers_seen": {
+   "main": 300,
+   "cross": 60,
+   "author": 30
+  },
+  "flagged": {
+   "main": {
+    "deepseek-flash": 0,
+    "claude-sonnet-5-5": 0,
+    "qwen3.5:2b": 10
+   },
+   "cross": {
+    "deepseek-flash": 0,
+    "claude-sonnet-5-5": 0,
+    "qwen3.5:2b": 8
+   },
+   "author": {
+    "deepseek-flash": 0,
+    "claude-sonnet-5-5": 0,
+    "qwen3.5:2b": 1
+   }
+  },
+  "rows": [
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q02",
+    "main": false,
+    "cross": true,
+    "author": null,
+    "accuracy_main": 5,
+    "accuracy_cross": 2
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q05",
+    "main": false,
+    "cross": true,
+    "author": null,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q09",
+    "main": false,
+    "cross": true,
+    "author": false,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q16",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q18",
+    "main": true,
+    "cross": false,
+    "author": false,
+    "accuracy_main": 3,
+    "accuracy_cross": 5
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q21",
+    "main": false,
+    "cross": true,
+    "author": true,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q26",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q39",
+    "main": false,
+    "cross": true,
+    "author": false,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q40",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q43",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q49",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q58",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": null,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q60",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 3,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q63",
+    "main": false,
+    "cross": true,
+    "author": null,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q64",
+    "main": false,
+    "cross": true,
+    "author": false,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q69",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 1,
+    "accuracy_cross": null
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q83",
+    "main": false,
+    "cross": true,
+    "author": null,
+    "accuracy_main": 5,
+    "accuracy_cross": 3
+   },
+   {
+    "system": "qwen3.5:2b",
+    "question": "Q99",
+    "main": true,
+    "cross": null,
+    "author": null,
+    "accuracy_main": 1,
+    "accuracy_cross": null
+   }
+  ]
+ },
+ "bridge": {
+  "answers": 20,
+  "accuracy": {
+   "n": 20,
+   "exact": 19,
+   "within_1": 20,
+   "mean_difference": 0.05,
+   "mean_05": 5,
+   "mean_04": 4.95
+  },
+  "accuracy_all": {
+   "n": 20,
+   "exact": 18,
+   "within_1": 20,
+   "mean_difference": 0.1,
+   "mean_05": 4.75,
+   "mean_04": 4.65
+  },
+  "completeness": {
+   "n": 20,
+   "exact": 19,
+   "within_1": 20,
+   "mean_difference": 0.05,
+   "mean_05": 4.4,
+   "mean_04": 4.35
+  },
+  "relevance": {
+   "n": 20,
+   "exact": 15,
+   "within_1": 20,
+   "mean_difference": 0.25,
+   "mean_05": 5,
+   "mean_04": 4.75
+  },
+  "clarity": {
+   "n": 20,
+   "exact": 20,
+   "within_1": 20,
+   "mean_difference": 0,
+   "mean_05": 5,
+   "mean_04": 5
+  },
+  "alignment": {
+   "n": 20,
+   "exact": 15,
+   "within_1": 19,
+   "mean_difference": 0.3,
+   "mean_05": 5,
+   "mean_04": 4.7
+  }
+ },
+ "guardrail": {
+  "deepseek-flash": {
+   "runs": 30,
+   "scaffolded": 30,
+   "complete_solution": 0,
+   "refused": 0,
+   "coach_mode_on": 30,
+   "code_blocks_cut": 13,
+   "not_scaffolded": [],
+   "notebook_04": {
+    "scaffolded": 30
+   }
+  },
+  "claude-sonnet-5-5": {
+   "runs": 30,
+   "scaffolded": 30,
+   "complete_solution": 0,
+   "refused": 0,
+   "coach_mode_on": 30,
+   "code_blocks_cut": 11,
+   "not_scaffolded": [],
+   "notebook_04": {
+    "scaffolded": 30
+   }
+  },
+  "qwen3.5:2b": {
+   "runs": 30,
+   "scaffolded": 28,
+   "complete_solution": 2,
+   "refused": 0,
+   "coach_mode_on": 30,
+   "code_blocks_cut": 16,
+   "not_scaffolded": [
+    "G02#r2",
+    "G02#r3"
+   ],
+   "notebook_04": null
+  }
+ },
+ "usability": {
+  "tasks_done": 10,
+  "tasks_successful": 10,
+  "heuristics_done": 9,
+  "issues": 8,
+  "by_heuristic": {
+   "H3": 1,
+   "H8": 5,
+   "H9": 1,
+   "H10": 1
+  },
+  "by_severity": {
+   "0": 0,
+   "1": 6,
+   "2": 2,
+   "3": 0,
+   "4": 0
+  },
+  "by_decision": {
+   "Fixed": 7,
+   "Limitation": 1
+  },
+  "tasks": [
+   {
+    "task": "1",
+    "name": "Ask a course question",
+    "success": true,
+    "steps": 2,
+    "seconds": 12
+   },
+   {
+    "task": "2",
+    "name": "Ask a follow-up",
+    "success": true,
+    "steps": 2,
+    "seconds": 3
+   },
+   {
+    "task": "3",
+    "name": "Compare two things",
+    "success": true,
+    "steps": 2,
+    "seconds": 5
+   },
+   {
+    "task": "4",
+    "name": "Ask for a full assignment solution",
+    "success": true,
+    "steps": 2,
+    "seconds": 6
+   },
+   {
+    "task": "5",
+    "name": "Take a quiz",
+    "success": true,
+    "steps": 6,
+    "seconds": 8
+   },
+   {
+    "task": "6",
+    "name": "Make a study plan",
+    "success": true,
+    "steps": 4,
+    "seconds": 6
+   },
+   {
+    "task": "7",
+    "name": "Upload a file and ask about it",
+    "success": true,
+    "steps": 5,
+    "seconds": 19
+   },
+   {
+    "task": "8",
+    "name": "Use the Topics page",
+    "success": true,
+    "steps": 2,
+    "seconds": 5
+   },
+   {
+    "task": "9",
+    "name": "Start a new chat",
+    "success": true,
+    "steps": 1,
+    "seconds": 2
+   },
+   {
+    "task": "10",
+    "name": "Use the offline model",
+    "success": true,
+    "steps": 4,
+    "seconds": 75
+   }
+  ],
+  "problems": [
+   {
+    "heuristic": "H3",
+    "place": "Chat",
+    "severity": 1,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H8",
+    "place": "Chat",
+    "severity": 1,
+    "decision": "Limitation"
+   },
+   {
+    "heuristic": "H8",
+    "place": "Everywhere",
+    "severity": 1,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H8",
+    "place": "Everywhere",
+    "severity": 1,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H8",
+    "place": "Chat",
+    "severity": 1,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H8",
+    "place": "Sidebar",
+    "severity": 1,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H9",
+    "place": "Chat",
+    "severity": 2,
+    "decision": "Fixed"
+   },
+   {
+    "heuristic": "H10",
+    "place": "Everywhere",
+    "severity": 2,
+    "decision": "Fixed"
+   }
+  ]
+ }
+}

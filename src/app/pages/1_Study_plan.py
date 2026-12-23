@@ -44,11 +44,9 @@ def plan_source() -> str | int:
 
 
 def run_plan_call(call, model: str, slot):
-    """Write the goals and questions with the typing indicator (cloud) or the offline waiting line."""
-    if llm.is_cloud_model(model):
-        return call(ui.typing(slot))
-    slot.html(ui.typing_html(settings.PLAN_WAITING_LOCAL))
-    return call()
+    """Write the goals and questions with the typing indicator (cloud) or the offline waiting line, and a Stop button."""
+    cloud = llm.is_cloud_model(model)
+    return ui.stoppable(call, slot, lambda: ui.note_stopped("plan"), settings.UI_TYPING_LOCAL if cloud else settings.PLAN_WAITING_LOCAL, cloud, pinned=True)
 
 
 def keep_plan(plan: dict, chunks, model: str, **extra) -> None:
@@ -141,6 +139,7 @@ def main() -> None:
                                   help=settings.PLAN_FILE_FOCUS_HELP)
         amount, unit, hours_per_day = time_inputs()
         asked = st.button("Make a plan", type="primary", icon=":material/event_note:")
+        ui.show_stopped("plan")
     attachments.page_upload("plan", model, load_pipeline, settings.PLAN_UPLOAD_LABEL)
     if asked and source != COURSE:      # a plan from one of the session's files; the focus may be empty (= the whole file)
         pipeline = load_pipeline().with_uploads(attachments.session_uploads())

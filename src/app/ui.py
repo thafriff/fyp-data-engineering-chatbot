@@ -6,8 +6,10 @@ Display only: no retrieval, prompt, routing or model logic lives here. Texts and
 src/app/theme.css. Every piece of HTML that shows a value escapes it first.
 """
 
-from collections.abc import Callable, Iterable
+import threading
+from collections.abc import Callable, Iterable, Iterator
 from html import escape
+from itertools import chain
 from pathlib import Path
 
 import streamlit as st
@@ -184,6 +186,71 @@ def typing_html(text: str) -> str:
 def typing(slot) -> Callable[[str], None]:
     """An on_status callback for the cloud calls: each status line replaces the previous one in slot as a typing indicator."""
     return lambda text: slot.html(typing_html(plain(text)))
+
+
+def interruptible(work: Callable, slot, text: str):
+    """Run work() in a background thread and return its result, redrawing the typing indicator in slot meanwhile: Streamlit acts on a
+    click (Stop, New chat, another page) only when the script draws something, and an offline call can be silent for a minute. After a
+    click the thread cannot be killed; its result is ignored. work must not call Streamlit."""
+    outcome: dict = {}
+
+    def run() -> None:
+        try:
+            outcome["value"] = work()
+        except BaseException as error:      # raised again below, on the page's own thread
+            outcome["error"] = error
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    while True:
+        thread.join(settings.UI_STOP_TICK_SECONDS)
+        if not thread.is_alive():
+            break
+        slot.html(typing_html(text))
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["value"]
+
+
+def first_piece_interruptible(stream: Iterator[str], slot, text: str) -> Iterator[str]:
+    """The same stream, after waiting for its first piece in a way that a click can interrupt (the pieces after it are drawn one by
+    one, so they can be interrupted anyway)."""
+    first = interruptible(lambda: next(stream, None), slot, text)
+    return iter(()) if first is None else chain([first], stream)
+
+
+def stop_button(slot, on_click: Callable[[], None]) -> None:
+    """The Stop button (slot = a placeholder: above the chat box, or see stoppable); the caller empties the slot when the answer is ready."""
+    with slot.container(key="ui_stop", horizontal=True, horizontal_alignment="center"):
+        st.button(settings.UI_STOP_LABEL, key="ui_stop_button", icon=":material/stop_circle:", help=settings.UI_STOP_HELP, on_click=on_click)
+
+
+def stoppable(call: Callable, slot, on_stop: Callable[[], None], waiting: str, cloud: bool = False, pinned: bool = False):
+    """Run a quiz or plan call with the typing indicator in slot and a Stop button, and return its result. pinned: the button sits at the
+    bottom of the screen (a page's indicator is often below the visible part), else under the indicator. cloud: the call reports its own
+    waiting line every second (typing); otherwise it runs in a thread under the line `waiting`."""
+    slot.html(typing_html(waiting))
+    stop_slot = st.bottom.empty() if pinned else st.empty()
+    stop_button(stop_slot, on_stop)
+    try:
+        made = call(typing(slot)) if cloud else interruptible(call, slot, waiting)
+    except Exception:                  # a failed call: the page shows the error (a click is not an Exception and ends the script)
+        stop_slot.empty()
+        raise
+    stop_slot.empty()
+    return made
+
+
+def note_stopped(page: str) -> None:
+    """The Stop button of a page: say so on the next run. What the page showed before stays."""
+    st.session_state[f"ui_stopped_{page}"] = True
+
+
+def show_stopped(page: str) -> None:
+    """The line about a stopped quiz or plan, shown once. Its place is always drawn, so the old line goes at once on the next try."""
+    slot = st.empty()
+    if st.session_state.pop(f"ui_stopped_{page}", False):
+        slot.caption(f":material/stop_circle: {settings.UI_STOPPED_PAGE_NOTE}")
 
 
 def listen_placeholder(key: str) -> None:

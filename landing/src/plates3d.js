@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { isStacked, isLarge, panelCentre, HEAD } from "./layout.js";
+import { isLight, onTheme } from "./theme.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -59,6 +60,10 @@ function makeLogo() {
   starGeo.center();
   const star = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: "#f6e9c8", metalness: 0.7, roughness: 0.18, emissive: "#8a6a2c", emissiveIntensity: 0.55 }));
   star.position.set(1.15, 1.75, -0.2);
+  // light mode: a deeper gold star, because the pale one disappears on the ivory paper
+  const colourStar = () => star.material.color.set(isLight() ? "#c08a1e" : "#f6e9c8");
+  colourStar();
+  onTheme(colourStar);
   group.add(star);
   group.position.y = -GAP;
   return { group, plates, star };
@@ -203,6 +208,7 @@ export function initIntro({ reduced }) {
     renderer.render(scene, camera);
   }
   whileVisible(section, draw, reduced);
+  onTheme(() => draw(reduced ? 0 : performance.now() / 1000));
   draw(0);
   if (reduced) window.addEventListener("scroll", () => draw(0), { passive: true });
 }
@@ -282,5 +288,6 @@ export function initHow({ reduced }) {
     renderer.render(scene, camera);
   }
   whileVisible(section, draw, reduced);
+  onTheme(() => draw(reduced ? 0 : performance.now() / 1000));
   draw(0);
 }

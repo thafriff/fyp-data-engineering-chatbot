@@ -43,6 +43,8 @@ def token_css(mode: str = "dark") -> str:
     keeps its dark tile in both modes, like a logo)."""
     lines = [f"--ui-{name}: {value};" for name, value in tokens(mode).items()]
     lines += [f"--ui-{name}: {value};" for name, value in settings.UI_SHADOWS[mode].items()]
+    error_background, error_text = settings.UI_ATTACH_ERROR_COLORS[mode]
+    lines.append(f"--ui-error-bg: {error_background}; --ui-error-text: {error_text};")
     lines.append(f"--ui-emblem: {assets.data_uri(assets.emblem_svg())};")
     lines.append(f"--ui-mic: {assets.data_uri(assets.MIC_SVG)};")
     lines.append(f"--ui-file: {assets.data_uri(assets.FILE_SVG)};")

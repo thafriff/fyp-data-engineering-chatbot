@@ -1,0 +1,218 @@
+{
+ "tasks": {
+  "1": {
+   "started": null,
+   "seconds": 12,
+   "success": true,
+   "steps": 2,
+   "problems": ""
+  },
+  "2": {
+   "started": null,
+   "seconds": 3,
+   "success": true,
+   "steps": 2,
+   "problems": ""
+  },
+  "3": {
+   "started": null,
+   "seconds": 5,
+   "success": true,
+   "steps": 2,
+   "problems": ""
+  },
+  "4": {
+   "started": null,
+   "seconds": 6,
+   "success": true,
+   "steps": 2,
+   "problems": ""
+  },
+  "5": {
+   "started": null,
+   "seconds": 8,
+   "success": true,
+   "steps": 6,
+   "problems": ""
+  },
+  "6": {
+   "started": null,
+   "seconds": 6,
+   "success": true,
+   "steps": 4,
+   "problems": ""
+  },
+  "7": {
+   "started": null,
+   "seconds": 19,
+   "success": true,
+   "steps": 5,
+   "problems": ""
+  },
+  "8": {
+   "started": null,
+   "seconds": 5,
+   "success": true,
+   "steps": 2,
+   "problems": ""
+  },
+  "9": {
+   "started": null,
+   "seconds": 2,
+   "success": true,
+   "steps": 1,
+   "problems": ""
+  },
+  "10": {
+   "started": null,
+   "seconds": 75,
+   "success": true,
+   "steps": 4,
+   "problems": ""
+  }
+ },
+ "heuristics": {
+  "H1": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": false,
+   "issues": []
+  },
+  "H2": {
+   "views": [
+    "Light",
+    "Phone",
+    "Dark"
+   ],
+   "found": false,
+   "issues": []
+  },
+  "H3": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": true,
+   "issues": [
+    {
+     "place": "Chat",
+     "what": "I notice when i attached a file in light mode i cannot see the file name and visible button to remove the file i have ss and give to claude code too",
+     "severity": 1,
+     "decision": "Fixed"
+    }
+   ]
+  },
+  "H4": {
+   "views": [
+    "Light",
+    "Phone",
+    "Dark"
+   ],
+   "found": true,
+   "issues": []
+  },
+  "H5": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": false,
+   "issues": []
+  },
+  "H6": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": false,
+   "issues": []
+  },
+  "H7": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": false,
+   "issues": []
+  },
+  "H8": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": true,
+   "issues": [
+    {
+     "place": "Chat",
+     "what": "for let say quiz on chat or the specific page, on phone when i read this part it when i scroll down to the bottom for reading there is no like the scrolling thing on the right so i dont know how long more i need to scroll, If laptop size have but the color really hard to see i can barely see",
+     "severity": 1,
+     "decision": "Limitation"
+    },
+    {
+     "place": "Everywhere",
+     "what": "For light mode there is no the scroll thing visible ever in everyhwer on the right of the screen whereas dark mode have",
+     "severity": 1,
+     "decision": "Fixed"
+    },
+    {
+     "place": "Everywhere",
+     "what": "let say i click the chat on the sidebar for light mode, it can be seen which page i am with the color thing but not as seeable as dark mode if that makes sense",
+     "severity": 1,
+     "decision": "Fixed"
+    },
+    {
+     "place": "Chat",
+     "what": "The Back to your study plan button at the top right covers my question and is cut off at the edge",
+     "severity": 1,
+     "decision": "Fixed"
+    },
+    {
+     "place": "Sidebar",
+     "what": "In light mode I cannot see the arrow in the answer model box.",
+     "severity": 1,
+     "decision": "Fixed"
+    }
+   ]
+  },
+  "H9": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": true,
+   "issues": [
+    {
+     "place": "Chat",
+     "what": "this one if i manually click and attatch it wont even show other than pdf md and txt but if i drag and drop it shows the error icon only but still can be sent and doesnt return anything",
+     "severity": 2,
+     "decision": "Fixed"
+    }
+   ]
+  },
+  "H10": {
+   "views": [
+    "Dark",
+    "Light",
+    "Phone"
+   ],
+   "found": true,
+   "issues": [
+    {
+     "place": "Everywhere",
+     "what": "n light mode, the message from the (?) icons is dark text on a dark box, so I cannot read it.\"",
+     "severity": 2,
+     "decision": "Fixed"
+    }
+   ]
+  }
+ }
+}

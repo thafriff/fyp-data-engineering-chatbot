@@ -6,8 +6,13 @@
 import { FEATURES, APP_URL } from "./data.js";
 import { panelHTML, fitPanel } from "./panels.js";
 import { isStacked, panelCentre, HEAD } from "./layout.js";
+import { isLight, onTheme } from "./theme.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// the background's colours as "red,green,blue": the lines, the dots and the moving records, and the inside of a station
+const INK = { dark: { line: "216,180,96", dot: "242,234,219", record: "236,212,154", station: "#13110e" },
+  light: { line: "158,118,34", dot: "74,56,24", record: "126,92,20", station: "#fffcf6" } };
+const ink = () => (isLight() ? INK.light : INK.dark);
 const LANES = 7;            // lines in the pipeline
 const GAP = 1.24;           // distance between two screens, in screen widths
 
@@ -121,23 +126,23 @@ export function initPipeline({ onOpen, reduced }) {
 
   // The still part of the background (a soft light, a faint grid of cells and the lines), drawn only on resize.
   function drawLines() {
-    const c = lctx;
+    const c = lctx, { line, dot } = ink();
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
     const glow = c.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.5);
-    glow.addColorStop(0, "rgba(216,180,96,.10)");
-    glow.addColorStop(1, "rgba(216,180,96,0)");
+    glow.addColorStop(0, `rgba(${line},.10)`);
+    glow.addColorStop(1, `rgba(${line},0)`);
     c.fillStyle = glow;
     c.fillRect(0, 0, W, H);
     // a dot at every corner of a table's cells
-    c.fillStyle = "rgba(242,234,219,.075)";
+    c.fillStyle = `rgba(${dot},${isLight() ? 0.13 : 0.075})`;
     const cell = mobile ? 26 : 34;
     for (let y = (CY % cell); y < H; y += cell) for (let x = (CX % cell); x < W; x += cell) c.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
     c.lineWidth = 1;
     const fade = c.createLinearGradient(0, 0, W, 0), mid = clamp(CX / W, 0.05, 0.95);
-    fade.addColorStop(0, "rgba(216,180,96,.10)");
-    fade.addColorStop(mid, "rgba(216,180,96,.42)");
-    fade.addColorStop(1, "rgba(216,180,96,.16)");
+    fade.addColorStop(0, `rgba(${line},.10)`);
+    fade.addColorStop(mid, `rgba(${line},.42)`);
+    fade.addColorStop(1, `rgba(${line},.16)`);
     c.strokeStyle = fade;
     for (let k = 0; k < LANES; k++) {
       c.beginPath();
@@ -146,9 +151,11 @@ export function initPipeline({ onOpen, reduced }) {
     }
   }
 
+  onTheme(() => { drawLines(); dirty = true; });
+
   // The moving part: stations that slide with the screens, and records that travel along the lines all the time.
   function drawRecords(time, pos) {
-    const c = rctx;
+    const c = rctx, { record, station } = ink();
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
     const step = IW * GAP;
@@ -156,8 +163,8 @@ export function initPipeline({ onOpen, reduced }) {
       // stations: small open circles, two per screen distance
       const gap = step * 0.5, shift = ((k * 0.37 * gap - pos * step * 0.6) % gap + gap) % gap;
       c.lineWidth = 1.2;
-      c.strokeStyle = "rgba(236,212,154,.5)";
-      c.fillStyle = "#13110e";
+      c.strokeStyle = `rgba(${record},.5)`;
+      c.fillStyle = station;
       for (let x = shift; x < W; x += gap) {
         c.beginPath();
         c.arc(x, laneY(k, x), 3, 0, Math.PI * 2);
@@ -174,7 +181,7 @@ export function initPipeline({ onOpen, reduced }) {
           c.moveTo(x0, laneY(k, x0));
           c.lineTo(x1, laneY(k, x1));
           c.lineWidth = 2;
-          c.strokeStyle = `rgba(236,212,154,${(0.75 * (1 - q / 6)).toFixed(2)})`;
+          c.strokeStyle = `rgba(${record},${(0.75 * (1 - q / 6)).toFixed(2)})`;
           c.stroke();
         }
       }
@@ -357,7 +364,7 @@ export function initPipeline({ onOpen, reduced }) {
           const sc = 1 - Math.min(d, 2) * 0.14;
           it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1400px) rotateY(${(clamp(off, -1, 1) * -16).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           it.el.style.opacity = op.toFixed(3);
-          it.el.style.filter = `${light < 0.995 ? `brightness(${light.toFixed(3)})` : ""} ${blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : ""}`.trim();
+          it.el.style.filter = `${light < 0.995 ? (isLight() ? `opacity(${(0.4 + 0.6 * light).toFixed(3)})` : `brightness(${light.toFixed(3)})`) : ""} ${blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : ""}`.trim();
         }
       }
       // the labels slide out from behind the screen once it has settled

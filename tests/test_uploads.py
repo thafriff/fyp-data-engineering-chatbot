@@ -409,6 +409,18 @@ class Attach(unittest.TestCase):
             self.assertIn(f"`{test_id}`", bundle)
         self.assertIn(".ui-attach-note { display: block; }", css)
 
+    def test_a_refused_file_says_why(self):
+        """Usability check, 2026-12-23: a wrong type dragged into the chat box showed only a red icon. theme.css shows the note while
+        Streamlit marks a file as invalid; the note is always in the page, hidden."""
+        css = (ROOT / "src" / "app" / "theme.css").read_text(encoding="utf-8")
+        self.assertIn('[data-testid="stFileChip"][aria-invalid="true"]) .ui-attach-error { display: block; }', css)
+        bundle = "".join(p.read_text(encoding="utf-8", errors="ignore")
+                         for p in (Path(st_static.__file__).parent / "static" / "static" / "js").glob("*.js"))
+        self.assertRegex(bundle, r'"data-testid":`stFileChip`.{0,400}"aria-invalid"')
+        self.assertIn(f"{settings.UPLOAD_MAX_MB} MB", settings.UPLOAD_REFUSED_NOTE)
+        for kind in settings.UPLOAD_TYPES:
+            self.assertIn(kind.upper(), settings.UPLOAD_REFUSED_NOTE)
+
     def test_files_only_then_a_question_with_a_labelled_source_then_new_chat_clears(self):
         self.local()
         self.send("", "notes_md")

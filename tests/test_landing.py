@@ -42,7 +42,7 @@ class Landing(unittest.TestCase):
         at = self.run_app(browser=True)
         self.assertFalse(at.exception, at.exception)
         self.assertEqual(len(at.chat_input), 0)                # no chat yet
-        self.assertEqual({b.key for b in at.button}, {f"landing_button_{k}" for k in settings.LANDING_TARGETS})
+        self.assertEqual({b.key for b in at.button}, {f"landing_button_{k}{mode}" for k in settings.LANDING_TARGETS for mode in ("", "_light")})
 
     def test_the_chat_button_opens_the_chat_in_the_same_session(self):
         at = self.run_app(browser=True)
@@ -52,6 +52,19 @@ class Landing(unittest.TestCase):
         self.assertTrue(at.session_state[landing.ENTERED])
         at.run()                                               # later reruns stay on the chat
         self.assertEqual(len(at.chat_input), 1)
+
+    def test_the_design_chosen_on_the_landing_page_is_kept_in_the_app(self):
+        for button, dark in (("landing_button_chat_light", False), ("landing_button_chat", True)):
+            at = self.run_app(browser=True)
+            at.button(key=button).click().run()
+            self.assertFalse(at.exception, at.exception)
+            self.assertEqual(at.session_state["ui_dark"], dark)
+            self.assertEqual(at.toggle(key="ui_dark_switch").value, dark)
+
+    def test_the_packed_page_has_the_light_switch(self):
+        html = (ROOT / settings.LANDING_FILE).read_text(encoding="utf-8")
+        self.assertIn('id="themeSwitch"', html)
+        self.assertIn("data-theme=light", html.replace('"', ""))
 
     def test_tests_and_the_off_switch_go_straight_to_the_chat(self):
         self.assertEqual(len(self.run_app(browser=False).chat_input), 1)

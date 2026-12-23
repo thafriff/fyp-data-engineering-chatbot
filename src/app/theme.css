@@ -25,6 +25,13 @@
 }
 [data-testid="stHeader"] { background: linear-gradient(var(--ui-bg) 30%, transparent); }
 [data-testid="stMainBlockContainer"] { padding-top: 3.5rem; }
+/* A select box in use: the focus outline goes around the whole box. On its text part alone, cut by the box, it was a line beside the
+   arrow (usability check, 2026-12-23). */
+[data-testid="stSelectbox"] [role="group"] [role="combobox"]:focus-visible { outline: none !important; }
+[data-testid="stSelectbox"] [role="group"]:has([role="combobox"]:focus-visible) { outline: 2px solid var(--ui-gold-hi); outline-offset: 2px; }
+/* Scroll bars (usability check, 2026-12-23): Streamlit draws them transparent until the mouse is over the area, and in the dark theme's
+   ivory, so they were hard to see in dark mode and invisible in light mode. A phone's browser draws its own and hides it. */
+html, body * { scrollbar-color: var(--ui-subtle) transparent !important; }
 ::selection { background: rgba(216, 180, 96, .35); color: var(--ui-text); }
 a { text-underline-offset: 3px; }
 
@@ -111,6 +118,13 @@ h1, h2, h3, h4 { letter-spacing: -0.01em; }
    (Streamlit's own chips, data-testid stFileChip). tests/test_uploads.py checks that both ids exist in the installed Streamlit. */
 [data-testid="stBottom"]:has([data-testid="stChatInputFileUploadButton"]:is(:hover, :focus-within)) .ui-attach-note,
 [data-testid="stBottom"]:has([data-testid="stFileChip"]) .ui-attach-note { display: block; }
+/* A file that Streamlit refuses in the chat box (dragged in, so the file window did not filter it): the reason was only in a hover
+   tooltip (usability check, 2026-12-23). The file is never sent. */
+.ui-attach-error {
+  display: none; margin: 0 0 .55rem; padding: .55rem .8rem; border: 1px solid currentColor; border-radius: 12px; font-size: .85rem;
+  line-height: 1.45; text-align: left; color: var(--ui-error-text); background: var(--ui-error-bg);
+}
+[data-testid="stBottom"]:has([data-testid="stFileChip"][aria-invalid="true"]) .ui-attach-error { display: block; }
 .st-key-ui_attach { gap: 0; }
 [class*="st-key-ui_attached"] { gap: .45rem; margin-bottom: .55rem; }
 [class*="st-key-ui_filechip_"] {
@@ -228,7 +242,7 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 [data-testid="stChatMessage"] { background: transparent; padding: .35rem 0; gap: .9rem; animation: ui-rise .45s var(--ui-ease) both; }
 [data-testid="stChatMessageContent"] [data-testid="stVerticalBlock"] { gap: .65rem; }
 
-/* The student's message: a bubble on the right (ivory in dark mode, charcoal in light mode), no avatar */
+/* The student's message: a bubble on the right (ivory in dark mode, pale gold in light mode), no avatar */
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { flex-direction: row-reverse; }
 [data-testid="stChatMessageAvatarUser"] { display: none; }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
@@ -266,6 +280,8 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
 /* ------------------------------------------------------------------ chat input (fixed at the bottom) */
 [data-testid="stBottom"] > div { background: linear-gradient(transparent, var(--ui-bg) 28%); }
 [data-testid="stBottomBlockContainer"] { padding-top: 1.4rem; }
+/* The Stop button above the chat box while an answer is being written */
+.st-key-ui_stop button { min-height: 2.4rem; border-radius: 999px; background: var(--ui-surface); border-color: var(--ui-border-strong); box-shadow: var(--ui-shadow-soft); }
 [data-testid="stChatInput"] {
   border-radius: 18px; background: var(--ui-surface); border: 1px solid var(--ui-border-strong);
   box-shadow: var(--ui-shadow-deep), inset 0 1px 0 var(--ui-line);
@@ -579,6 +595,14 @@ button[data-testid="stBaseButton-tertiary"] { color: var(--ui-muted); }
   border: 1px solid var(--ui-gold) !important; border-radius: 999px !important; padding: .3rem .95rem !important;
   box-shadow: var(--ui-shadow); backdrop-filter: blur(6px); }
 .st-key-ui_plan_back button p, .st-key-ui_plan_back button span { color: var(--ui-gold) !important; font-weight: 600; }
+
+/* While the pill shows, the top of the page is a solid strip as tall as the pill, so messages scroll away under the strip and the pill
+   never covers them (usability check, 2026-12-23). */
+[data-testid="stApp"]:has(.st-key-ui_plan_back :is(a, button)) [data-testid="stHeader"] {
+  height: 4.6rem; background: linear-gradient(var(--ui-bg) 85%, transparent);
+}
+[data-testid="stApp"]:has(.st-key-ui_plan_back :is(a, button)) [data-testid="stMainBlockContainer"] { padding-top: 5rem; }
+[data-testid="stApp"]:has(.st-key-ui_plan_back :is(a, button)) [data-testid="stChatMessage"] { scroll-margin-top: 5rem; }
 
 /* the same pill as a link, for a plan made in the chat: jumps to the session the student was at */
 .ui-plan-link { display: inline-block; background: color-mix(in srgb, var(--ui-raised) 92%, transparent); border: 1px solid var(--ui-gold);

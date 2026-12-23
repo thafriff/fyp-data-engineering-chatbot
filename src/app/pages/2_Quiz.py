@@ -46,13 +46,10 @@ def quiz_source() -> str | int:
 
 
 def make(call, chunks, model: str, slot, **extra) -> None:
-    """Run a quiz_call with the typing indicator and keep the result (or the error) for the card."""
+    """Run a quiz_call with the typing indicator and a Stop button, and keep the result (or the error) for the card."""
     try:
-        if llm.is_cloud_model(model):
-            made = call(ui.typing(slot))
-        else:
-            slot.html(ui.typing_html(settings.QUIZ_WAITING_LOCAL))
-            made = call()
+        cloud = llm.is_cloud_model(model)
+        made = ui.stoppable(call, slot, lambda: ui.note_stopped("quiz"), settings.UI_TYPING_LOCAL if cloud else settings.QUIZ_WAITING_LOCAL, cloud, pinned=True)
     except (llm.CloudError, quiz.QuizError) as error:
         st.session_state.quiz_page = {"error": str(error)}
     else:
@@ -82,6 +79,7 @@ def main() -> None:
                              **ui.remembered("quiz_page_size", default=settings.QUIZ_DEFAULT_SIZE))
         ui.keep("quiz_page_size")
         asked = st.button("Make a quiz", type="primary", icon=":material/quiz:")
+        ui.show_stopped("quiz")
     attachments.page_upload("quiz", model, load_pipeline, settings.QUIZ_UPLOAD_LABEL)
     size = st.session_state.get("quiz_page_size") or settings.QUIZ_DEFAULT_SIZE    # deselected -> the default
     if asked and source != COURSE:      # a quiz from one of the session's files; the topic may be empty (= the whole file)

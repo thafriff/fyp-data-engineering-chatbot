@@ -3,7 +3,7 @@ The DECA landing page as the app's first screen (author, 2026-12-06). Display on
 
 The page itself is built in landing/ (Vite) and packed into one HTML file (src/app/landing.html, by landing/embed.py). Here it is
 shown full-screen in a frame. Its "Open DECA" and "Open in DECA" links press hidden Streamlit buttons on this page (one per entry in
-settings.LANDING_TARGETS); a pressed button marks the session as entered and opens the chosen page, so the chat, the picked model and
+settings.LANDING_TARGETS, and one more each for the page's light mode); a pressed button marks the session as entered and opens the chosen page, so the chat, the picked model and
 the rest of the session behave exactly as before. Once entered (or once any page's sidebar has been drawn), the app never shows the
 landing page again in that session.
 """
@@ -60,9 +60,11 @@ def show() -> None:
     st.html(_CSS)
     pressed = None
     for key in settings.LANDING_TARGETS:
-        with st.container(key=f"landing_go_{key}"):
-            if st.button(key, key=f"landing_button_{key}"):
-                pressed = key
+        for mode, dark in (("", True), ("_light", False)):      # the design chosen with the landing page's own switch
+            with st.container(key=f"landing_go_{key}{mode}"):
+                if st.button(f"{key}{mode}", key=f"landing_button_{key}{mode}"):
+                    pressed = key
+                    st.session_state["ui_dark"] = dark           # the app opens in the same design (ui.is_dark)
     if pressed:
         mark_entered()
         page = settings.LANDING_TARGETS[pressed]

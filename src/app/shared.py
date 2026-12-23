@@ -116,12 +116,13 @@ def show_reply_info(model: str | None, used_fallback: bool = False, usage: dict 
 
 
 def checkpoint_quiz_maker(model: str):
-    """For a study plan's checkpoint: a function (titles, chunk_ids) -> {"quiz", "sources"} or {"error"}, quizzing those chunks."""
-    def make(titles: str, chunk_ids: list[str]) -> dict:
+    """For a study plan's checkpoint: a function (titles, chunk_ids) -> {"quiz", "sources"} or {"error"}, quizzing those chunks.
+    run(call) runs the model call (plan_view adds the Stop button with it)."""
+    def make(titles: str, chunk_ids: list[str], run=lambda call: call()) -> dict:
         from src.core import llm, quiz
         result = load_pipeline().quiz_for_chunks(titles, chunk_ids, model=model)
         try:
-            made = result.quiz_call()
+            made = run(result.quiz_call)
         except (llm.CloudError, quiz.QuizError) as error:
             return {"error": str(error)}
         return {"quiz": made, "sources": sources_of(result.chunks)}
@@ -131,7 +132,7 @@ def checkpoint_quiz_maker(model: str):
 def file_checkpoint_quiz_maker(model: str, number: int):
     """For a study plan from the student's file: a function (titles, chunk_ids) -> {"quiz", "sources"} or {"error"}, a file quiz on
     those chunks grounded in that file only (src/core/file_plan.checkpoint). An error if the file was removed meanwhile."""
-    def make(titles: str, chunk_ids: list[str]) -> dict:
+    def make(titles: str, chunk_ids: list[str], run=lambda call: call()) -> dict:
         from src.app.attachments import session_uploads
         from src.core import file_plan, llm, quiz
         uploads = session_uploads()
@@ -141,7 +142,7 @@ def file_checkpoint_quiz_maker(model: str, number: int):
         chunks, call = file_plan.checkpoint(uploads, number, titles, chunk_ids, model, pipeline.course.encode_query,
                                             pipeline.search_text)
         try:
-            made = call()
+            made = run(call)
         except (llm.CloudError, quiz.QuizError) as error:
             return {"error": str(error)}
         return {"quiz": made, "sources": sources_of(chunks)}
