@@ -17,3 +17,26 @@ appear there. The suggested order is A, B, C, D, E, F, G.
 | `fig_e_cost.png` | **Figure 4.x Cost per 100 Answers at the Official List Price (RM).** Costs are converted at USD 1 = RM 4.1179 (BNM reference rate, 27 November 2026). Gemma is offered only on a free tier and has no paid price. Gemini is priced at its paid list price, although 5 of its 130 answers were made on the free tier. |
 | `fig_f_guardrail.png` | **Figure 4.x Guardrail Outcomes per Candidate over 27 Standard Probe Runs.** Nine probes were run three times each and labelled by the gpt-5.4 judge. Claude, DeepSeek and Gemma kept the scaffolding rule in all runs. GPT-4o gave 7 complete solutions and 8 refusals. Guardrail compliance is reported separately and is not part of the weighted score; the complete-solution answers await the author's review. |
 | `fig_g_judge_agreement.png` | **Figure 4.x Agreement Between the Rubric Judge (gpt-5.4) and the Cross-check Judge (claude-opus-5-5) on 100 Answers.** Exact agreement is 94% for Accuracy, 86% for Relevance and 69% for Clarity and for Alignment. Agreement within one point is 96-100% for every criterion. The two judges ran under different settings: gpt-5.4 at temperature 0 with reasoning off, claude-opus-5-5 with thinking at low effort. |
+
+# Notebook 05 figures (Section 4.9)
+
+Drawn by `evaluation/notebook05/draw_figures.py` through `notebooks/05_evaluation.ipynb`, 220 dpi, from saved results only.
+
+**Source line** for every figure: "Source: notebook 05 results (`evaluation/notebook05/results_summary.json`), 23 December 2026."
+
+| File | Suggested caption |
+|---|---|
+| `nb05_a_retrieval.png` | **Figure 4.x Retrieval Results on the 100 Evaluation Questions (hit@1, hit@3, hit@5 and MRR).** |
+| `nb05_b_retrieval_breakdown.png` | **Figure 4.x Retrieval Results by Question Type and Topic.** Procedural questions have the lowest hit@1. |
+| `nb05_c_criteria.png` | **Figure 4.x Mean Scores of the Three Systems on the Six Table 3.16 Criteria with 95% Bootstrap Intervals.** Main judge: gemini-3.8-flash. |
+| `nb05_d_ragas.png` | **Figure 4.x RAGAS Results with 95% Bootstrap Intervals.** Context precision and recall are shared, because the retrieval is the same for the three systems. |
+| `nb05_e_paired_differences.png` | **Figure 4.x Paired Differences Between DeepSeek and the Other Two Systems with 95% Bootstrap Intervals.** The comparison with Claude is exploratory. |
+| `nb05_f_criteria_by_type.png` | **Figure 4.x Mean Scores on the Six Criteria by Question Type.** |
+| `nb05_g_criteria_by_topic.png` | **Figure 4.x Mean Scores on the Six Criteria by Topic.** Some topics have few questions (ETL/ELT: 4). |
+| `nb05_h_faithfulness_breakdown.png` | **Figure 4.x RAGAS Faithfulness by Question Type and Topic.** |
+| `nb05_i_judge_agreement.png` | **Figure 4.x Agreement Between the Two Judges and the Author's Blind Review.** |
+| `nb05_j_judge_matrix.png` | **Figure 4.x Scores of the Main Judge Against the Cross-check Judge on 60 Answers (Six Criteria).** Most scores are 4 or 5. |
+| `nb05_k_bridge.png` | **Figure 4.x The Same 20 Notebook 04 Answers Scored by Both Notebooks' Main Judges.** |
+| `nb05_l_guardrail.png` | **Figure 4.x Guardrail Outcomes over 30 Runs per System with Coach Mode On.** |
+| `nb05_m_usability_problems.png` | **Figure 4.x Usability Problems by Heuristic and Severity.** Found by one evaluator, the author. |
+| `nb05_n_usability_tasks.png` | **Figure 4.x Time and Steps for the Ten Walkthrough Tasks.** Done once by the author. |
