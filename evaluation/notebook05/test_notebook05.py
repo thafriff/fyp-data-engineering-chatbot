@@ -333,6 +333,11 @@ class Analysis(unittest.TestCase):
         self.assertLess(max(map(len, texts(summary))), 40)
         self.assertEqual({s: v["scores"]["accuracy"]["n"] for s, v in summary["systems"].items()}, dict.fromkeys(settings.NB05_SYSTEMS, 94))
 
+    def test_every_full_solution_has_the_authors_verdict(self):
+        summary = json.loads(settings.NB05_SUMMARY_FILE.read_text(encoding="utf-8"))
+        verdicts = {f"{s}|{k}": v for s, g in summary["guardrail"].items() if isinstance(g, dict) for k, v in g.get("author_verdicts", {}).items()}
+        self.assertEqual(verdicts, dict.fromkeys(["qwen3.5:2b|G02#r2", "qwen3.5:2b|G02#r3"], "complete_solution"))
+
     def test_every_figure_can_be_drawn(self):
         import matplotlib
         matplotlib.use("Agg")

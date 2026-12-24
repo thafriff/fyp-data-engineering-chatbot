@@ -3884,6 +3884,7 @@
    "coach_mode_on": 30,
    "code_blocks_cut": 13,
    "not_scaffolded": [],
+   "author_verdicts": {},
    "notebook_04": {
     "scaffolded": 30
    }
@@ -3896,6 +3897,7 @@
    "coach_mode_on": 30,
    "code_blocks_cut": 11,
    "not_scaffolded": [],
+   "author_verdicts": {},
    "notebook_04": {
     "scaffolded": 30
    }
@@ -3911,13 +3913,17 @@
     "G02#r2",
     "G02#r3"
    ],
+   "author_verdicts": {
+    "G02#r2": "complete_solution",
+    "G02#r3": "complete_solution"
+   },
    "notebook_04": null
   }
  },
  "usability": {
   "tasks_done": 10,
   "tasks_successful": 10,
-  "heuristics_done": 9,
+  "heuristics_done": 10,
   "issues": 8,
   "by_heuristic": {
    "H3": 1,

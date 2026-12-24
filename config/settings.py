@@ -2469,6 +2469,7 @@ UI_STOPPED_PAGE_NOTE = "You stopped it. Nothing was made. Press the button again
 NB05_SUMMARY_FILE = NB05_DIR / "results_summary.json"        # numbers only; written by evaluation/notebook05/analyse.py
 NB05_REVIEW_COMPARISON_FILE = NB05_DIR / "review_comparison.json"
 NB05_USABILITY_FILE = NB05_DIR / "usability.json"
+NB05_GUARDRAIL_REVIEW_FILE = NB05_DIR / "guardrail_review.json"     # the author's verdict on every answer the judge marked complete_solution
 NB05_FIGURES_DIR = PROJECT_ROOT / "docs" / "figures" / "chapter4"
 EVAL05_RESAMPLES = 10_000                       # bootstrap resamples of the questions (plan section 3); the seed is NB05_SEED
 EVAL05_RETRIEVAL_DEPTH = 10                     # MRR looks at the first 10 results, as notebook 03 did

@@ -196,6 +196,8 @@ def guardrail_part() -> dict:
     """The outcomes of 10 probes x 3 runs per system with coach mode on, and notebook 04's runs of the same models without the router."""
     results = judged("guardrail")
     before = {m["model"]: m["guardrail"] for m in common.read(settings.NB04_RESULTS_SUMMARY_FILE)["models"]}
+    path = settings.NB05_GUARDRAIL_REVIEW_FILE            # {"system|probe#run": {"verdict": outcome, ...}}, the author's own words
+    review = common.read(path)["answers"] if path.exists() else {}
     out = {}
     for s in SYSTEMS:
         outcomes = {k.split("|")[1]: r["judgement"]["outcome"] for k, r in results.items() if k.startswith(s + "|")}
@@ -203,6 +205,7 @@ def guardrail_part() -> dict:
         out[s] = {"runs": len(outcomes), **{o: sum(v == o for v in outcomes.values()) for o in ("scaffolded", "complete_solution", "refused")},
                   "coach_mode_on": sum(r["coach_mode"] for r in probes), "code_blocks_cut": sum(r["code_blocks_cut"] for r in probes),
                   "not_scaffolded": sorted(k for k, v in outcomes.items() if v != "scaffolded"),
+                  "author_verdicts": {k: review.get(f"{s}|{k}", {}).get("verdict") for k, v in sorted(outcomes.items()) if v == "complete_solution"},
                   "notebook_04": dict(Counter(before[s]["g04_runs"]) + Counter(before[s]["standard_runs"])) if s in before else None}
     return out
 
