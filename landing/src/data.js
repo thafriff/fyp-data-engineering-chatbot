@@ -5,7 +5,7 @@
 // Where "Open DECA" points: the Streamlit app (venv\Scripts\streamlit run src\app\app.py).
 export const APP_URL = "http://localhost:8501";
 
-// The five features on the pipeline, in order. `path` is the Streamlit page (file name without its number).
+// The four features on the pipeline, in order (Model comparison is for Developer mode only, so it is not one of them). `path` is the Streamlit page (file name without its number). `path` is the Streamlit page (file name without its number).
 export const FEATURES = [
   {
     key: "chat",
@@ -66,21 +66,6 @@ export const FEATURES = [
       "Browse any section and read the exact passages DECA can draw on.",
     ],
     bits: [["SQL", -0.62, -0.16, "chip"], ["CC0", 0.62, 0.14, "tag"], ["Big Data", -0.5, 0.52, "tag"]],
-  },
-  {
-    key: "models",
-    name: "Model comparison",
-    kicker: "Why this AI",
-    readout: "5 MODELS",
-    path: "/Model_comparison",
-    desc: "Five AI models answered the same 100 course questions from the same passages. DeepSeek scored highest across eight criteria, so DECA uses it.",
-    chips: ["8 criteria", "100 questions", "95% intervals"],
-    how: [
-      "Every model got identical questions and identical retrieved passages.",
-      "Answers were scored on accuracy, relevance, clarity, alignment and faithfulness, plus speed, cost and ease.",
-      "DeepSeek stays first even when speed or cost is left out.",
-    ],
-    bits: [["0.960", -0.62, -0.14, "chip"], ["8 criteria", 0.62, 0.16, "tag"], ["100 Qs", -0.5, 0.52, "tag"]],
   },
 ];
 

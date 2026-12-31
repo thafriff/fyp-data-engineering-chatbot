@@ -176,14 +176,14 @@ async function checkSize({ send, run, shot }, w, h) {
   await add("header");
   await add("intro");
   await shot(`${w}x${h}_1intro`);
-  for (let i = 0; i < 5; i++) {                             // the features, one feature at a time
-    await run(`(() => { const s = document.querySelector("#hero"), t = s.getBoundingClientRect().top + scrollY; scrollTo({ top: t + ${i} / 4 * (s.offsetHeight - document.querySelector("#featureStage").clientHeight), behavior: "instant" }); })()`);
+  for (let i = 0; i < 4; i++) {                             // the features, one feature at a time
+    await run(`(() => { const s = document.querySelector("#hero"), t = s.getBoundingClientRect().top + scrollY; scrollTo({ top: t + ${i} / 3 * (s.offsetHeight - document.querySelector("#featureStage").clientHeight), behavior: "instant" }); })()`);
     // wait until the screens have come to rest on this feature and its text has been swapped in
     for (let k = 0; k < 60 && !(await run(`document.querySelectorAll(".item")[${i}].classList.contains("active") && Number(document.querySelector("#idxNow").textContent) === ${i + 1} && !document.querySelector(".copy.swapping")`)); k++) await sleep(50);
     await run(`new Promise((done) => { const el = document.querySelector(".item.active"), t0 = performance.now(); let before = "", same = 0;
       const tick = () => { const now = el.style.transform; const turned = Math.abs(parseFloat((now.match(/rotateY\\((-?[\\d.]+)/) || [])[1] || 0)); same = now === before && turned < 0.01 && document.querySelector(".top").offsetHeight === 68 ? same + 1 : 0; before = now; same >= 6 || performance.now() - t0 > 4000 ? done(true) : setTimeout(tick, 40); }; tick(); })`);
     await add("features", `feature ${i + 1}: `);
-    if (i === 0 || i === 4) await shot(`${w}x${h}_2feature${i + 1}`);
+    if (i === 0 || i === 3) await shot(`${w}x${h}_2feature${i + 1}`);
   }
   await run(`document.querySelector("#fOpen").click()`);
   await sleep(shots ? 1300 : 850);

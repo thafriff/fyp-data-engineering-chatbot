@@ -2,8 +2,6 @@
 // They are drawn at a fixed design size (PANEL_W x PANEL_H) and zoomed to fit, so they look the same at every screen size.
 // Every label here describes a real DECA feature; none of it is a real answer from the chatbot.
 
-import { MODELS } from "./data.js";
-
 export const PANEL_W = 380;
 export const PANEL_H = 281;
 
@@ -48,15 +46,6 @@ const MOCKS = {
       <span style="left:4px;top:112px">Pipelines</span>
       <span style="left:226px;top:110px">Warehousing</span>
       <span style="left:132px;top:126px">Big Data</span>
-    </div>`,
-  models: () => `
-    <div class="mm mm-models">
-      ${MODELS.map((m) => `
-        <div class="mm-bar${m.selected ? " mm-best" : ""}">
-          <span>${m.name.split(" (")[0].replace("Claude ", "").replace(" 3.8 Flash", "").replace(" 4 31B", "")}</span>
-          <i style="width:${Math.round(((m.score - 0.8) / 0.2) * 100)}%"></i>
-          <span>${m.score.toFixed(2)}</span>
-        </div>`).join("")}
     </div>`,
 };
 

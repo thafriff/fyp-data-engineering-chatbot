@@ -1,4 +1,4 @@
-// The feature pipeline: DECA's five features are screens on a data pipeline. Thin lines bring small records in from the left,
+// The feature pipeline: DECA's four features are screens on a data pipeline. Thin lines bring small records in from the left,
 // through the screen in focus, and out on the right. Scrolling through the pinned section slides the screens along the line
 // one feature at a time; dragging, the pager and the arrow keys do the same, and it always comes to rest on one feature.
 // Page scroll is the single source of truth for the position. Nothing here turns in a circle (it looked like a prize wheel).
@@ -77,7 +77,7 @@ export function initPipeline({ onOpen, reduced }) {
     const above = 46;                                 // room above the screen for its caption
     CX = W * panelCentre(W);
     if (mobile) {
-      // the screen fills the space between the header and the text; the text keeps one height for all five features
+      // the screen fills the space between the header and the text; the text keeps one height for all features
       copy.style.height = "";
       const text = tallestCopy();
       copy.style.height = `${text}px`;

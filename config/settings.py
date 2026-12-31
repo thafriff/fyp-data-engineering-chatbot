@@ -2496,3 +2496,6 @@ FILE_PLAN_COURSE_PATTERNS = (
     r"\bwho\s+(?:prepared|wrote|made|teaches|taught|presented)\b[^?]*\b" + FILE_PLAN_COURSE_NOUNS + r"\b",      # "who prepared the lecture"
 )
 FILE_PLAN_QUESTION_JOIN = r",?\s+and\s+(?=(?:what|why|how|who|when|where|which)\b)"      # where a two-part question is cut
+
+# The landing page no longer shows Model comparison (author, 2026-12-31), so its page button goes too. The model scores section stays.
+LANDING_TARGETS = {key: page for key, page in LANDING_TARGETS.items() if key != "models"}

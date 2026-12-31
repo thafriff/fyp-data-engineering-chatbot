@@ -38,6 +38,14 @@ class Landing(unittest.TestCase):
         for key in settings.LANDING_TARGETS:                 # the page can reach every app page it links to
             self.assertTrue(key == "chat" or f'key: "{key}"' in html or f'key:"{key}"' in html, key)
 
+    def test_model_comparison_is_not_a_feature_but_the_scores_stay(self):
+        """Model comparison is for Developer mode only (author, 2026-12-31); the "Five models" results are kept."""
+        html = (ROOT / settings.LANDING_FILE).read_text(encoding="utf-8")
+        self.assertNotIn("models", settings.LANDING_TARGETS)
+        self.assertNotIn("/Model_comparison", html)
+        self.assertIn("Five models.", html)
+        self.assertIn("DeepSeek (deepseek-flash)", html)
+
     def test_a_browser_sees_the_landing_page_first(self):
         at = self.run_app(browser=True)
         self.assertFalse(at.exception, at.exception)
