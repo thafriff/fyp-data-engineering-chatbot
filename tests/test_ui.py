@@ -259,11 +259,13 @@ class ChatPage(unittest.TestCase):
 
     def test_the_switch_is_on_every_page(self):
         for page in ("1_Study_plan.py", "2_Quiz.py", "3_Model_comparison.py", "4_Topics_and_sources.py"):
-            at = AppTest.from_file(str(ROOT / "src" / "app" / "pages" / page), default_timeout=180).run()
+            at = AppTest.from_file(str(ROOT / "src" / "app" / "pages" / page), default_timeout=180)
+            at.session_state["ui_dev"] = page == "3_Model_comparison.py"      # that page is for Developer mode only
+            at.run()
             self.assertFalse(at.exception, (page, at.exception))
             self.assertEqual([t.label for t in at.toggle], [settings.UI_THEME_TOGGLE_LABEL, settings.UI_DEV_TOGGLE_LABEL], page)
 
-    def test_model_comparison_moves_under_about_this_project(self):
+    def test_model_comparison_is_in_the_menu_in_developer_mode_only(self):
         drawn = []
         with mock.patch.object(ui, "section", drawn.append), \
                 mock.patch.object(ui.st, "page_link", lambda page, label, icon: drawn.append(label)):
@@ -272,7 +274,9 @@ class ChatPage(unittest.TestCase):
             drawn.clear()
             self.at.toggle(key="ui_dev_switch").set_value(True).run()
         pages = [label for _, label, _ in settings.UI_NAV]
-        self.assertEqual(student[1:7], [p for p in pages if p != "Model comparison"] + [settings.UI_ABOUT_LABEL, "Model comparison"])
+        self.assertEqual(student[1:5], [p for p in pages if p != "Model comparison"])
+        self.assertNotIn("Model comparison", student)
+        self.assertNotIn(settings.UI_ABOUT_LABEL, student)                    # nothing is left under it
         self.assertEqual(drawn[1:6], pages)
 
     def test_no_placeholders_when_switched_off(self):
@@ -371,7 +375,7 @@ class StageTwoPages(unittest.TestCase):
         self.assertEqual(tiles[0]["value"], summary["decision"]["winner"])
         self.assertTrue(tiles[0]["win"])
         self.assertEqual(tiles[1]["value"], f"+{summary['decision']['gap_between_top_two']:.4f}")
-        with mock.patch.object(ui, "kpis", wraps=ui.kpis) as kpis:
+        with mock.patch.object(ui, "kpis", wraps=ui.kpis) as kpis, mock.patch.object(settings, "SHOW_DEV_INFO", True):
             self.page("3_Model_comparison.py")
         self.assertEqual(len(kpis.call_args.args[0]), 3)
 

@@ -143,6 +143,7 @@ def headline_tiles(summary: dict) -> list[dict]:
 
 def main() -> None:
     st.set_page_config(page_title=settings.MODEL_COMPARISON_PAGE_TITLE, page_icon=ui.PAGE_ICON, layout="wide")
+    ui.developer_only()                    # Developer mode off: Chat opens instead of this page
     ui.apply_theme()
     ui.sidebar_nav(settings.MODEL_COMPARISON_PAGE_TITLE)
     ui.page_header(settings.UI_PAGE_EYEBROWS["comparison"], settings.MODEL_COMPARISON_PAGE_TITLE, settings.UI_COMPARISON_SUBTITLE)

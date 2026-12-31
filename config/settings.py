@@ -2479,3 +2479,7 @@ EVAL05_CRITERIA = [("accuracy", "Accuracy"), ("completeness", "Completeness"), (
                    ("usefulness", "Usefulness"), ("alignment", "Course Material\nAlignment")]
 EVAL05_SYSTEM_BLUES = {"deepseek-flash": "#0e3d7e", "claude-sonnet-5-5": "#4f86c6", "qwen3.5:2b": "#b5cfec"}
 EVAL05_HEATMAP_RANGE = (3.0, 5.0)               # breakdown heatmaps: colour range on the 1-5 scale (the real value is printed)
+
+# PAGES FOR DEVELOPER MODE ONLY (author, 2026-12-29; menu only): labels from UI_NAV that are left out of the sidebar, and send the visitor to
+# Chat when opened by their link, while Developer mode is off. UI_ABOUT_LABEL is drawn only if a page of UI_ABOUT_PAGES is still shown.
+UI_DEV_ONLY_PAGES = ("Model comparison",)

@@ -64,6 +64,18 @@ def dev_toggle() -> None:
     st.toggle(settings.UI_DEV_TOGGLE_LABEL, key="ui_dev_switch", on_change=_remember_dev, help=settings.UI_DEV_TOGGLE_HELP)
 
 
+def developer_only() -> None:
+    """Called first by a page in settings.UI_DEV_ONLY_PAGES: with Developer mode off the page is not drawn and Chat opens instead (its link
+    was opened, or the switch was turned off on it). The session, so also the chat, is kept; the landing page does not come in between."""
+    if dev_info():
+        return
+    st.session_state["ui_entered"] = True
+    try:
+        st.switch_page("app.py")
+    except StreamlitAPIException:          # the page runs without the app's entry point (tests): there is no Chat page to open
+        st.stop()
+
+
 def plain(text: str) -> str:
     """A waiting line or an error message with the technical model names in plain words, unless Developer mode is on."""
     if not dev_info():
@@ -79,8 +91,9 @@ def _slug(label: str) -> str:
 def sidebar_nav(current: str) -> None:
     """The sidebar brand, the page links (st.page_link keeps the session, so the picked model and the chat survive a page
     change) and the Dark mode and Developer mode switches. In the student view the pages in settings.UI_ABOUT_PAGES come last, under
-    "About this project". current is the label of the page being shown; it is highlighted. When a page file runs on its
-    own (the unit tests run each page directly), the other pages cannot be resolved and the links are left out.
+    "About this project", and those in settings.UI_DEV_ONLY_PAGES are left out. current is the label of the page being shown; it is
+    highlighted. When a page file runs on its own (the unit tests run each page directly), the other pages cannot be resolved and the
+    links are left out.
     Drawing it also marks the session as past the landing page (src/app/landing.py), so "Chat" from another page opens the chat."""
     st.session_state["ui_entered"] = True
     with st.sidebar:
@@ -94,7 +107,9 @@ def sidebar_nav(current: str) -> None:
             +             "</span></div>")
         section("Navigate")
         about = () if dev_info() else settings.UI_ABOUT_PAGES
-        for page, label, icon in sorted(settings.UI_NAV, key=lambda entry: entry[1] in about):      # stable: the rest keep their order
+        shown = [entry for entry in settings.UI_NAV if dev_info() or entry[1] not in settings.UI_DEV_ONLY_PAGES]
+        about = tuple(label for _, label, _ in shown if label in about)          # none left: no "About this project" heading
+        for page, label, icon in sorted(shown, key=lambda entry: entry[1] in about):      # stable: the rest keep their order
             if about and label == about[0]:
                 section(settings.UI_ABOUT_LABEL)
             key = "ui_nav_current" if label == current else f"ui_nav_{_slug(label)}"

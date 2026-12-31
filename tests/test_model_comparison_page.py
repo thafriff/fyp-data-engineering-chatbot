@@ -44,6 +44,9 @@ class NoModelCalls(unittest.TestCase):
         patch = mock.patch.object(providers, "send", side_effect=AssertionError("the page must never call a model or judge"))
         patch.start()
         self.addCleanup(patch.stop)
+        dev = mock.patch.object(settings, "SHOW_DEV_INFO", True)      # the page is for Developer mode only (tests/test_developer_pages.py)
+        dev.start()
+        self.addCleanup(dev.stop)
 
     @unittest.skipUnless(HAVE_SUMMARY, "needs evaluation/notebook04/results_summary.json")
     def test_renders_with_one_button_and_every_section(self):
