@@ -2483,3 +2483,16 @@ EVAL05_HEATMAP_RANGE = (3.0, 5.0)               # breakdown heatmaps: colour ran
 # PAGES FOR DEVELOPER MODE ONLY (author, 2026-12-29; menu only): labels from UI_NAV that are left out of the sidebar, and send the visitor to
 # Chat when opened by their link, while Developer mode is off. UI_ABOUT_LABEL is drawn only if a page of UI_ABOUT_PAGES is still shown.
 UI_DEV_ONLY_PAGES = ("Model comparison",)
+
+# QUESTIONS ABOUT THE COURSE ITSELF in a study plan from a file (author's bug, 2026-12-30): a lecture's title slide ("ITS480 BUSINESS DATA
+# ANALYTICS") led to "What are MapReduce and Hadoop, and why are they studied in a business data analytics course?". No passage answers the
+# second half, so the chat gave the fallback. file_plan.answerable cuts such a part off, or drops the question. Prompts unchanged.
+FILE_PLAN_COURSE_NOUNS = r"(?:course|lecture|lesson|syllabus|curriculum|slides|slide deck)"
+FILE_PLAN_COURSE_PATTERNS = (
+    r"\b(?:this|these)\s+(?:\w+\s+){0,2}" + FILE_PLAN_COURSE_NOUNS + r"\b(?!\s+table)",                      # "in this lecture"
+    r"\b(?:stud(?:y|ied)|taught|teach|cover(?:ed)?|introduced|included|discussed|learn(?:ed|t)?|important|relevant|useful)\b[^,;?]*"
+    r"\b(?:a|an|the|your)\s+(?:[\w&-]+\s+){0,5}" + FILE_PLAN_COURSE_NOUNS + r"\b(?!\s+table)",                 # "studied in a ... course"
+    r"\b[A-Za-z]{2,4}\s?\d{3}\s+" + FILE_PLAN_COURSE_NOUNS + r"\b",                                           # "the ITS480 course"
+    r"\bwho\s+(?:prepared|wrote|made|teaches|taught|presented)\b[^?]*\b" + FILE_PLAN_COURSE_NOUNS + r"\b",      # "who prepared the lecture"
+)
+FILE_PLAN_QUESTION_JOIN = r",?\s+and\s+(?=(?:what|why|how|who|when|where|which)\b)"      # where a two-part question is cut

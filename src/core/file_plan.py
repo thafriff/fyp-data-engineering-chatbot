@@ -11,7 +11,8 @@ Study plan from your file (author, 2026-12-08; Study plan page only). A time-box
   the note says how long it needs; a file that needs more puts the rest under "If you have more time".
 - Too short (fewer than PLAN_MIN_CHUNKS chunks, or under PLAN_MIN_MINUTES of material): no plan, a quiz from the file is suggested.
 - Suggested questions: written from the file's excerpts with the file prompt, kept only if the file-only search finds one of that
-  session's own chunks at or above SIMILARITY_THRESHOLD (study_plan.write_session_text with the file search). Checkpoints are
+  session's own chunks at or above SIMILARITY_THRESHOLD (study_plan.write_session_text with the file search). A part about the
+  course or lecture itself is cut off first (answerable). Checkpoints are
   Part A file quizzes on the sessions just covered (checkpoint()).
 - Guardrail: Part A's checks (file_quiz.file_signals on the file, file_quiz.asks_for_task on the focus); no model call.
 
@@ -19,6 +20,7 @@ Not imported by src/core/rag.py, so the notebook 04/05 runners never load it; co
 """
 
 import dataclasses
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -196,6 +198,18 @@ def template(title: str) -> str | None:
     return None if title.startswith(settings.FILE_PLAN_TEMPLATE_SKIP) else study_plan.template_question(title)
 
 
+def answerable(question: str) -> str | None:
+    """A suggested question without a part about the course or lecture itself, which the file's passages cannot answer (it comes from a
+    title slide): "What are X and Y, and why are they studied in a ... course?" -> "What are X and Y?". None when nothing before that
+    part is left. Any other question comes back unchanged."""
+    parts = re.split(settings.FILE_PLAN_QUESTION_JOIN, question, flags=re.IGNORECASE)
+    about = [any(re.search(p, part, re.IGNORECASE) for p in settings.FILE_PLAN_COURSE_PATTERNS) for part in parts]
+    if not any(about):
+        return question
+    kept = parts[:about.index(True)]           # a later part may say "they", so only what comes before is kept
+    return " and ".join(kept).rstrip(" ,.;?") + "?" if kept else None
+
+
 def prepare(uploads: UploadIndex, number: int, focus: str, request: PlanRequest, model: str,
             encode_query: Callable[[str], object], clean: Callable[[str], str]) -> FilePlan:
     """Everything before the model call. request carries the time budget (its topic is replaced here); encode_query and clean are
@@ -239,7 +253,8 @@ def prepare(uploads: UploadIndex, number: int, focus: str, request: PlanRequest,
     def call(on_status=None) -> dict:
         return study_plan.write_session_text(plan, model, search, lambda cid: uploads.chunks[cid]["text"], on_status,
                                              system_prompt=settings.FILE_PLAN_SYSTEM_PROMPT,
-                                             instruction=settings.FILE_PLAN_INSTRUCTION, template=template)
+                                             instruction=settings.FILE_PLAN_INSTRUCTION, template=template,
+                                             tidy=answerable)
 
     return FilePlan("plan", name, chunks=shown, plan=plan, plan_call=call)
 

@@ -463,11 +463,13 @@ def _grounded(question: str, own: set[str], search: Callable[[str], list[Retriev
 
 def write_session_text(plan: dict, model: str, search: Callable[[str], list[RetrievedChunk]], chunk_text: Callable[[str], str],
                        on_status: Callable[[str], None] | None = None, system_prompt: str | None = None,
-                       instruction: str | None = None, template: Callable[[str], str | None] | None = None) -> dict:
+                       instruction: str | None = None, template: Callable[[str], str | None] | None = None,
+                       tidy: Callable[[str], str | None] | None = None) -> dict:
     """Fill each study session's goal and suggested questions (one cloud call, or local calls of PLAN_LOCAL_SESSIONS_PER_CALL
     sessions), then keep only grounded questions. A failed call leaves template questions, so a plan is always shown.
-    system_prompt, instruction and template are for a plan from the student's file (src/core/file_plan.py); left out, a course plan
-    is written exactly as before (PLAN_SYSTEM_PROMPT, PLAN_INSTRUCTION, template_question)."""
+    system_prompt, instruction, template and tidy (a question put right before the check, or None to refuse it) are for a plan from the
+    student's file (src/core/file_plan.py); left out, a course plan is written exactly as before (PLAN_SYSTEM_PROMPT, PLAN_INSTRUCTION,
+    template_question)."""
     template = template or template_question
     start = time.perf_counter()
     study = [s for s in plan["sessions"] if any(not i.get("review") for i in s["items"])]
@@ -515,7 +517,8 @@ def write_session_text(plan: dict, model: str, search: Callable[[str], list[Retr
         kept, templates = [], [q for t in dict.fromkeys(titles) if (q := template(t))]
         for q in proposed:
             stats["generated"] += 1
-            if _grounded(q, own, search):
+            q = tidy(q) if tidy else q
+            if q and _grounded(q, own, search):
                 stats["grounded_before_replacement"] += 1
                 kept.append(q)
                 continue

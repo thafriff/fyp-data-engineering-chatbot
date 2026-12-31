@@ -200,6 +200,44 @@ class QuestionsAndCheckpoints(unittest.TestCase):
         self.assertTrue(set(captured["hits"]) <= set(own))
 
 
+class QuestionsAboutTheCourse(unittest.TestCase):
+    """Author's bug (2026-12-30, in front of the supervisor): a lecture's title slide led to "... and why are they studied in a business
+    data analytics course?", which no passage answers, so the chat gave the fallback."""
+    SHOWN = "What are MapReduce and Hadoop, and why are they studied in a business data analytics course?"
+
+    def test_the_part_about_the_course_is_cut_or_the_question_dropped(self):
+        for typed, kept in ((self.SHOWN, "What are MapReduce and Hadoop?"),
+                            ("What is Hadoop and how is it covered in this lecture?", "What is Hadoop?"),
+                            ("Why is Hadoop taught in the ITS480 course?", None),
+                            ("What topics does this lesson cover?", None),
+                            ("What is the main focus of these slides?", None),
+                            ("Who prepared the lecture on MapReduce?", None),
+                            ("Why is Hive important for a data analytics course, and what is HQL?", None)):
+            self.assertEqual(file_plan.answerable(typed), kept, typed)
+
+    def test_real_questions_are_not_changed(self):
+        for question in ("What is Hadoop, and why is it used for big data?", "How does MAP count the words in each document?",
+                         "What is the primary key of the course table?", "How is a Python module different from a class?",
+                         "What does Oozie do and how does it run jobs in order?", "How are files stored in HDFS?",
+                         "What is the presentation layer in a three-tier architecture?", "Of course joins are slow, but why?"):
+            self.assertEqual(file_plan.answerable(question), question)
+
+    def test_the_plan_shows_the_cut_question(self):
+        uploads, (number,) = session("md_notes")
+        good = "What is time travel in Apache Iceberg?"
+        prepared = prepare(uploads, number)
+
+        def fake(model, messages, max_tokens, json_output=False, on_status=None):
+            rows = [{"session": s["n"], "goal": "Learn it.", "questions": [good[:-1] + ", and why is it studied in a data engineering course?",
+                     "Why is this studied in a data engineering course?"]} for s in prepared.plan["sessions"]]
+            return mock.Mock(text=json.dumps({"sessions": rows}), input_tokens=1, output_tokens=1, cost_usd_list=0.0, latency_seconds=0.1)
+        with mock.patch.object(llm, "cloud_complete", fake), mock.patch.object(study_plan, "_grounded", lambda *a: True):
+            plan = prepared.plan_call()
+        for s in plan["sessions"]:
+            self.assertEqual(s["questions"][0], good)
+            self.assertFalse([q for q in s["questions"] if "studied" in q])
+
+
 class Isolation(unittest.TestCase):
     def test_rag_and_the_notebook_runners_do_not_load_file_plan(self):
         code = ("import sys; sys.path.insert(0, '.'); import src.core.rag; import evaluation.notebook04.check_parity; "
